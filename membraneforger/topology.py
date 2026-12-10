@@ -37,6 +37,7 @@ from .config import (
     LYS_BACKBONE,
     N_ACYLATED,
     N_CAP,
+    N_CAP_ALIAS,
     RENAME_ATOM,
     RENAME_MOLECULE,
     RENAME_RESIDUE,
@@ -515,6 +516,8 @@ def build_protein(system: dict, label: str, work: Path, toppar: Path, gmx: str, 
     restraints = (mode, inset) of the EM-only backbone phi/psi restraints (backbone_restraints.py); their rows are appended to record."""
     out, mol = system["out"], f"PRO{label}"
     residues = residues_in_order(system["chains"][label])
+    if residues and {a["atom"] for a in residues[0][2]} & set(N_CAP):
+        residues[0] = (residues[0][0], residues[0][1], [dict(a, atom=N_CAP_ALIAS.get(a["atom"], a["atom"])) for a in residues[0][2]])
     nterm, cterm = chain_termini(residues)
     body, ncap, ccap = split_caps(residues)
     lipidated = {a["resname"] for a in body} & set(LIPIDATED)
