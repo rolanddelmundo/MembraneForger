@@ -10,10 +10,10 @@ their lipid arrangement.
 | Files | Receptor | Replicates |
 |---|---|---|
 | `KOR_Membrane1` to `KOR_Membrane9` (`KOR_Membranen_cg_cellmem.gro`) | kappa opioid receptor (PDB 8F7W) | 9 |
-| `GPR139_Membrane1` to `GPR139_Membrane9` (`GPR139_Membranen_cg_cellmem.gro`) | GPR139 (PDB 7F6G) | 9 |
+| `GPR139_Membrane1` to `GPR139_Membrane9` (`GPR139_Membranen_cg_cellmem.gro`) | human GPR139 | 9 |
 
 The number in a name is the replicate (run) of the simulation the frame was taken from: the frames are the 50 µs
-frame of runs 1 to 9 of 8F7W and of runs 1 to 9 of 7F6G. Each is the unmodified `run50.gro` of its run. `--list-membranes` shows the names present.
+frame of runs 1 to 9 of the kappa opioid receptor (8F7W) and of runs 1 to 9 of GPR139. Each is the unmodified `run50.gro` of its run. `--list-membranes` shows the names present.
 
 Each frame holds about 60,000 beads in a cell of about 18.3 × 18.3 × 19.2 nm: the receptor (about 290 residues),
 about 1,300 lipids, water and ions. The membranes were built with INSANE at CHOL:POPC:DOPC:POPE:DOPE:PSM:DPG3 =
@@ -37,7 +37,7 @@ means no lipid of that species contacted the receptor in that leaflet.
 | Simulation | Figure |
 |---|---|
 | 8F7W (kappa opioid receptor), run 5, the run of `KOR_Membrane5` | [KOR_Membrane5_lipid_contacts_0-50us.svg](figures/KOR_Membrane5_lipid_contacts_0-50us.svg) |
-| 7F6G (GPR139), run 5, the run of `GPR139_Membrane5` | [GPR139_Membrane5_lipid_contacts_0-50us.svg](figures/GPR139_Membrane5_lipid_contacts_0-50us.svg) |
+| GPR139, run 5, the run of `GPR139_Membrane5` | [GPR139_Membrane5_lipid_contacts_0-50us.svg](figures/GPR139_Membrane5_lipid_contacts_0-50us.svg) |
 
 Each is a single replicate, so differences between species are not averaged over runs.
 

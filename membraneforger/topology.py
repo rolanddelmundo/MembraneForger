@@ -763,10 +763,13 @@ def build_topology(system: dict, work: Path, gmx: str, backbone_restraints: str 
         shutil.copy(active_ff / name, toppar / "charmm36.ff" / name)
     v6g_params = [forcefield / "V6G_gromacs/charmm36.ff/V6G_ffbonded.itp", forcefield / "V6G_gromacs/V6G_base_ff_params.itp"]
     v6g_params = v6g_params if "V6G" in residues else []
-    for f in v6g_params:
+    # CGenFF parameters that CHARMM36 lacks ship as toppar/<RESNAME>.prm.itp next to the ligand; include them after the force field
+    ligand_params = [forcefield / "toppar" / f"{name}.prm.itp" for name in residues if name in ligands]
+    extra_params = v6g_params + [f for f in ligand_params if f.is_file()]
+    for f in extra_params:
         shutil.copy(f, toppar / f.name)
     lines = [f"#ifndef {m}\n#define {m} 0\n#endif" for m in ("POSRES_FC_SC", "POSRES_FC_BB", "POSRES_FC_LIG", "POSRES_FC_LIPID")]
-    lines += ['#include "toppar/charmm36.ff/forcefield.itp"'] + [f'#include "toppar/{f.name}"' for f in v6g_params]
+    lines += ['#include "toppar/charmm36.ff/forcefield.itp"'] + [f'#include "toppar/{f.name}"' for f in extra_params]
     lines += [f'#include "toppar/{name}.itp"' for name in [f"PRO{c}" for c in system["chains"]] + list(residues)]
     lines += ["", "[ system ]", system["name"], "", "[ molecules ]"] + [f"{mol:<12s} {n}" for mol, n, _, _ in molecules]
     (out / "topol.top").write_text("\n".join(lines) + "\n")
