@@ -15,24 +15,27 @@ writes next to `em.gro`. New to MembraneForger? Start with [Your first build](..
 
 ## At a glance: one validated build
 
-GPR139 with dynorphin A (1&ndash;8) and its Gq protein (GC8N), built in the bundled frame `GPR139_Membrane1` on 16
-threads. Every number below is read from that build's `run_manifest.json`, `audit.json`, `membrane_validation.json` and
+GPR139 with the agonist JNJ-63533054 and its G<sub>11</sub> protein (GCJN), built in the bundled frame `GPR139_Membrane1`
+with `--xy-buffer 2.0` on 16 threads. The input is the protein and ligand of the starting frame of a GCJN production
+run. Every number below is read from that build's `run_manifest.json`, `audit.json`, `membrane_validation.json` and
 log.
 
 <div class="mf-stats" markdown>
-<div><b>391</b><span>lipids kept, 203 upper / 188 lower</span></div>
+<div><b>520</b><span>lipids kept, 277 upper / 243 lower</span></div>
 <div><b>20 / 20</b><span>audit checks passed</span></div>
-<div><b>0 of 679</b><span>lipid rings pierced</span></div>
-<div><b>442</b><span>largest force after minimization, kJ mol<sup>-1</sup> nm<sup>-1</sup> (target 500)</span></div>
+<div><b>0 of 839</b><span>lipid rings pierced</span></div>
+<div><b>485</b><span>largest force after minimization, kJ mol<sup>-1</sup> nm<sup>-1</sup> (target 500)</span></div>
 <div><b>0</b><span>water molecules in the bilayer core</span></div>
-<div><b>10 min</b><span>wall time, backmapping 4.7 min</span></div>
+<div><b>9.6 min</b><span>wall time</span></div>
 </div>
 
-The final system has 197,829 atoms: 44,798 waters, 271 Na<sup>+</sup> and 122 Cl<sup>-</sup>, net charge 0. Leaflet
-areas per lipid stay within 0.2 &Aring;<sup>2</sup> from the slice to the minimized system (45.4 / 41.0 &Aring;<sup>2</sup>
-after slicing, 45.3 / 40.8 &Aring;<sup>2</sup> after minimization), and the receptor tilt moves from 65.29&deg; to 64.80&deg;.
-The audit reports three warnings worth reading: a few sugar and inositol ring chairs outside their restraints (GM3 4 of
-45, PIP2 1 of 24) and three backbone residues that moved more than 60&deg; (no backbone restraints were used).
+The final system has 267,560 atoms in a 12.34 &times; 11.49 &times; 19.40 nm box: 62,783 waters, 367 Na<sup>+</sup> and
+171 Cl<sup>-</sup>, net charge 0. Leaflet areas per lipid stay within 1 &Aring;<sup>2</sup> from the slice to the
+minimized system (45.1 / 43.9 &Aring;<sup>2</sup> after slicing, 44.9 / 44.3 &Aring;<sup>2</sup> after minimization), and
+the receptor tilt moves from 69.8&deg; to 70.0&deg;. The chlorine lone pair of JNJ-63533054 (a virtual site) is rebuilt
+1.65 &Aring; from the chlorine. The membrane validation passes with warnings worth reading: one backbone residue moved
+more than 60&deg; (66&deg;; no backbone restraints were used), four residues became Ramachandran outliers, and one peptide
+bond was already twisted in the input.
 
 ## The stages and their checks
 
