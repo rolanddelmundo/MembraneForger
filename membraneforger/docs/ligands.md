@@ -36,10 +36,9 @@ Water, Na+, Cl- and K+ must not be in the input; the build adds its own (`SOL`, 
    copy the whole `forcefield/` directory somewhere, add the file there and pass `--toppar /that/directory` (or set
    `MEMBRANEFORGER_TOPPAR`). `--toppar` must still contain `charmm36.ff/`, `toppar/` and `protein_parameters/`.
 4. **Extra parameters.** If CGenFF produced parameters that are not in CHARMM36 (the `.prm` part of its output, with
-   penalty scores), they must be visible to `grompp`: append them, converted to GROMACS units, to
-   `charmm36.ff/ffbonded.itp` in your `--toppar` copy (`[ angletypes ]`, `[ dihedraltypes ]`, ...). `toppar/JNJ.prm.itp`
-   shows that format. A `.prm.itp` next to the ligand is **not** read automatically. (The bundled `JNJ` needs this
-   step: one of its angle parameters is not yet in `ffbonded.itp`.)
+   penalty scores), convert them to GROMACS units and save them as `toppar/<RESNAME>.prm.itp` next to the ligand
+   (`[ angletypes ]`, `[ dihedraltypes ]`, ...), as in `toppar/JNJ.prm.itp`. The build copies that file and includes it
+   in `topol.top` right after the force field, so `grompp` sees it.
 5. **Check the pose.** Ligand heavy atoms are frozen during minimization, so a ligand that overlaps a lipid or residue
    stays overlapped and the build fails, naming the pair. Fix the pose in the input.
 
