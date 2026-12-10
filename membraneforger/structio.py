@@ -71,8 +71,8 @@ def wrap(xyz: np.ndarray, box: list[float]) -> np.ndarray:
 
 
 def read_itp(path: Path) -> dict:
-    """Parse the parts of an .itp we use: molecule name, atoms, bonds, impropers, posres flag."""
-    data = {"mol": None, "atoms": [], "bonds": [], "impropers": [], "posres": False}
+    """Parse the parts of an .itp we use: molecule name, atoms, bonds, impropers, virtual sites, posres flag."""
+    data = {"mol": None, "atoms": [], "bonds": [], "impropers": [], "posres": False, "vsites": {}}
     state, dihedral_block = None, 0
     for raw in path.read_text(errors="replace").splitlines():
         s = raw.split(";", 1)[0].strip()
@@ -91,6 +91,9 @@ def read_itp(path: Path) -> dict:
                                   "atom": p[4], "charge": float(p[6]), "mass": float(p[7])})
         elif state == "bonds" and len(p) >= 2:
             data["bonds"].append((int(p[0]), int(p[1])))
+        elif state in {"virtual_sites2", "virtual_sites3"} and len(p) >= 4 and p[0].isdigit():
+            n = 2 if state == "virtual_sites2" else 3  # site, constructing atoms, function, parameters
+            data["vsites"][int(p[0])] = {"from": [int(x) for x in p[1:1 + n]], "params": [float(x) for x in p[2 + n:]]}
         elif state == "dihedrals" and len(p) >= 4 and ((len(p) >= 5 and p[4] == "2") or dihedral_block >= 2):
             data["impropers"].append(tuple(int(x) for x in p[:4]))
     return data

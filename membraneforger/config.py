@@ -6,7 +6,7 @@
 from dataclasses import dataclass
 
 __all__ = ['ORIENTATION', 'ORIENT_CHAINS', 'ORIENT_RESIDUES', 'NTERM_SIDE', 'PDB_ID', 'PPM_MEMBRANE', 'BOX',
-           'AMINO', 'SOLVENT', 'N_CAP', 'C_CAP', 'RENAME_RESIDUE', 'RENAME_ATOM', 'RENAME_MOLECULE', 'TERMINUS_MENU', 'N_ACYLATED',
+           'AMINO', 'SOLVENT', 'N_CAP', 'N_CAP_ALIAS', 'C_CAP', 'RENAME_RESIDUE', 'RENAME_ATOM', 'RENAME_MOLECULE', 'TERMINUS_MENU', 'N_ACYLATED',
            'DEFAULT_LIGANDS', 'NSTEPS', 'DISULFIDE_MAX_A', 'DISULFIDE_OK_A', 'SLAB_Z_PAD_NM', 'LEGACY_Z_PAD_NM',
            'MIN_Z_PAD_TOTAL_NM', 'CUTOFF_NM', 'z_box_need',
            'SALT_M', 'MOLAR_PER_NM3', 'WATERS_PER_NM3', 'ION_RMIN_NM', 'GENION_ATTEMPTS', 'WATER_PROTECT_NM', 'LIPID_SCAN_A',
@@ -63,6 +63,7 @@ SOLVENT = {"TIP3", "SOD", "CLA", "POT"}
 
 
 N_CAP = ["CAY", "HY1", "HY2", "HY3", "CY", "OY"]
+N_CAP_ALIAS = {"HAY1": "HY1", "HAY2": "HY2", "HAY3": "HY3"}  # Maestro names of the ACE cap methyl hydrogens
 
 
 C_CAP = ["NT", "HNT", "CAT", "HT1", "HT2", "HT3"]

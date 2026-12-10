@@ -335,7 +335,7 @@ def make_index(out: Path, topology: dict) -> dict:
     for mol, count, atoms, group in topology["molecules"]:
         groups[group] += range(start, start + count * len(atoms))
         if mol in ligands:  # heavy atoms only: a hydrogen missing from the input is placed on a fixed direction and EM must relax it
-            heavy = [k for k, a in enumerate(atoms) if element(a["atom"]) != "H"]
+            heavy = [k for k, a in enumerate(atoms) if element(a["atom"]) != "H" and a.get("mass", 1.0) > 0]  # not virtual sites
             groups[LIGAND_GROUP] += [start + n * len(atoms) + k for n in range(count) for k in heavy]
         start += count * len(atoms)
     groups["System"] = list(range(1, start))
