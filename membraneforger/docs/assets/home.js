@@ -81,7 +81,7 @@
     var dirs = (movie.getAttribute("data-frame-dirs") || "").split(/\s+/).filter(Boolean);
     /* Phones get the small frames first: the large ones are about three times the download for no visible gain. */
     if (window.innerWidth <= 800) {
-      var large = /(1920|3840|wide)/;
+      var large = /(1920|3840)/;
       dirs = dirs.filter(function (d) { return !large.test(d); }).concat(dirs.filter(function (d) { return large.test(d); }));
     }
     var count = +movie.getAttribute("data-frame-count") || 0;
