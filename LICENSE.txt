@@ -1,5 +1,3 @@
-MembraneForger - all-atom membrane systems from Martini 3 coarse-grained frames.
-
 The MIT License (MIT)
 Copyright (c) 2026 Roland Del Mundo
 
@@ -19,6 +17,3 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-The files under membraneforger/forcefield/ and membraneforger/backmap_data/ are third-party force-field and
-mapping data and remain under the terms of their own projects.

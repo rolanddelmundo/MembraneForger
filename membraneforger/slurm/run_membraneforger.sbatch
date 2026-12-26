@@ -16,7 +16,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8             # cores for backmapping (OpenMM) and GROMACS; about 15-30 min per build on 8
-#SBATCH --mem=16G                     # peak RSS of a 270k-atom GPCR build is about 1.5 GB (was 70G); 16G leaves room for larger systems
+#SBATCH --mem=16G                     # peak RSS of a 270k-atom GPCR build is about 1.5 GB; 16G leaves room for larger systems
 #SBATCH --time=06:00:00               # per task; add about 30 minutes per extra run when RUNS > 1 (block 3)
 #SBATCH --array=0-0                   # 0-(number of NAMES - 1): one task per entry of NAMES in block 3
 #SBATCH --mail-type=NONE

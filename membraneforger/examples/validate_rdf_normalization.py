@@ -1,7 +1,7 @@
 """Compare the existing headgroup g(r) with the accessible-shell-area normalization on the embedded and sliced bundled membranes.
 
     python membraneforger/examples/validate_rdf_normalization.py --repo . --out rdf_shell_out
-        [--frames KOR_Membrane1 KOR_Membrane5] [--centred|--search]
+        [--frames KOR_Membrane1 KOR_Membrane5] [--search]
 
 For every frame the oriented GCGR complex is embedded and the membrane sliced (the CG stages only, as in
 measure_tutorial_numbers.py). Per leaflet it reports

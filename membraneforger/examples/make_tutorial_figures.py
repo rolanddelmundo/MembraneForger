@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Draw the tutorial figures from a folder written by measure_tutorial_numbers.py (tutorial50_out).
 
-    python examples/make_tutorial_figures.py TUTORIAL50_OUT [--out membraneforger/docs/figures] [--dark]
+    python membraneforger/examples/make_tutorial_figures.py TUTORIAL50_OUT [--out membraneforger/docs/figures] [--dark]
 
 --dark draws the same figures on the docs site's dark-mode background and writes them as *_dark.png.
 
@@ -12,7 +12,7 @@ Writes, per figure, a PNG and a CSV with the numbers behind it, and two tables:
     table_apl.csv                           leaflet APL by stage, same lipids uncut, head-plane APL, every frame and leaflet
     table_protein_density.csv               the 10 A first-shell ratio, embedded and slice, every frame and leaflet
 
-Input: TUTORIAL50_OUT/summary.json and TUTORIAL50_OUT/cases/<FRAME>__6whc/membrane_validation.{json} and
+Input: TUTORIAL50_OUT/summary.json and TUTORIAL50_OUT/cases/<FRAME>__6whc/membrane_validation.json and
 membrane_validation_lipids.tsv (each case is a build stopped before backmapping). Needs numpy and matplotlib.
 """
 import argparse

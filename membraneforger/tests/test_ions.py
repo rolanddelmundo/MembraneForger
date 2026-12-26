@@ -4,7 +4,7 @@ import unittest
 
 from .common import failure, mf
 
-# The 38527384 build: 65217 waters kept by solvate in a 2755.6 nm^3 box, system charge -217 e.
+# A cluster build: 65217 waters kept by solvate in a 2755.6 nm^3 box, system charge -217 e.
 WATERS, BOX_NM3, CHARGE = 65217, 2755.6, -217
 
 

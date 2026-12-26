@@ -20,8 +20,8 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=4G                      # peak RSS of one frame was 0.7 GB (test job 39062991)
-#SBATCH --time=00:30:00               # one frame took 1 min 38 s (test job 39062991, GPR139_Membrane1)
+#SBATCH --mem=4G                      # peak RSS of one frame was 0.7 GB
+#SBATCH --time=00:30:00               # one frame took 1 min 38 s
 #SBATCH -p compute
                                       # Gemini picks the QOS from --time (8 h or less: cshort); never -p overflow
 #SBATCH --mail-type=NONE
