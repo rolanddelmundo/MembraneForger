@@ -181,9 +181,9 @@ residues are measured at every later stage, so a change between stages is moveme
 selection; if a later stage has different residues the tilt is not measured (INSUFFICIENT SAMPLING, with the reason). A
 protein without a helix of that kind (a beta barrel, a surface protein) has no tilt and says so; a single-pass protein
 has the tilt of its one helix, with N = 1 helix in the record. The coarse-grained frame has no all-atom C-alpha trace, so
-its protein tilt is not measured. The three incretin builds of 26 December 2026 read 9.1 / 6.3 / 7.4 degrees at the embedded stage (GLP1R_MGLP,
+its protein tilt is not measured. The three incretin builds of 26 December 2026 read 9 / 6 / 7 degrees at the embedded stage (GLP1R_MGLP,
 GCGR_MGCG, GIPR_MGIP; seven helices each, one structure each); a fit over the GPCRdb helix boundaries instead gives
-11.9 / 7.9 / 11.1, because a kinked, outward-swung TM6 contributes only its intracellular half to the first. Treat the
+12 / 8 / 11, because a kinked, outward-swung TM6 contributes only its intracellular half to the first. Treat the
 absolute value as good to a few degrees; stage-to-stage changes cancel most of that, since the same residues are used.
 Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
