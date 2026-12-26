@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .config import AMINO, DIHRES_EM_FC, EM_MDP, EMRES_FMAX_TARGET, FMAX_TARGET, LIGAND_GROUP, Settings
+from .config import AMINO, DIHRES_EM_FC, DIHRES_FINAL_EM_FC, EM_MDP, EMRES_FMAX_TARGET, FMAX_TARGET, LIGAND_GROUP, Settings
 from .contacts import check_contacts, describe_contacts, record_contacts
 from .runtools import run_command, run_path
 from .solvation import ion_census, salt_summary
@@ -63,14 +63,15 @@ def run_em(out: Path, topology: dict, gmx: str, ntomp: int, nsteps: int) -> None
     coulomb = "PME" if abs(topology["charge"]) < 1e-3 else "Cut-off"
     start = "solv_ions.gro"
     # the EM-only protein backbone phi/psi restraints (BBDIHRES, --backbone-restraints) and the lipid ones (DIHRES) stay on in both
-    # stages, all with DIHRES_FC. An unrestrained final em let GM3 and PIP2 rings leave the chair that emres had reached (GC8N, Gemini
-    # Dec 2026: 5 of 69 rings out of chair after em, 0 with DIHRES kept; GC8N_KOR_Membrane3 1 of 97 against 0).
+    # stages. An unrestrained final em let GM3 and PIP2 rings leave the chair that emres had reached (GC8N, Gemini Dec 2026: 5 of 69
+    # rings out of chair after em, 0 with DIHRES kept; GC8N_KOR_Membrane3 1 of 97 against 0). The topologies share one DIHRES_FC, so
+    # DIHRES_FINAL_EM_FC sets the backbone rows of the final em too when the system has restrained lipids.
     backbone = " -DBBDIHRES" if has_backbone_dihres(out) else ""
-    restrained = has_dihedral_restraints(out)
-    define = f"-DDIHRES -DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if restrained else (f"-DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if backbone else "")
-    if restrained:
-        _minimize(out, gmx, "emres", start, coulomb, ntomp, nsteps, define, freeze)
+    define = f"-DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if backbone else ""
+    if has_dihedral_restraints(out):
+        _minimize(out, gmx, "emres", start, coulomb, ntomp, nsteps, f"-DDIHRES -DDIHRES_FC={DIHRES_EM_FC:g}{backbone}", freeze)
         start = "emres.gro"
+        define = f"-DDIHRES -DDIHRES_FC={DIHRES_FINAL_EM_FC:g}{backbone}"
     _minimize(out, gmx, "em", start, coulomb, ntomp, nsteps, define, freeze)
 
 

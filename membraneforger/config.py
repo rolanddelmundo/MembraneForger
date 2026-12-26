@@ -11,7 +11,8 @@ __all__ = ['ORIENTATION', 'ORIENT_CHAINS', 'ORIENT_RESIDUES', 'NTERM_SIDE', 'PDB
            'MIN_Z_PAD_TOTAL_NM', 'CUTOFF_NM', 'z_box_need',
            'SALT_M', 'MOLAR_PER_NM3', 'WATERS_PER_NM3', 'ION_RMIN_NM', 'GENION_ATTEMPTS', 'WATER_PROTECT_NM', 'LIPID_SCAN_A',
            'LIPID_DELETE_A', 'GENERATED', 'INTERMEDIATES', 'INDEX_GROUPS', 'FMAX_TARGET', 'EMRES_FMAX_TARGET', 'H_BOND_RANGE', 'GLPA_MAX_BOND_A',
-           'LYS_BACKBONE', 'ONE_LETTER', 'GM3_XML_TO_GLPA', 'LIPIDATED', 'CYSG_HDB', 'DIHRES_EM_FC', 'BB_DIHRES_DPHI', 'BB_DIHRES_MIN_HALF_DEG',
+           'LYS_BACKBONE', 'ONE_LETTER', 'GM3_XML_TO_GLPA', 'LIPIDATED', 'CYSG_HDB', 'DIHRES_EM_FC', 'DIHRES_FINAL_EM_FC',
+           'BB_DIHRES_DPHI', 'BB_DIHRES_MIN_HALF_DEG',
            'EM_MDP', 'LIGAND_GROUP',
            'APL_VALIDATE', 'APL_SLICE_WARNING_PERCENT', 'APL_SLICE_TOLERANCE_PERCENT', 'RDF_VALIDATE', 'CG_VALIDATE', 'Settings']
 
@@ -260,10 +261,13 @@ CYSG_HDB = """CYSG		37
 # Restrained pre-minimization: the CHARMM-GUI lipid topologies carry dihedral restraints (#ifdef DIHRES) for their
 # sugar and inositol ring chairs, stereocentres and cis/trans double bonds. Backmapping fixes configurations but
 # leaves some pyranose rings in skew or inverted chairs, which MD corrects only slowly, so EM first runs with these
-# restraints on (force constant in kJ/mol/rad^2, the strongest CHARMM-GUI equilibration value) and the unrestrained
-# EM that is validated and published starts from its result and keeps the same restraints (an unrestrained final em let rings
-# leave the chair again).
+# restraints on (force constant in kJ/mol/rad^2, the strongest CHARMM-GUI equilibration value) and the final
+# EM that is validated and published starts from its result and keeps the same restraints, weaker (an unrestrained final em let
+# rings leave the chair again).
 DIHRES_EM_FC = 1000.0
+# Force constant of the same restraints in the final em, which only has to keep what emres reached: 250 kept every ring in the chair
+# in all 8 builds tested on Gemini (Dec 2026).
+DIHRES_FINAL_EM_FC = 250.0
 # Convergence target (kJ/mol/nm) of the restrained pre-minimization only; the final em that is validated and published
 # still has to reach FMAX_TARGET. The ring chairs, stereocentres and cis/trans bonds are in their basins long before Fmax 1000
 # (Gemini A/B on GCGR, Nov 2026: emres 3000 -> 1950 steps, 181 -> 121 s of mdrun; all 1533 lipid dihedral restraints within
