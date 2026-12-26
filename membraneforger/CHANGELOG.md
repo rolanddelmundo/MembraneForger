@@ -9,6 +9,7 @@
   package. The bundled GPR139 frames are no longer labelled with a wrong PDB code; GPR139 is PDB 7VUH.
 - **Tested GROMACS version.** The README and the install page list GROMACS 2026.3, the version of the final incretin builds; `slurm/setup.sh` installs GROMACS 2026.3 from conda-forge. The CI installs the Ubuntu `gromacs` package.
 - **Cleanups.** `--toppar` and the data directory no longer fall back to folders that were never part of the package; the shortfall warning no longer repeats "WARNING:" in its log line; the Slurm examples no longer hard-code a user's scratch path.
+- **Example and documentation.** The first build and the validation pages use GLP1R_MGLP, whose input complex and coarse-grained frame are bundled in `examples/preeq_cg_cellmem/`; the numbers on those pages come from its build. The documentation site has a dark mode and smooth scrolling, and the validation plots use all 18 frames.
 
 - **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
   `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
