@@ -104,14 +104,15 @@
       return list.filter(function (d) { return !largeSet.test(d); }).concat(list.filter(function (d) { return largeSet.test(d); }));
     };
     var scheme = function () { return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "light"; };
-    var frameName = function (i, ext) { return "frame_" + (i < 10 ? "0" : "") + i + "." + ext; };
+    /* The movie plays the rendered files backwards: step 0 is the last file, the last step is frame_00. */
+    var frameName = function (i, ext) { var n = count - 1 - i; return "frame_" + (n < 10 ? "0" : "") + n + "." + ext; };
     var movieSets = function () {
       var ext = movie.getAttribute("data-frame-ext") || "webp";
       var fext = movie.getAttribute("data-frame-fallback-ext") || "jpg";
       var sets = smallFirst(split(movie.getAttribute("data-frame-dirs-" + scheme()))).map(function (d) { return { dir: d, ext: ext, opaque: false }; });
       return sets.concat(smallFirst(split(movie.getAttribute("data-frame-dirs"))).map(function (d) { return { dir: d, ext: fext, opaque: true }; }));
     };
-    /* The page ships the light frame 0; in dark mode put the dark one there before the section is reached, so no opaque
+    /* The page ships the light first step (frame_47); in dark mode put the dark one there before the section is reached, so no opaque
        white frame is ever shown on the dark page. */
     (function () {
       var list = split(movie.getAttribute("data-frame-dirs-" + scheme()));
