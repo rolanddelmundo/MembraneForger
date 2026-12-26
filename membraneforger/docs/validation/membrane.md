@@ -85,7 +85,7 @@ new slice has a median of 1.44 %, a 95th percentile of 3.79 % and a largest valu
 (4 PASS, 14 PASS WITH WARNINGS) and no leaflet lies outside the range of the 18 membranes, so there is no outlier. With
 `--slice-offset-search` the values over the same 36 leaflets are 1.64, 4.58 and 8.89 %. Six of the 36 leaflets are above the 3 % PASS level and are graded WARNING; the old
 all-beads-inside rule would have failed on every frame (+7.7 to +26.9 % upper, +6.0 to +17.4 % lower, 61-91 fewer lipids). The whole-cell
-deviation of a correct crop scatters more (standard deviation 3.6 % upper and 3.2 % lower leaflet, worst case 16.9 %, lower leaflet of κ-opioid receptor (Run 7)), which is why it is reported as representativeness
+deviation of a correct crop scatters more (sample standard deviation over the 18 membranes 3.7 % upper and 3.3 % lower leaflet, worst case 16.9 %, lower leaflet of κ-opioid receptor (Run 7)), which is why it is reported as representativeness
 and not used to stop the build; eleven frames end PASS WITH WARNINGS on it.
 
 The repaired slice therefore changes the packing of a leaflet by a median of 1.44 % against the same lipids in the uncut
