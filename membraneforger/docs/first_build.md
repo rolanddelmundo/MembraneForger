@@ -36,7 +36,7 @@ membraneforger \
 ```
 
 This takes 15 to 30 minutes on 8 cores. Progress is written to `example_out/membranebuilder.log`, and its last line is
-`PASS` or `FAIL`. To restart an interrupted build, add `--overwrite`.
+`PASS` or `FAIL`. To rebuild into the same `--out` (for example after an interrupted run), add `--overwrite`; it starts the build again, it does not resume it.
 
 ## 3. Read the result
 
