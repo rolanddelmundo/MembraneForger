@@ -20,7 +20,9 @@
 # Every step starts from the structure the previous step wrote. The run leaves the step files (.gro, .cpt, .xtc, .edr, .log)
 # in BUILD_DIR; a step whose .gro and finished .log already exist is skipped, so an interrupted run can be started again.
 # A later rebuild into the same folder is refused by MembraneForger unless --overwrite --overwrite-restart is given, and
-# never deletes these files. grompp runs with -maxwarn 0 in every step: none of the files needs a warning to be suppressed.
+# never deletes these files. grompp runs with -maxwarn 0, except in
+# npt3k, npt2k, npt1k and npt0k, which allow one warning: the define lines are those of the 65 runs and carry a macro that
+# step does not use (-DDIHRES_FC without -DDIHRES, or -DLIG_CONSTRAINTS and -DFORCE), and grompp warns about an unused macro.
 # See membraneforger/docs/equilibration.md for what each step does and how to grade the result.
 
 set -euo pipefail
@@ -51,10 +53,12 @@ run_step() {   # name  mdp-file  start.gro  checkpoint-or-empty  restraint-refer
         echo "== $name: already finished, skipped"
         return 0
     fi
+    local maxwarn=0
+    case "$name" in npt3k|npt2k|npt1k|npt0k) maxwarn=1 ;; esac   # one unused-macro warning, see the header
     echo "== $name ($(date '+%F %T'))"
     # shellcheck disable=SC2086
     $GMX grompp -f "$mdp" -c "$start" ${cpt:+-t "$cpt"} -r "$ref" -p topol.top -n index_ini.ndx \
-        -o "$name.tpr" -po "${name}_mdout.mdp" -maxwarn 0
+        -o "$name.tpr" -po "${name}_mdout.mdp" -maxwarn "$maxwarn"
     # shellcheck disable=SC2086
     $GMX mdrun -deffnm "$name" -ntomp "$NTOMP" -cpt 5 $MDRUN_FLAGS
     grep -q "^Finished mdrun" "$name.log" || { echo "ERROR: $name did not finish"; exit 1; }

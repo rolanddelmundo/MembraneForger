@@ -79,9 +79,9 @@
 - **Default equilibration is the 78 ns Nose-Hoover protocol.** `run_equilibration.sh BUILD_DIR [GMX] [NTOMP]` now runs the protocol of
   `mdp/nose_hoover/` at 310 K: a restrained minimization, NVT 0.5 ns with V-rescale, NPT 2.5 ns at 1 fs, then Nose-Hoover and
   Parrinello-Rahman NPT at 2 fs with position restraints of 5000, 4000, 3000, 2000 and 1000 kJ/mol/nm^2 (5 ns each) and 50 ns without
-  restraints (78 ns in all, 28 ns of it restrained). The files are those of the 65 incretin runs (all finished, 78.0 ns each) with no-effect settings and stale
-  comments removed; the runs used the same settings apart from a random seed for the starting velocities. grompp and about 10 ps of
-  every step were also tested on a GLP1R_MGLP build. The six-step 1.875 ns schedule remains as `--short`. The environment variable `MDRUN_FLAGS` passes
+  restraints (78 ns in all, 28 ns of it restrained). The files carry the settings of the 65 incretin runs, `define` lines included (all 65 finished, 78.0 ns each; the runs differ
+  only in a random seed for the starting velocities). `npt3k` to `npt0k` define a macro they do not use, so `run_equilibration.sh` allows
+  one `grompp` warning there and none elsewhere. The default chain was also run for 2,000 steps per step on a GLP1R_MGLP build, ending with grompp for `md200.tpr`. The six-step 1.875 ns schedule remains as `--short`. The environment variable `MDRUN_FLAGS` passes
   extra options (for example GPU flags) to every `mdrun`, and finished steps are skipped on a restart. The production input is `md200.tpr`
   (`md200_nh.mdp`, 200 ns, 2 fs) for the default and `step7_production.tpr` for `--short`; `docs/equilibration.md` describes both.
 - **New documentation for first-time users:** `docs/preparing_inputs.md` (what the all-atom PDB must contain: termini with `OXT` or a

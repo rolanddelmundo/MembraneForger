@@ -15,7 +15,7 @@ MDRUN_FLAGS="-nb gpu -pme gpu -bonded gpu" bash membraneforger/mdp/run_equilibra
 
 The script runs the steps below in `my_build/`, writes `md200.tpr` (`--short`: `step7_production.tpr`) and prints the
 `mdrun` command for it. `MDRUN_FLAGS` holds extra `mdrun` options, such as GPU flags. A step whose `.gro` and finished
-`.log` exist is skipped, so an interrupted run can be started again. `grompp` runs with `-maxwarn 0`.
+`.log` exist is skipped, so an interrupted run can be started again. `grompp` runs with `-maxwarn 0`, except in `npt3k`, `npt2k`, `npt1k` and `npt0k`, which allow one warning (see below).
 The path above is for a clone. After `pip install`, use
 `bash "$(python -c 'import membraneforger, os; print(os.path.dirname(membraneforger.__file__))')/mdp/run_equilibration.sh" my_build`.
 On a cluster, load your GROMACS module first or pass the command as the second argument.
@@ -43,11 +43,13 @@ Change `ref_t` and `gen_temp` in every file to simulate at another temperature.
 Production is `nose_hoover/md200_nh.mdp` (200 ns, 2 fs, no restraints), prepared as `md200.tpr` from `npt0k.gro` and
 `npt0k.cpt`; the script prints the `mdrun` command.
 
-These files are those of the 65 incretin runs, with settings that have no effect and stale comments removed. All 65 runs
-(13 systems, 5 runs each, on Apollo) completed this protocol with the same settings, apart from a different random seed for
-the starting velocities in each run, and finished every step, 78.0 ns in all. Over the last 50 ns of `npt0k` the
+These files carry the settings of the 65 incretin runs, including their `define` lines. All 65 runs (13 systems, 5 runs
+each, on Apollo) completed this protocol with these settings, apart from a different random seed for the starting
+velocities in each run, and finished every step, 78.0 ns in all. Four steps (`npt3k`, `npt2k`, `npt1k`, `npt0k`) define a
+macro that the step does not use (`-DDIHRES_FC` without `-DDIHRES`, or `-DLIG_CONSTRAINTS` and `-DFORCE`), for which `grompp`
+gives one warning that `run_equilibration.sh` allows. Over the last 50 ns of `npt0k` the
 mean temperature was 310.000 K (65 runs, 309.998 to 310.002 K) and the mean pressure 0.96 bar (0.76 to 1.13 bar).
-`grompp` and about 10 ps of every step were also tested on a GLP1R_MGLP build with these files.
+With these files, the default chain was run on a GLP1R_MGLP build for 2,000 steps per step (about 2 to 4 ps), ending with `grompp` for `md200.tpr`: `grompp` gave no warning in `emr` to `npt4k` and the one unused-macro warning in each of `npt3k` to `npt0k`. The `--short` schedule was not rerun with these files.
 
 ## The short schedule (`--short`)
 

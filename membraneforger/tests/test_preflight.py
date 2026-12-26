@@ -206,16 +206,19 @@ class NoseHooverProtocol(unittest.TestCase):
             self.assertIn("-DPOSRES ", define + " ", name)
             forces.append(found["POSRES_FC_BB"])
         self.assertEqual(forces, [10000.0] * 3 + [5000.0, 4000.0, 3000.0, 2000.0, 1000.0])
-        for name in ("npt0k", "md200_nh"):
-            self.assertEqual(self.read(name)["define"], "", name)
+        self.assertEqual(self.read("md200_nh")["define"], "")
+        self.assertEqual(self.read("npt0k")["define"], "-DLIG_CONSTRAINTS -DFORCE=100.0")   # as in the 65 runs; no restraint macro
+        self.assertIn("-DPOSRES_FC_LIG=10000.0", self.read("minim_2")["define"])   # as in the 65 runs; no topology reads it
         for name in ("minim_2", "nvt", "npt", "npt5k", "npt4k"):   # the lipid dihedral restraints are on up to npt4k
             self.assertIn("-DDIHRES -DDIHRES_FC=4.0", self.read(name)["define"], name)
         for name in ("npt3k", "npt2k", "npt1k"):
-            self.assertNotIn("DIHRES", self.read(name)["define"], name)   # a DIHRES_FC without DIHRES is an unused macro, a grompp warning
+            self.assertNotIn("-DDIHRES ", self.read(name)["define"] + " ", name)   # DIHRES_FC without DIHRES: unused macro
 
     def test_the_script_runs_the_steps_in_order_and_has_no_hidden_warnings(self):
         script = (MDP_DIR / "run_equilibration.sh").read_text()
         self.assertNotIn("-maxwarn 3", script)
+        self.assertIn("npt3k|npt2k|npt1k|npt0k) maxwarn=1", script)   # the unused macros of the 65 runs, one warning each
+        self.assertEqual(script.count("-maxwarn 0\n"), 2)   # step7_production and md200 take none
         order = [script.index(f"run_step {n} ") for n in ("emr", "nvt", "npt", "npt0k")]
         self.assertEqual(order, sorted(order))
         self.assertIn("for step in npt5k npt4k npt3k npt2k npt1k", script)

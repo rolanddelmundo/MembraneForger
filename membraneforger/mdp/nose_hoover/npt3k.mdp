@@ -1,6 +1,6 @@
 title		= NPT EQ  
-; no -DDIHRES here (as in the original run): the lipid dihedral restraints are off in this step
-define = -DPOSRES -DPOSRES_FC_BB=3000.0 -DPOSRES_FC_SC=3000.0 -DPOSRES_FC_LIPID=3000.0
+; define as in the 65 runs: no -DDIHRES, so -DDIHRES_FC is not used in this step
+define = -DPOSRES -DPOSRES_FC_BB=3000.0 -DPOSRES_FC_SC=3000.0 -DPOSRES_FC_LIPID=3000.0 -DDIHRES_FC=3000.0
 ; Run parameters
 integrator	= md		; leap-frog integrator
 nsteps		= 2500000	; 2500000 * 0.002 ps = 5 ns
