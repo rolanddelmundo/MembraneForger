@@ -198,6 +198,10 @@ The top level of the output directory holds the final system and the reports:
 | `membrane_validation_lipids.tsv` | one row per lipid with its Voronoi area |
 | `membrane_validation_*.png` | validation figures (needs matplotlib) |
 | `orientation_report.json` | orientation source, transform and checks |
+| `aa_cg_mapping.tsv` | per residue, where the all-atom chains were fitted onto the coarse-grained frame (when a frame carries the complex) |
+| `contacts.json` | the contact and bond-crossing gates, by stage |
+| `ring_piercing.json` | the ring-threading check before minimization |
+| `backbone_check.json` | the backbone check after minimization; `backbone_restraints.tsv` lists the phi/psi windows when `--backbone-restraints` is on |
 | `run_manifest.json` | inputs, settings, software versions, checksums, stage times, disulfides |
 
 Nothing the build makes on the way is deleted. At the end of every run, passed or failed, the intermediates
