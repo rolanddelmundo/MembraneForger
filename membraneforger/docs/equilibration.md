@@ -57,7 +57,7 @@ build. The full 78 ns was not run with these files.
 | 6.4 | NPT | 2 | 500 ps | 500 | 200 | 200 | 200 |
 | 6.5 | NPT | 2 | 500 ps | 200 | 50 | 40 | 100 |
 | 6.6 | NPT | 2 | 500 ps | 50 | 0 | 0 | 0 |
-| 7 | NPT, no restraints | 2 | your choice | - | - | - | - |
+| 7 | NPT, no restraints | 2 | 100 ns in the template | - | - | - | - |
 
 Force constants are in kJ mol^-1 nm^-2 (positions) and kJ mol^-1 rad^-2 (dihedrals). Steps 6.1 to 6.6 are restrained to
 `em.gro`; step 7 is `step7_production.mdp`. Temperature 310 K with
