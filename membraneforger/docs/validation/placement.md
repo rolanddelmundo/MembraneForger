@@ -23,10 +23,10 @@ kept lipids moved and how much their shape changed, and the closest remaining be
 
 Why: the earlier rule removed every lipid with any bead within 0.40 nm. A G protein's lipid anchors (the Ggamma
 geranylgeranyl chain, the Galpha N-terminus) reach into the inner leaflet, and with the GCGR–Gs complex
-that rule deleted every one of the 78-100 lipids touching the complex on the 18 bundled frames, many of them only for touching those
+that rule deleted every one of the 79-106 lipids touching the complex on the 18 bundled frames, many of them only for touching those
 anchors. Each deleted lipid took its whole tail with it, leaving an empty column in the inner leaflet that solvation does not fill (water is
 removed between the phosphate planes) and that the area-per-lipid gate cannot see (the Voronoi cells of the anchor
-atoms absorb it). The current rule removes 15-32 lipids on the 18 bundled 50 us frames. Removing only lipids whose headgroup
+atoms absorb it). The current rule removes 19-40 lipids on the 18 bundled 50 us frames. Removing only lipids whose headgroup
 anchor the complex occupies was also tried and rejected: next to a thin anchor it still deletes lipids whose volume
 nothing replaces.
 
@@ -35,7 +35,7 @@ its PO4 plane) is sampled on a 0.1 nm grid; a point farther than 0.60 nm from ev
 of the complex is empty, and touching empty points form a pocket (`membrane_voids`, periodic in x and y). A pocket
 larger than 1.0 nm^3, less than the volume of one phospholipid, stops the build before slicing, naming the leaflet and
 the position. On the 18 bundled 50 us frames with the GCGR complex: uncut frames 0.001-0.291 nm^3, this embedding
-0.019-0.271 nm^3. If the gate stops a build, the frame's cavity cannot be adapted to the
+0.04-0.52 nm^3. If the gate stops a build, the frame's cavity cannot be adapted to the
 complex by moving lipids; use a coarse-grained frame of the complex itself (`--cg FILE`) or another frame.
 
 **Embedding site (`--embed-site`).** A bundled frame was equilibrated around a receptor, and where the receptor was
@@ -51,15 +51,13 @@ receptor bead (`FRAME_PROTEIN_CLEARANCE_NM`: in the bundled frames no lipid bead
 a receptor bead, so the hole reaches that far past the bead centres); if no point does, the build stops before the
 push. The receptor's beads count as solid in the pocket search, and after slicing the build checks the actual window
 again (`frame_protein_in_slice`). A single helix with the default 1 nm buffer gives a cell of
-about 4 nm, where the cut edges alone can move the APL past the slice gate; give it a larger buffer (`--xy-buffer 3`;
-with it all 18 bundled frames pass the slice gate with the centred window, the construction deviation within 2.7 %).
+about 4 nm, where the cut edges alone can move the APL past the slice gate; give it a larger buffer (`--xy-buffer 3`).
 
 The membrane that exists after this step is the **embedded membrane**. It is the reference every later stage is
 compared with: it is the membrane the slice is actually cut from. The uncut frame is also measured ("CG frame"
 row) so that the effect of embedding itself is visible; this comparison is reported and not graded. It is not a
 measure of packing: the frame's footprint is tessellated with the coarse-grained protein beads and the embedded
-membrane's with the complex's heavy atoms, which are far denser generators. On the matched GCGR frame the same lipids
-give a lower-leaflet APL of 57.3 A^2 with the CG protein and 48.3 A^2 with the fitted all-atom complex.
+membrane's with the complex's heavy atoms, which are far denser generators.
 
 ![κ-opioid receptor (Run 1) before and after embedding: the bundled 50 us frame with KOR, the same membrane with the GCGR complex in place of KOR, and the slice around the complex](../figures/KOR_Membrane1_before_after.png)
 
@@ -91,20 +89,18 @@ the cell is not cut. The cut is made lipid by lipid:
    that crosses the new cell edge stays where it is (mstool runs with `pbc=True`, GROMACS wraps);
 5. the window is centred on the complex. Opt in to `--slice-offset-search` and it may be shifted on a cropped axis by
    up to 0.5 nm (never past the 0.5 nm minimum margin) in steps of 0.1 nm, to the offset whose lipid counts best match the
-   reference leaflet density and composition. Centred is the default because on the 18 bundled 50 us frames (GCGR complex)
-   the construction deviation of section 4 is smaller with the centred window (median 0.94 %, 95th percentile 2.71 %,
-   largest 3.58 %) than with the search (1.27, 3.71, 4.13 % on the 17 frames it completes; on GPR139 (Run 5) it
-   reaches +5.5 % in the lower leaflet and the build stops), and the search narrows the spread of the whole-cell
-   deviation only in the upper leaflet (standard deviation 1.5 against 2.5 %; 2.8 % in the lower leaflet either way). The
-   trade-off is in the report: the centred slices of eight frames sit 6-17 % below the whole embedded cell in the lower
-   leaflet (PASS WITH WARNINGS on representativeness), where the search gave construction warnings above 3 % on five
-   frames (GPR139 (Run 7), GPR139 (Run 9), κ-opioid receptor (Run 3), κ-opioid receptor (Run 4), κ-opioid receptor (Run 7); 3.5-4.1 %);
+   reference leaflet density and composition. Centred is the default because it is as good as the search: on the same 16 frames the search completes (commit 802099a) the
+   construction deviation has a median of 1.44 against 1.58 % and a 95th percentile of 3.53 against 3.52 % with the centred window. Over
+   all 18 frames the centred window gives 1.44 %, 3.79 % and a largest value of 6.38 %. The search narrows the spread of the whole-cell
+   deviation only in the upper leaflet (standard deviation 2.2 against 3.6 %; 3.1 against 3.2 % in the lower leaflet). The
+   trade-off is in the report: the centred slices of eight frames sit 11.4-16.9 % below the whole embedded cell in the lower
+   leaflet (PASS WITH WARNINGS on representativeness), where the search left six leaflets with a construction deviation above 3 % (3.06-4.07 %), as many as the centred window;
 6. the new periodic seam is relaxed in place at the coarse-grained level: a short steepest descent pushes apart
    beads of different lipids that only the cut brought within 0.30 nm of each other, with the complex as a fixed
    repulsive wall, every bead held near its position and every lipid held in shape by intramolecular distance
    restraints. Pairs that were already that close in the source frame are data and are left alone. Only a lipid
    still in a hard-core overlap (< 0.15 nm) afterwards is removed; on the 18 bundled 50 us frames none was (the seam removed 0 lipids on all of them). The
-   relaxation moves 42-56 % of the lipids by 0.016-0.028 nm on average and 0.39 nm at most; 13 frames reach the 400-step cap, the five that converge (GPR139 (Run 4), GPR139 (Run 9), κ-opioid receptor (Run 3), κ-opioid receptor (Run 5), κ-opioid receptor (Run 7)) take 122-396 steps.
+   relaxation moves 51-60 % of the lipids by 0.017-0.031 nm on average and 0.45 nm at most; 10 frames reach the 400-step cap, the eight that converge (GPR139 (Run 4), GPR139 (Run 6), GPR139 (Run 9), κ-opioid receptor (Run 1), κ-opioid receptor (Run 2), κ-opioid receptor (Run 5), κ-opioid receptor (Run 8), κ-opioid receptor (Run 9)) take 116-356 steps.
 
 ### Why whole-lipid anchoring
 
