@@ -18,9 +18,10 @@ jobs:
           python-version: "3.11"
       - name: Install GROMACS
         run: |
-          sudo apt-get update
-          apt-cache policy gromacs gromacs-data
-          sudo apt-get install -y gromacs gromacs-data
+          sudo apt-get update -qq
+          # gromacs-data is newer on the mirror than gromacs; pin both to the gromacs version
+          v=$(apt-cache policy gromacs | awk '/Candidate:/ {print $2}')
+          sudo apt-get install -y -qq "gromacs=$v" "gromacs-data=$v"
       - name: Install Python requirements
         run: pip install -e ".[figures,dev]"
       - name: Check the installed command and the pre-flight check
