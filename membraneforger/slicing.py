@@ -61,7 +61,7 @@ from .structio import element, xyz_nm
 
 __all__ = ['xy_periodic_check', 'periodic_image_gap', 'voronoi_shells', 'solute_extent', 'crop_windows',
            'image_molecule', 'make_whole', 'lipid_anchor', 'anchor_image_shift',
-           'all_beads_inside', 'select_lipids', 'created_pairs', 'pair_keys', 'offset_slack', 'relax_seam',
+           'all_beads_inside', 'select_lipids', 'created_pairs', 'pair_keys', 'offset_slack', 'relax_seam', 'wrap_anchors_into_cell',
            'remove_hard_core_overlaps',
            'composition_distance', 'score_offset', 'choose_offset', 'leaflet_counts', 'selection_diagnostics',
            'slice_membrane_cg']
@@ -170,6 +170,24 @@ def created_pairs(points: np.ndarray, owner: np.ndarray, box: np.ndarray, radius
 def pair_keys(pairs: set, n: int) -> np.ndarray:
     """A set of bead index pairs (i < j) as sorted integer keys i * n + j, the form created_pairs looks up fastest."""
     return np.sort(np.array([i * n + j for i, j in pairs], dtype=np.int64))
+
+
+def wrap_anchors_into_cell(kept: list, size: np.ndarray, cropped: list[bool]) -> list:
+    """Move a lipid whose anchor the seam relaxation pushed out of [0, size) back by whole cell vectors (cropped axes only).
+
+    The selection puts every anchor in the half-open window; relax_seam then moves beads in place and can carry an anchor
+    near the edge a little across it. The lipid is shifted as one rigid body by a multiple of the new cell, which is the
+    same lipid in the periodic system: no distance under the minimum-image convention changes.
+    """
+    wrapped = []
+    for mol, xyz, index in kept:
+        anchor = anchor_xyz(xyz, [b["atom"] for b in mol["beads"]], anchor_bead(mol["cg"]))
+        shift = np.zeros(3)
+        for axis in (0, 1):
+            if cropped[axis]:
+                shift[axis] = -size[axis] * np.floor(anchor[axis] / size[axis])
+        wrapped.append((mol, xyz + shift if shift.any() else xyz, index))
+    return wrapped
 
 
 def relax_seam(xyz: list[np.ndarray], size: np.ndarray, cell_z: float, cropped: list[bool], protein_nm: np.ndarray,
@@ -506,6 +524,7 @@ def slice_membrane_cg(membrane: list[dict], placed: list[dict], box: list[float]
                              settings.seam_relax_steps)
         kept = [(mol, xyz, index) for (mol, _, index), xyz in zip(kept, relaxed["xyz"])]
         kept, removed_seam = remove_hard_core_overlaps(kept, relaxed, settings.seam_hard_core_nm)
+        kept = wrap_anchors_into_cell(kept, size, cropped)
     sliced = []
     for mol, xyz, _ in kept:
         beads = [dict(b, x=float(p[0]), y=float(p[1]), z=float(p[2])) for b, p in zip(mol["beads"], xyz)]
