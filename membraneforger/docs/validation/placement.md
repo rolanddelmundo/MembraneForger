@@ -64,7 +64,7 @@ give a lower-leaflet APL of 57.3 A^2 with the CG protein and 48.3 A^2 with the f
 ![κ-opioid receptor (Run 1) before and after embedding: the bundled 50 us frame with KOR, the same membrane with the GCGR complex in place of KOR, and the slice around the complex](../figures/KOR_Membrane1_before_after.png)
 
 *Figure 1. The bundled membrane κ-opioid receptor (Run 1) as the GCGR complex is placed in it, at the three coarse-grained stages: the 50 us frame with the kappa opioid receptor (KOR) it was simulated with, the same membrane after KOR is taken out and the GCGR complex is embedded in its place, and the slice cut around the GCGR complex (1302, 1276 and 406
-lipids). Top-down view of each leaflet and side view (x-z), coloured by the Voronoi area per lipid. "After" means after
+lipids). Top-down view of each leaflet, coloured by the Voronoi area per lipid, and side view (x-z), coloured by leaflet. "After" means after
 embedding and slicing: the build does not equilibrate the coarse-grained membrane.*
 
 ## 3. Slicing (BOX = auto)
