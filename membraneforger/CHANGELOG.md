@@ -80,7 +80,7 @@
   `mdp/nose_hoover/` at 310 K: a restrained minimization, NVT 0.5 ns with V-rescale, NPT 2.5 ns at 1 fs, then Nose-Hoover and
   Parrinello-Rahman NPT at 2 fs with position restraints of 5000, 4000, 3000, 2000 and 1000 kJ/mol/nm^2 (5 ns each) and 50 ns without
   restraints (78 ns in all, 28 ns of it restrained). The files are those of the 65 incretin runs with only no-effect settings and stale
-  comments removed (identical processed topologies); grompp and about 10 ps of every step were tested on a GLP1R_MGLP build, the full
+  comments removed; grompp and about 10 ps of every step were tested on a GLP1R_MGLP build, the full
   78 ns was not run with these files. The six-step 1.875 ns schedule remains as `--short`. The environment variable `MDRUN_FLAGS` passes
   extra options (for example GPU flags) to every `mdrun`, and finished steps are skipped on a restart. The production input is `md200.tpr`
   (`md200_nh.mdp`, 200 ns, 2 fs) for the default and `step7_production.tpr` for `--short`; `docs/equilibration.md` describes both.

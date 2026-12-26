@@ -44,7 +44,7 @@ Production is `nose_hoover/md200_nh.mdp` (200 ns, 2 fs, no restraints), prepared
 `npt0k.cpt`; the script prints the `mdrun` command.
 
 These files are those of the 65 incretin production runs, with only settings that have no effect and stale comments
-removed; the processed topologies are identical. `grompp` and about 10 ps of every step were tested on a GLP1R_MGLP
+removed. `grompp` and about 10 ps of every step were tested on a GLP1R_MGLP
 build. The full 78 ns was not run with these files.
 
 ## The short schedule (`--short`)
