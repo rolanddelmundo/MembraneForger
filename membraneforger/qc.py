@@ -36,6 +36,8 @@ PROVISIONAL_NOTE = "provisional band, not calibrated"
 
 def is_provisional(name: str, stage: str) -> bool:
     """True for the checks whose limits are provisional (see PROVISIONAL_METRICS)."""
+    if " vs reference" in name:  # a comparison with a matched reference is a different check
+        return False
     return name.startswith(PROVISIONAL_METRICS) or (stage == "equilibrated" and name.startswith(PROVISIONAL_CONVERGENCE))
 
 

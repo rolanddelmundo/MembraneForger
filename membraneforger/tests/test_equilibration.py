@@ -179,7 +179,7 @@ class ProvisionalBands(unittest.TestCase):
 
     def test_a_fail_limit_gives_a_warning_and_the_flag_for_every_provisional_check(self):
         from membraneforger import qc
-        for name in ("S_CD POPC sn-1", "core water", "final core water", "tail interdigitation", "tail interdigitation vs reference",
+        for name in ("S_CD POPC sn-1", "core water", "final core water", "tail interdigitation",
                      "area compressibility K_A", "TM helix tilt", "protein insertion depth", "leaflet tension",
                      "leaflet differential tension", "lateral diffusion D (all lipids)"):
             record = qc.metric(name, "final", 1.0, "x", status="FAIL", reason="beyond")
@@ -192,6 +192,7 @@ class ProvisionalBands(unittest.TestCase):
     def test_checks_that_are_not_provisional_still_fail(self):
         from membraneforger import qc
         self.assertEqual(qc.metric("bilayer thickness", "minimize", 1.0, "A", status="FAIL")["status"], "FAIL")   # same name, other stage
+        self.assertEqual(qc.metric("tail interdigitation vs reference", "final", 1.0, "x", status="FAIL")["status"], "FAIL")
         self.assertEqual(qc.metric("ring piercing", "backmap", 1.0, "n", status="FAIL")["status"], "FAIL")
         self.assertNotIn("provisional", qc.metric("bilayer thickness", "minimize", 1.0, "A", status="FAIL"))
         self.assertEqual(qc.overall_status([qc.metric("ring piercing", "backmap", 1.0, "n", status="FAIL")])["status"], "FAIL")
