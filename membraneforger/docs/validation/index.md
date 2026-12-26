@@ -17,7 +17,7 @@ writes next to `em.gro`. New to MembraneForger? Start with [Your first build](..
 
 GLP-1R with GLP-1(7&ndash;36) and its Gs protein, built from the coarse-grained frame `7FIM_MGLP_run1.gro` (an
 11.1 nm cell) on 16 threads. Every number below is read from that build's `run_manifest.json`, `audit.json`,
-`membrane_validation.json` and log.
+`membrane_validation.json` and log. The receptor and G protein come from the 7FIM template (a tirzepatide-bound GLP-1R&ndash;Gs complex, RCSB 7FIM), whose own peptide is tirzepatide; the peptide in this build is the 30-residue GLP-1(7&ndash;36) sequence HAEGTFTSDVSSYLEGQAAKEFIAWLVKGR, with a C-terminal amide.
 
 <div class="mf-stats" markdown>
 <div><b>370</b><span>lipids kept, 190 upper / 180 lower</span></div>
