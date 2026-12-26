@@ -1,30 +1,44 @@
 {% extends "main.html" %}
 
-{#- Renders. Base files live in assets/renders/. `large` lists, per render, the larger copies <name>@<suffix>.jpg that
-    exist next to it and their pixel widths; they are offered to wide and high-density screens through srcset, and the
-    largest one opens in the full-screen view. Add a copy here when it is committed; nothing else needs to change. -#}
+{#- Renders. Every picture on this page exists twice, a light version (assets/renders/<name>.webp) and a dark one
+    (<name>_dark.webp, transparent, or an outlined version for the flat-colour sketches). Both <img> elements are in the
+    page; home.css shows one of them from the colour scheme that Material sets on the body (data-md-color-scheme), so the
+    toggle swaps them without JavaScript. The hidden one is lazy-loaded and never fetched. `large` lists, per render, the
+    larger copies <name>[_dark]@<height>.webp that sit next to it and their pixel widths; they are offered to wide and
+    high-density screens through srcset, and the largest one opens in the full-screen view. A render that is not listed is
+    a single file. -#}
 {% set large = {
-  "001_input_aa": [("2400", 1620)],
-  "004_backmapped_membrane": [("2400", 2366)],
-  "014_final_validated": [("2400", 1639), ("3600", 2458)],
-  "hero_system": [("2400", 1633), ("3600", 2450)]} %}
-{% set lipid_large = 2.4 %}
-{#- 16:9 renders (<name>_wide.jpg, 1600x900, with @2400 and @3600). When `wide` is true the hero, the four stages and
-    the movie use them at the full window width, one per row; when false the portrait set above is used. -#}
+  "hero_system": [("2400", 1488), ("3600", 2232)],
+  "014_final_validated": [("2400", 1800), ("3600", 2700)]} %}
+{#- 16:9 renders (<name>_wide.jpg, 1600x900, with @2400 and @3600): an older set, used only when `wide` is true. It is
+    still a single light JPEG set, so the wide layout has no dark versions. -#}
 {% set wide = false %}
 {% set wide_large = [("2400", 2400), ("3600", 3600)] %}
+{#- Movie frames. false: the old JPEG frames of the previous worked example (data-frame-dirs below) are used for both colour
+    schemes. true: the WebP sets of the GLP1R_MGLP build, one per colour scheme and size, are used first and the JPEG
+    directories only as a fallback. Set it to true in the commit that adds assets/movie/glp1r_mglp_*/. -#}
+{% set movie_frames = false %}
 {% macro render(name, w, h, alt, sizes="100vw") -%}
-{%- set extra = wide_large if ("_wide" in name) else large.get(name, []) -%}
-<img src="assets/renders/{{ name }}.jpg" width="{{ w }}" height="{{ h }}" alt="{{ alt }}" loading="lazy" decoding="async"
-     {%- if extra %} srcset="assets/renders/{{ name }}.jpg {{ w }}w{% for s, sw in extra %}, assets/renders/{{ name }}@{{ s }}.jpg {{ sw }}w{% endfor %}" sizes="{{ sizes }}" data-full="assets/renders/{{ name }}@{{ extra[-1][0] }}.jpg"{% else %} data-full="assets/renders/{{ name }}.jpg"{% endif %}>
+{%- set wd = ("_wide" in name) -%}
+{%- set extra = wide_large if wd else large.get(name, []) -%}
+{%- set ext = "jpg" if wd else "webp" -%}
+{%- for scheme, suffix in ([("light", "")] if wd else [("light", ""), ("dark", "_dark")]) -%}
+<img class="mf-{{ scheme }}{% if wd %} mf-opaque{% endif %}" src="assets/renders/{{ name }}{{ suffix }}.{{ ext }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}" loading="lazy" decoding="async"
+     {%- if extra %} srcset="assets/renders/{{ name }}{{ suffix }}.{{ ext }} {{ w }}w{% for s, sw in extra %}, assets/renders/{{ name }}{{ suffix }}@{{ s }}.{{ ext }} {{ sw }}w{% endfor %}" sizes="{{ sizes }}" data-full="assets/renders/{{ name }}{{ suffix }}@{{ extra[-1][0] }}.{{ ext }}"{% else %} data-full="assets/renders/{{ name }}{{ suffix }}.{{ ext }}"{% endif %}>
+{%- endfor %}
 {%- endmacro %}
 
-{#- The ten lipid species, beads and atoms, at one common scale (pixel sizes of the base files). -#}
+{#- The ten lipid species, beads and atoms. All twenty panels were rendered at one scale (a 38 A wide field in 1020 x 1457
+    px), so one pixel width (--w) fits every panel and the common --k in home.css sets the size on the page. -#}
+{% set lipid_w = 1020 %}{% set lipid_h = 1457 %}
 {% set lipids = [
-  ("POPC", "POPC", 356, 740, 354, 765), ("DOPC", "DOPC", 547, 594, 586, 614), ("POPE", "POPE", 306, 686, 283, 717),
-  ("DOPE", "DOPE", 218, 611, 276, 619), ("POPS", "POPS", 328, 774, 353, 812), ("DOPS", "DOPS", 384, 652, 418, 635),
-  ("PSM", "Sphingomyelin (PSM)", 233, 678, 282, 722), ("cholesterol", "Cholesterol", 187, 448, 221, 505),
-  ("PIP2", "PIP2", 421, 858, 494, 906), ("GM3", "GM3 (ganglioside)", 427, 920, 582, 1000)] %}
+  ("POPC", "POPC"), ("DOPC", "DOPC"), ("POPE", "POPE"), ("DOPE", "DOPE"), ("POPS", "POPS"), ("DOPS", "DOPS"),
+  ("PSM", "Sphingomyelin (PSM)"), ("cholesterol", "Cholesterol"), ("PIP2", "PIP2"), ("GM3", "GM3 (ganglioside)")] %}
+{% macro lipid_img(key, kind, label, what) -%}
+{%- for scheme, suffix in [("light", ""), ("dark", "_dark")] -%}
+<img class="mf-{{ scheme }}" src="assets/renders/lipid_{{ key }}_{{ kind }}{{ suffix }}.webp" width="{{ lipid_w }}" height="{{ lipid_h }}" style="--w: {{ lipid_w }}" alt="{{ label }}, {{ what }}" loading="lazy" decoding="async" data-full="assets/renders/lipid_{{ key }}_{{ kind }}{{ suffix }}.webp">
+{%- endfor %}
+{%- endmacro %}
 
 {% block tabs %}{{ super() }}{% endblock %}
 
@@ -59,13 +73,13 @@
       </div>
       <pre class="mf-hero-cmd"><code>membraneforger <span class="mf-nb">--aa complex.pdb</span> <span class="mf-nb">--orient-chain R</span> <span class="mf-nb">--nterm-side out</span> <span class="mf-nb">--out build</span></code></pre>
     </div>
-    <div class="mf-hero-media mf-zoom">{{ render("hero_system", 1633, 2400, "A receptor and G protein complex in an all-atom plasma membrane with water, built by MembraneForger", "(min-width: 60em) 62vw, 100vw") }}</div>
+    <div class="mf-hero-media mf-zoom">{{ render("hero_system", 992, 1600, "A receptor and G protein complex in an all-atom plasma membrane with water, built by MembraneForger", "(min-width: 60em) 62vw, 100vw") }}</div>
   </section>
 {% endif %}
 
   <section class="mf-wrap mf-intro">
     <h2 id="structure-to-simulation">From structure to simulation</h2>
-    <p>One build, start to finish: the GPR139 receptor with the peptide dynorphin A (1&ndash;8) and its Gq protein, placed in a bundled 50&nbsp;&micro;s plasma membrane. Select a picture to see it full screen.</p>
+    <p>One build, start to finish: the GLP-1 receptor with the peptide GLP-1(7&ndash;36) and its Gs protein, placed in a Martini 3 plasma membrane. Select a picture to see it full screen.</p>
   </section>
 
 {% if wide %}
@@ -75,7 +89,7 @@
       <figcaption class="mf-wrap"><b>1. Your structure</b> The protein complex as given in the PDB file, with any bound ligands or peptides.</figcaption></figure>
     <figure class="mf-zoom">
       <div class="mf-bleed">{{ render("002_input_cg_wide", 1600, 900, "The complex inside a coarse-grained Martini 3 membrane") }}</div>
-      <figcaption class="mf-wrap"><b>2. Placed in a membrane</b> A pre-equilibrated coarse-grained (Martini 3) plasma membrane of ten lipid types, about 18&nbsp;nm across with 1,281 lipids. The build keeps a slice around the protein.</figcaption></figure>
+      <figcaption class="mf-wrap"><b>2. Placed in a membrane</b> A pre-equilibrated coarse-grained (Martini 3) plasma membrane of ten lipid types, about 11&nbsp;nm across with 393 lipids. The build keeps a slice around the protein.</figcaption></figure>
     <figure class="mf-zoom">
       <div class="mf-bleed">{{ render("004_backmapped_membrane_wide", 1600, 900, "The membrane converted to all atoms around the complex") }}</div>
       <figcaption class="mf-wrap"><b>3. Converted to all atoms</b> Every lipid is rebuilt atom by atom (backmapped) around the unchanged protein.</figcaption></figure>
@@ -85,13 +99,13 @@
   </section>
 {% else %}
   <section class="mf-strip mf-bleed" aria-label="The four stages of a build">
-    <figure style="--ar: {{ 1080/1600 }}" class="mf-zoom">{{ render("001_input_aa", 1080, 1600, "The input all-atom receptor and G protein complex", "(min-width: 60em) 18vw, (min-width: 30em) 50vw, 100vw") }}
+    <figure style="--ar: {{ 1320/3058 }}" class="mf-zoom">{{ render("001_input_aa", 1320, 3058, "The input all-atom receptor, peptide and G protein complex", "(min-width: 60em) 16vw, (min-width: 30em) 50vw, 100vw") }}
       <figcaption><b>1. Your structure</b> The protein complex as given in the PDB file, with any bound ligands or peptides.</figcaption></figure>
-    <figure style="--ar: {{ 1200/852 }}" class="mf-zoom">{{ render("002_input_cg", 1200, 852, "The complex inside a coarse-grained Martini 3 membrane", "(min-width: 60em) 38vw, (min-width: 30em) 50vw, 100vw") }}
-      <figcaption><b>2. Placed in a membrane</b> A pre-equilibrated coarse-grained (Martini 3) plasma membrane of ten lipid types, about 18&nbsp;nm across with 1,281 lipids. The build keeps a slice around the protein.</figcaption></figure>
-    <figure style="--ar: {{ 1200/1217 }}" class="mf-zoom">{{ render("004_backmapped_membrane", 1200, 1217, "The membrane converted to all atoms around the complex", "(min-width: 60em) 26vw, (min-width: 30em) 50vw, 100vw") }}
+    <figure style="--ar: {{ 1320/1760 }}" class="mf-zoom">{{ render("002_input_cg", 1320, 1760, "The complex inside a coarse-grained Martini 3 membrane", "(min-width: 60em) 27vw, (min-width: 30em) 50vw, 100vw") }}
+      <figcaption><b>2. Placed in a membrane</b> A pre-equilibrated coarse-grained (Martini 3) plasma membrane of ten lipid types, about 11&nbsp;nm across with 393 lipids. The build keeps a slice around the protein.</figcaption></figure>
+    <figure style="--ar: {{ 1320/1707 }}" class="mf-zoom">{{ render("004_backmapped_membrane", 1320, 1707, "The membrane converted to all atoms around the complex", "(min-width: 60em) 28vw, (min-width: 30em) 50vw, 100vw") }}
       <figcaption><b>3. Converted to all atoms</b> Every lipid is rebuilt atom by atom (backmapped) around the unchanged protein.</figcaption></figure>
-    <figure style="--ar: {{ 1092/1600 }}" class="mf-zoom">{{ render("014_final_validated", 1092, 1600, "The final system surrounded by water, with sodium and chloride ions", "(min-width: 60em) 18vw, (min-width: 30em) 50vw, 100vw") }}
+    <figure style="--ar: {{ 2700/3600 }}" class="mf-zoom">{{ render("014_final_validated", 1200, 1600, "The final system surrounded by water, with sodium and chloride ions", "(min-width: 60em) 27vw, (min-width: 30em) 50vw, 100vw") }}
       <figcaption><b>4. Ready to equilibrate</b> Water (the front half cut away to show the protein) and 0.15&nbsp;M NaCl (sodium red, chloride blue) are added, the energy is minimized, and the system is checked.</figcaption></figure>
   </section>
 {% endif %}
@@ -140,27 +154,31 @@
   </section>
 
   <section class="mf-lipids mf-bleed" aria-label="The ten lipid species, coarse-grained and all-atom">
-    {% for key, label, aw, ah, cw, ch in lipids %}
+    {% for key, label in lipids %}
     <figure class="mf-zoom">
       <div class="mf-pair">
-        <img src="assets/renders/lipid_{{ key }}_cg.jpg" srcset="assets/renders/lipid_{{ key }}_cg.jpg {{ cw }}w, assets/renders/lipid_{{ key }}_cg@2400.jpg {{ (cw * lipid_large) | int }}w" sizes="12vw" width="{{ cw }}" height="{{ ch }}" style="--w: {{ cw }}" alt="{{ label }}, coarse-grained beads" loading="lazy" decoding="async" data-full="assets/renders/lipid_{{ key }}_cg@2400.jpg">
-        <img src="assets/renders/lipid_{{ key }}_aa.jpg" srcset="assets/renders/lipid_{{ key }}_aa.jpg {{ aw }}w, assets/renders/lipid_{{ key }}_aa@2400.jpg {{ (aw * lipid_large) | int }}w" sizes="12vw" width="{{ aw }}" height="{{ ah }}" style="--w: {{ aw }}" alt="{{ label }}, all atoms" loading="lazy" decoding="async" data-full="assets/renders/lipid_{{ key }}_aa@2400.jpg">
+        {{ lipid_img(key, "cg", label, "coarse-grained beads") }}
+        {{ lipid_img(key, "aa", label, "all atoms") }}
       </div>
       <figcaption>{{ label }}</figcaption>
     </figure>
     {% endfor %}
   </section>
 
-  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}" data-mf-movie data-frame-count="48"
+  {#- Frames: assets/movie/glp1r_mglp_<light|dark>_<1920|960>/frame_NN.webp (RGBA in dark). data-frame-dirs-<scheme> lists the
+      sets for that colour scheme, home.js loads only the current scheme's (the 960 px set first on phones) and reloads on the
+      toggle. data-frame-dirs (JPEG, opaque white) is the fallback and is also what is used while movie_frames is false. -#}
+  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}{% if not movie_frames %} mf-movie--opaque{% endif %}" data-mf-movie data-frame-count="48"
+           {%- if movie_frames %} data-frame-ext="webp" data-frame-dirs-light="assets/movie/glp1r_mglp_light_1920/ assets/movie/glp1r_mglp_light_960/" data-frame-dirs-dark="assets/movie/glp1r_mglp_dark_1920/ assets/movie/glp1r_mglp_dark_960/" data-frame-fallback-ext="jpg"{% endif %}
            data-frame-dirs="{% if wide %}assets/movie/gpr139_dyna8_wide/ {% endif %}assets/movie/gpr139_dyna8_1920/ assets/movie/gpr139_dyna8/ assets/movie/gpr139_jnj/">
     <div class="mf-movie-pin">
       <figure>
-        <div class="mf-movie-frame"><img src="assets/movie/{% if wide %}gpr139_dyna8_wide{% else %}gpr139_dyna8_1920{% endif %}/frame_00.jpg" onerror="this.onerror=null;this.src='assets/movie/gpr139_dyna8/frame_00.jpg'" width="1920" height="1080" alt="The GPR139 and dynorphin A system in its membrane, turning about the membrane normal" loading="lazy"></div>
+        <div class="mf-movie-frame"><img src="{% if movie_frames %}assets/movie/glp1r_mglp_light_960/frame_00.webp{% else %}assets/movie/{% if wide %}gpr139_dyna8_wide{% else %}gpr139_dyna8_1920{% endif %}/frame_00.jpg{% endif %}"{% if not movie_frames %} onerror="this.onerror=null;this.src='assets/movie/gpr139_dyna8/frame_00.jpg'"{% endif %} width="1920" height="1080" alt="The GLP-1 receptor, GLP-1(7&ndash;36) and Gs system in its membrane, turning about the membrane normal" loading="lazy"></div>
         <div class="mf-movie-bar" aria-hidden="true"><span></span></div>
       </figure>
       <div class="mf-movie-text">
         <h2 id="the-whole-system">The whole system</h2>
-        <p>The finished GPR139&ndash;dynorphin A build, turned once about the membrane normal: receptor, G protein, ten lipid
+        <p>The finished GLP-1R&ndash;GLP-1(7&ndash;36) build with its Gs protein, turned once about the membrane normal: receptor, G protein, ten lipid
            species, water and ions. <span class="mf-movie-hint">Scroll to turn it.</span></p>
       </div>
     </div>
@@ -169,14 +187,14 @@
   <section class="mf-wrap">
     <h2 id="validated">One validated build, by the numbers</h2>
     <div class="mf-stats">
-      <div><b>391</b><span>lipids kept around the complex</span></div>
+      <div><b>370</b><span>lipids kept around the complex</span></div>
       <div><b>20 / 20</b><span>audit checks passed</span></div>
       <div><b>0 of 679</b><span>lipid rings pierced</span></div>
       <div><b>0</b><span>waters in the bilayer core</span></div>
-      <div><b>197,829</b><span>atoms, net charge 0</span></div>
-      <div><b>10 min</b><span>wall time on 16 threads</span></div>
+      <div><b>252,405</b><span>atoms, net charge 0</span></div>
+      <div><b>9 min</b><span>wall time on 16 threads</span></div>
     </div>
-    <p class="mf-pipe-note">GPR139 with dynorphin A (1&ndash;8) and Gq, built in <code>GPR139_Membrane1</code>. Read from the build's own report files. <a href="validation/#at-a-glance-one-validated-build">Details and warnings</a>.</p>
+    <p class="mf-pipe-note">GLP-1R with GLP-1(7&ndash;36) and Gs, built in <code>GLP1R_MGLP</code>. Read from the build's own report files. <a href="validation/#at-a-glance-one-validated-build">Details and warnings</a>.</p>
 
     <h2 id="input-requirements">Is my structure compatible?</h2>
     <div class="mf-reqs">

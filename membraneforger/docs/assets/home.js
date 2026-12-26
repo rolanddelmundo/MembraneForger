@@ -22,7 +22,8 @@
     } catch (e) { return null; }
   }
 
-  /* Full-screen view: select any render to open its largest copy. */
+  /* Full-screen view: select any render to open its largest copy. The picture clicked is the one shown for the current
+     colour scheme (the other is display: none), so its data-full is the full-size file of that scheme. */
   var box = home.querySelector(".mf-lightbox");
   if (box && box.showModal) {
     var boxImg = box.querySelector("img"), boxCap = box.querySelector(".mf-lightbox-cap");
@@ -37,6 +38,7 @@
         var full = safeImage(im.getAttribute("data-full") || "");
         if (full) { var pre = new Image(); pre.onload = function () { boxImg.src = pre.src; }; pre.src = full; }
         boxImg.alt = im.alt;
+        boxImg.classList.toggle("mf-opaque", im.classList.contains("mf-opaque"));
         boxCap.textContent = cap ? cap.textContent.trim() : im.alt;
         box.showModal();
       };
@@ -72,43 +74,73 @@
     revealed.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* Movie: scrolling picks the frame. The frames are fetched when the section comes near, from the first directory in
-     data-frame-dirs that has them (the 1920 px copies first). */
+  /* Movie: scrolling picks the frame. The frames are fetched when the section comes near. Which directories are tried
+     depends on the colour scheme (Material's data-md-color-scheme on the body): data-frame-dirs-light and
+     data-frame-dirs-dark list that scheme's WebP sets (data-frame-ext, default webp), and data-frame-dirs lists the
+     opaque JPEG sets (data-frame-fallback-ext, default jpg) that are tried last, or alone when no scheme sets exist.
+     Only the current scheme's set is loaded; when the visitor toggles the scheme the other set replaces it. On phones
+     (width 800 px or less) the small sets are tried first. */
   var movie = home.querySelector("[data-mf-movie]");
   var movieImg = movie ? movie.querySelector(".mf-movie-frame img") : null;
   var frames = [], shown = -1;
+  var movieStart = null;
   if (movie && movieImg) {
-    var dirs = (movie.getAttribute("data-frame-dirs") || "").split(/\s+/).filter(Boolean);
-    /* Phones get the small frames first: the large ones are about three times the download for no visible gain. */
-    if (window.innerWidth <= 800) {
-      var large = /(1920|3840|wide)/;
-      dirs = dirs.filter(function (d) { return !large.test(d); }).concat(dirs.filter(function (d) { return large.test(d); }));
-    }
     var count = +movie.getAttribute("data-frame-count") || 0;
-    var name = function (i) { return "frame_" + (i < 10 ? "0" : "") + i + ".jpg"; };
-    var tryDir = function (k) {
-      if (k >= dirs.length) return;
-      var first = safeImage(dirs[k] + name(0));
-      if (!first) { tryDir(k + 1); return; }
-      var probe = new Image();
-      probe.onload = function () {
-        movieImg.src = probe.src;
-        frames = []; shown = 0;
-        for (var i = 0; i < count; i++) {
-          var im = new Image(), u = safeImage(dirs[k] + name(i));
-          im.onload = onScroll;
-          if (u) im.src = u;
-          frames.push(im);
-        }
-        update();
-      };
-      probe.onerror = function () { tryDir(k + 1); };
-      probe.src = first;
+    var split = function (v) { return (v || "").split(/\s+/).filter(Boolean); };
+    var largeSet = /(1920|3840|wide)/;
+    var smallFirst = function (list) {
+      if (window.innerWidth > 800) return list;
+      return list.filter(function (d) { return !largeSet.test(d); }).concat(list.filter(function (d) { return largeSet.test(d); }));
     };
+    var scheme = function () { return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "light"; };
+    var frameName = function (i, ext) { return "frame_" + (i < 10 ? "0" : "") + i + "." + ext; };
+    var movieSets = function () {
+      var ext = movie.getAttribute("data-frame-ext") || "webp";
+      var fext = movie.getAttribute("data-frame-fallback-ext") || "jpg";
+      var sets = smallFirst(split(movie.getAttribute("data-frame-dirs-" + scheme()))).map(function (d) { return { dir: d, ext: ext, opaque: false }; });
+      return sets.concat(smallFirst(split(movie.getAttribute("data-frame-dirs"))).map(function (d) { return { dir: d, ext: fext, opaque: true }; }));
+    };
+    var token = 0;
+    movieStart = function () {
+      var mine = ++token, sets = movieSets();
+      var tryDir = function (k) {
+        if (mine !== token || k >= sets.length) return;
+        var set = sets[k], first = safeImage(set.dir + frameName(0, set.ext));
+        if (!first) { tryDir(k + 1); return; }
+        var probe = new Image();
+        probe.onload = function () {
+          if (mine !== token) return;
+          movie.classList.toggle("mf-movie--opaque", set.opaque);
+          movieImg.src = probe.src;
+          frames = []; shown = 0;
+          for (var i = 0; i < count; i++) {
+            var im = new Image(), u = safeImage(set.dir + frameName(i, set.ext));
+            im.onload = onScroll;
+            if (u) im.src = u;
+            frames.push(im);
+          }
+          update();
+        };
+        probe.onerror = function () { tryDir(k + 1); };
+        probe.src = first;
+      };
+      tryDir(0);
+    };
+    var movieOn = false;
     if ("IntersectionObserver" in window) {
-      var mo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { tryDir(0); mo.disconnect(); } }, { rootMargin: "150% 0px" });
+      var mo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { movieOn = true; movieStart(); mo.disconnect(); } }, { rootMargin: "150% 0px" });
       mo.observe(movie);
-    } else { tryDir(0); }
+    } else { movieOn = true; movieStart(); }
+    /* The scheme toggle: drop the loaded set and load the other one. */
+    if ("MutationObserver" in window) {
+      var lastScheme = scheme();
+      new MutationObserver(function () {
+        var now = scheme();
+        if (now === lastScheme) return;
+        lastScheme = now;
+        if (movieOn) { frames = []; shown = -1; movieStart(); }
+      }).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    }
   }
 
   /* Scroll handling reads no layout per frame: the page height and the movie's position are measured on load and resize

@@ -78,9 +78,17 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-cards a { font-weight: 600; font-size: .8rem; }
 .mf-cards a::after { content: " →"; }
 
-/* Lipids: twenty pictures at one common scale, bottom-aligned, so relative sizes are real. Each picture's width is its
-   pixel width (--w) times --k, chosen so that five pairs fill a row of the window. */
-.mf-lipids { --k: .0228vw; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2.4rem 2.2vw; margin: 1rem 0 0; }
+/* Colour-scheme swap: each render is two <img> elements, .mf-light and .mf-dark (overrides/home.html). Material sets
+   data-md-color-scheme on the body, from the palette toggle or the system setting, so the rules follow it. The hidden image
+   is lazy-loaded and display: none never intersects the viewport, so it is not fetched. */
+.mf-home img.mf-dark { display: none; }
+[data-md-color-scheme="slate"] .mf-home img.mf-light { display: none; }
+[data-md-color-scheme="slate"] .mf-home img.mf-dark { display: block; }
+
+/* Lipids: twenty pictures at one common scale, bottom-aligned, so relative sizes are real. All panels were rendered with
+   the same 38 A field width in the same pixel size, so each picture's width is its pixel width (--w, 1020) times --k,
+   chosen so that five pairs fill a row of the window. */
+.mf-lipids { --k: .0081vw; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2.4rem 2.2vw; margin: 1rem 0 0; }
 .mf-lipids figure { display: flex; flex-direction: column; align-items: center; }
 .mf-pair { display: flex; align-items: flex-end; gap: .5vw; }
 .mf-pair img { width: calc(var(--w) * var(--k)); cursor: zoom-in; }
@@ -147,7 +155,7 @@ body:has(.mf-home) { overflow-x: clip; }
   .mf-hero-media img { max-height: 80vh; }
   .mf-strip { flex-wrap: wrap; row-gap: 1.6rem; }
   .mf-strip figure { flex: 1 1 calc(50% - 1.4vw); }
-  .mf-lipids { --k: .05vw; }
+  .mf-lipids { --k: .018vw; }
   .mf-cards { grid-template-columns: 1fr; }
   .mf-home .mf-stats { grid-template-columns: repeat(3, 1fr); }
   .mf-reqs { grid-template-columns: 1fr 1fr; }
@@ -161,7 +169,7 @@ body:has(.mf-home) { overflow-x: clip; }
 /* Phones: one stage per row at the full width. */
 @media screen and (max-width: 30em) {
   .mf-strip figure { flex-basis: 100%; }
-  .mf-lipids { --k: .085vw; gap: 2rem 4vw; }
+  .mf-lipids { --k: .031vw; gap: 2rem 4vw; }
   .mf-home .mf-stats { grid-template-columns: 1fr 1fr; }
   .mf-reqs, .mf-next { grid-template-columns: 1fr; }
 }
@@ -187,8 +195,9 @@ body:has(.mf-home) { overflow-x: clip; }
 .md-typeset .mf-stack figcaption { max-width: var(--mf-col); margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .md-typeset .mf-movie figure { width: 100%; max-width: none; }
 
-/* Dark mode (Material "slate"). Colour tokens are redefined; the renders are opaque white-background JPEGs, so each sits on
-   a deliberate white panel until transparent versions replace them. */
+/* Dark mode (Material "slate"). Colour tokens are redefined. The renders have dark (transparent or outlined) versions and sit
+   straight on the page; only a picture that is still an opaque white-background image (class mf-opaque: the wide JPEG set,
+   the JPEG movie frames) keeps a white panel. */
 [data-md-color-scheme="slate"] {
   --md-hue: 210;
   --md-primary-fg-color: #16191c; --md-primary-bg-color: #e6e9ec; --md-primary-bg-color--light: #aab1b8;
@@ -201,17 +210,17 @@ body:has(.mf-home) { overflow-x: clip; }
 [data-md-color-scheme="slate"] .md-header, [data-md-color-scheme="slate"] .md-tabs { background-color: var(--md-default-bg-color); }
 [data-md-color-scheme="slate"] .md-typeset .mf-pipe li a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-flow-step:hover { background: #24363d; }
 [data-md-color-scheme="slate"] .md-typeset .mf-reqs a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-next a:hover { box-shadow: 0 2px 10px rgba(0,0,0,.5); }
-[data-md-color-scheme="slate"] .mf-home img, [data-md-color-scheme="slate"] .md-typeset p > img:only-child { background: #fff; border-radius: .4rem; }
-[data-md-color-scheme="slate"] .mf-home .mf-hero-media img, [data-md-color-scheme="slate"] .mf-home .mf-movie-frame img { padding: .4rem; box-sizing: border-box; }
+[data-md-color-scheme="slate"] .mf-home img.mf-opaque, [data-md-color-scheme="slate"] .md-typeset p > img:only-child { background: #fff; border-radius: .4rem; }
+[data-md-color-scheme="slate"] .mf-home .mf-movie--opaque .mf-movie-frame img { background: #fff; border-radius: .4rem; padding: .4rem; box-sizing: border-box; }
 [data-md-color-scheme="slate"] .md-typeset pre > code { background: #1d2227; }
 [data-md-color-scheme="slate"] .md-typeset :not(pre) > code { background: #262c32; }
 [data-md-color-scheme="slate"] .md-typeset .mf-chips span { border-color: #2f4750; }
 [data-md-color-scheme="slate"] .md-typeset table:not([class]) th { background: var(--mf-band); }
 [data-md-color-scheme="slate"] .mf-lightbox { background: rgba(14,17,20,.97); }
 [data-md-color-scheme="slate"] .mf-lightbox::backdrop { background: rgba(14,17,20,.9); }
-[data-md-color-scheme="slate"] .mf-lightbox img { background: #fff; border-radius: .4rem; }
+[data-md-color-scheme="slate"] .mf-lightbox img.mf-opaque { background: #fff; border-radius: .4rem; }
 [data-md-color-scheme="slate"] .mf-home .md-button--primary { color: var(--mf-on-accent); }
-/* The movie text sits on the (white) frame beside the system, so it keeps dark ink while the frame is an opaque panel. */
+/* While the movie shows the opaque JPEG frames, its text sits on the white frame beside the system and keeps dark ink. */
 @media screen and (min-width: 60.01em) {
-  [data-md-color-scheme="slate"] .mf-movie:not(.mf-movie--wide) .mf-movie-text { --mf-ink: #1a1a1a; --mf-text2: #333; --mf-muted: #5c6670; color: #333; }
+  [data-md-color-scheme="slate"] .mf-movie--opaque:not(.mf-movie--wide) .mf-movie-text { --mf-ink: #1a1a1a; --mf-text2: #333; --mf-muted: #5c6670; color: #333; }
 }
