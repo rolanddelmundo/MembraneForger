@@ -216,6 +216,8 @@ body:has(.mf-home) { overflow-x: clip; }
 [data-md-color-scheme="slate"] .mf-home img.mf-opaque, [data-md-color-scheme="slate"] .md-typeset p > img:only-child { background: #fff; border-radius: .4rem; }
 /* Figures on inner pages switch to their dark versions, which have no background. */
 [data-md-color-scheme="slate"] .md-typeset p > img[src$="/workflow.png"] { content: url("workflow_dark.png"); background: none; }
+[data-md-color-scheme="slate"] .md-typeset p > img[src$="/protein_density_by_frame.png"] { content: url("../figures/protein_density_by_frame_dark.png"); background: none; }
+[data-md-color-scheme="slate"] .md-typeset p > img[src$="/KOR_Membrane1_before_after.png"] { content: url("../figures/KOR_Membrane1_before_after_dark.png"); background: none; }
 [data-md-color-scheme="slate"] .mf-home .mf-movie--opaque .mf-movie-frame img { background: #fff; border-radius: .4rem; padding: .4rem; box-sizing: border-box; }
 [data-md-color-scheme="slate"] .md-typeset pre > code { background: #1d2227; }
 [data-md-color-scheme="slate"] .md-typeset :not(pre) > code { background: #262c32; }
