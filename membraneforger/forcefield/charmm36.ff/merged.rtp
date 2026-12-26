@@ -48361,6 +48361,11 @@
 	   C7    C8
 	  C12   C13
 	  C17   C18
+  [ impropers ]
+	    N    -C    CA    HN
+	    C    CA    +N     O
+  [ cmap ]
+	   -C     N    CA     C    +N
 
 ; CYSM: S-geranylgeranyl cysteine methyl ester, the processed C terminus of Ggamma. It is CYSG above with the CHARMM36
 ; methylated C terminus (PRES CT1, top_all36_prot.rtf): CA 0.17, C CD 0.63, O OB -0.52 (OT1), OM OS -0.34 (OT2),
@@ -48968,6 +48973,8 @@
 	   C1    O1    SG    C2
 	    N    -C    CA    HN
 	    C    CA    +N     O
+  [ cmap ]
+	   -C     N    CA     C    +N
 
 [ CYT ]
   [ atoms ]
