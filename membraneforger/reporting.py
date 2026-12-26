@@ -84,6 +84,7 @@ def write_run_manifest(session, status: str, error: dict | None, started: str, h
                     {f: getattr(session.settings, f) for f in session.settings.__dataclass_fields__},
         "stage_seconds": session.timings,
         "orientation": orientation_summary(record.get("orientation")), "slice": record.get("slice"), "slice_check": record.get("slice_check"),
+        "slice_outliers": (record.get("slice_check") or {}).get("outliers", []),
         "membrane_validation": record.get("membrane_validation"), "box": record.get("box"),
         "stop_after": session.stop_after, "slice_outputs": record.get("slice_outputs"),
         "coarse_grain": record.get("coarse_grain"), "aa_cg_mapping": record.get("aa_cg_mapping"),

@@ -295,8 +295,12 @@ def prepare_inputs(session: Session, all_atom: Path, coarse_grain: Path) -> dict
         session.analysis.cut = cut
         session.analysis.write(cut)
     failed = ", ".join(k for k, v in record["slice_check"]["verdict"].items() if not v)
-    log(out, f"slice gate: {'PASS' if record['slice_check']['pass'] else 'FAIL'} ({failed or 'all checks'}); membrane_validation.md",
-        "PASS" if record["slice_check"]["pass"] else "WARN")
+    outliers = record["slice_check"]["outliers"]
+    flagged = "; ".join(f"OUTLIER: {o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} % beyond {o['limit_percent']} %"
+                        for o in outliers)
+    log(out, f"slice gate: {'PASS' if record['slice_check']['pass'] else 'FAIL'} ({failed or 'all checks'}); "
+             + (f"{flagged}; " if flagged else "") + "membrane_validation.md",
+        "PASS" if record["slice_check"]["pass"] and not outliers else "WARN")
     placed, membrane, box = cut["placed"], cut["membrane"], cut["box"]
     if session.box_a:  # refuse a z that cannot hold the complex now, not after the slow backmapping
         run_stage(session, "mapping", check_box_z, placed, slab, session.box_a[2] / 10.0,
@@ -718,6 +722,10 @@ def build(session: Session, all_atom: Path | None, coarse_grain: Path | None, me
         else:
             summary = finish_system(session, staged)
         status = "PASS"
+        outliers = (session.record.get("slice_check") or {}).get("outliers") or []
+        if outliers:  # the build passed, but the cut is flagged: the one-line verdict says so
+            summary += " [slice outlier: " + "; ".join(f"{o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} %"
+                                                       + (", severe" if o["severe"] else "") for o in outliers) + "]"
     except StageFailure as failure:
         error = {"stage": failure.stage, "what": failure.what, "inspect": failure.inspect}
         (out / "em.gro").unlink(missing_ok=True)  # an unvalidated structure is never published; em.unverified.gro is kept

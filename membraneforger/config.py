@@ -15,7 +15,8 @@ __all__ = ['ORIENTATION', 'ORIENT_CHAINS', 'ORIENT_RESIDUES', 'NTERM_SIDE', 'PDB
            'LYS_BACKBONE', 'ONE_LETTER', 'GM3_XML_TO_GLPA', 'LIPIDATED', 'CYSG_HDB', 'DIHRES_EM_FC', 'DIHRES_FINAL_EM_FC',
            'BB_DIHRES_DPHI', 'BB_DIHRES_MIN_HALF_DEG',
            'EM_MDP', 'LIGAND_GROUP',
-           'APL_VALIDATE', 'APL_SLICE_WARNING_PERCENT', 'APL_SLICE_TOLERANCE_PERCENT', 'RDF_VALIDATE', 'CG_VALIDATE', 'Settings']
+           'APL_VALIDATE', 'APL_SLICE_WARNING_PERCENT', 'APL_SLICE_TOLERANCE_PERCENT',
+           'APL_OUTLIER_SEVERE_FACTOR', 'RDF_VALIDATE', 'CG_VALIDATE', 'Settings']
 
 # ============================================================
 # MEMBRANE ORIENTATION
@@ -46,11 +47,13 @@ BOX = "auto"               # auto | "x,y,z" in nm, e.g. "14,14,22" (x and y are 
 # ============================================================
 # The sliced coarse-grained membrane is compared with the membrane it was cut from (the embedded membrane, after
 # embed_complex and any lipid edits) before anything is backmapped: global leaflet APL from a periodic Voronoi
-# tessellation, composition, and the lateral headgroup RDF. APL_VALIDATE = yes stops the build when either leaflet's
-# APL changes by more than APL_SLICE_TOLERANCE_PERCENT; "no" only logs the result. See Settings below for the values.
+# tessellation, composition, and the lateral headgroup RDF. APL_VALIDATE = yes stops the build when the composition, the RDF
+# or the integrity of the slice fails; "no" only logs the result. A leaflet APL change beyond APL_SLICE_TOLERANCE_PERCENT
+# never stops the build: it is flagged as an outlier. See Settings below for the values.
 APL_VALIDATE = "yes"       # yes | no
-APL_SLICE_WARNING_PERCENT = 3.0      # a leaflet APL change up to this is PASS, up to the tolerance WARNING, beyond FAIL
+APL_SLICE_WARNING_PERCENT = 3.0      # a leaflet APL change up to this is PASS, up to the tolerance WARNING, beyond it an OUTLIER (flag)
 APL_SLICE_TOLERANCE_PERCENT = 5.0
+APL_OUTLIER_SEVERE_FACTOR = 3.0   # an APL outlier beyond this multiple of the limit is logged as ERROR; the build continues
 RDF_VALIDATE = "yes"       # yes | no   (the RDF comparison is part of the slice gate's verdict)
 # The coarse-grained frame the build starts from is graded before anything is embedded (membrane_report.validate_cg_frame):
 # CG_VALIDATE = yes stops the build on the hard failures (an empty leaflet, a broken molecule, a strongly tilted bilayer,
@@ -450,6 +453,7 @@ class Settings:
     apl_validate: bool = APL_VALIDATE.lower() == "yes"
     apl_slice_warning_percent: float = APL_SLICE_WARNING_PERCENT
     apl_slice_tolerance_percent: float = APL_SLICE_TOLERANCE_PERCENT
+    apl_outlier_severe_factor: float = APL_OUTLIER_SEVERE_FACTOR
     rdf_validate: bool = RDF_VALIDATE.lower() == "yes"
     cg_validate: bool = CG_VALIDATE.lower() == "yes"
     # Backbone check after EM (backbone_check.py), measured against the structure EM started from. "yes" stops the build on a peptide
