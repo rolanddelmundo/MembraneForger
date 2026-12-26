@@ -53,6 +53,7 @@
         <a class="md-button" href="first_build/">Build the example</a>
       </div>
       <pre class="mf-hero-cmd"><code>membraneforger <span class="mf-nb">--aa complex.pdb</span> <span class="mf-nb">--orient-chain R</span> <span class="mf-nb">--nterm-side out</span> <span class="mf-nb">--out build</span></code></pre>
+      <a class="mf-hero-cue" href="#the-whole-system">See it from every side &darr;</a>
     </div>
     </div>
     <div class="mf-bleed mf-zoom mf-hero-wide-media">{{ render("hero_system_wide_edge", 1600, 900, "A receptor and G protein complex in an all-atom plasma membrane with water, built by MembraneForger") }}</div>
@@ -68,10 +69,29 @@
         <a class="md-button" href="first_build/">Build the example</a>
       </div>
       <pre class="mf-hero-cmd"><code>membraneforger <span class="mf-nb">--aa complex.pdb</span> <span class="mf-nb">--orient-chain R</span> <span class="mf-nb">--nterm-side out</span> <span class="mf-nb">--out build</span></code></pre>
+      <a class="mf-hero-cue" href="#the-whole-system">See it from every side &darr;</a>
     </div>
     <div class="mf-hero-media mf-zoom">{{ render("hero_system", 992, 1600, "A receptor and G protein complex in an all-atom plasma membrane with water, built by MembraneForger", "(min-width: 60em) 62vw, 100vw") }}</div>
   </section>
 {% endif %}
+
+  {#- Frames: assets/movie/glp1r_mglp_<light|dark>_<1920|960>/frame_NN.webp (RGBA in dark). data-frame-dirs-<scheme> lists the
+      sets for that colour scheme; home.js loads only the current scheme's (the 960 px set first on phones, and on a slow or
+      data-saving connection) and reloads on the toggle. -#}
+  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}" data-mf-movie data-frame-count="48" data-frame-ext="webp"
+           data-frame-dirs-light="assets/movie/glp1r_mglp_light_1920/ assets/movie/glp1r_mglp_light_960/" data-frame-dirs-dark="assets/movie/glp1r_mglp_dark_1920/ assets/movie/glp1r_mglp_dark_960/">
+    <div class="mf-movie-pin">
+      <figure>
+        <div class="mf-movie-frame"><img src="assets/movie/glp1r_mglp_light_960/frame_00.webp" width="1920" height="1080" alt="The GLP-1 receptor, GLP-1(7&ndash;36) and Gs system in its membrane, turning about the membrane normal" loading="lazy"></div>
+        <div class="mf-movie-bar" aria-hidden="true"><span></span></div>
+      </figure>
+      <div class="mf-movie-text">
+        <h2 id="the-whole-system">The whole system</h2>
+        <p>The finished GLP-1R&ndash;GLP-1(7&ndash;36) build with its Gs protein, turned once about the membrane normal: receptor, G protein, ten lipid
+           species, water and ions. <span class="mf-movie-hint">Scroll to turn it.</span></p>
+      </div>
+    </div>
+  </section>
 
   <section class="mf-wrap mf-intro">
     <h2 id="structure-to-simulation">From structure to simulation</h2>
@@ -159,24 +179,6 @@
       <figcaption>{{ label }}</figcaption>
     </figure>
     {% endfor %}
-  </section>
-
-  {#- Frames: assets/movie/glp1r_mglp_<light|dark>_<1920|960>/frame_NN.webp (RGBA in dark). data-frame-dirs-<scheme> lists the
-      sets for that colour scheme; home.js loads only the current scheme's (the 960 px set first on phones, and on a slow or
-      data-saving connection) and reloads on the toggle. -#}
-  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}" data-mf-movie data-frame-count="48" data-frame-ext="webp"
-           data-frame-dirs-light="assets/movie/glp1r_mglp_light_1920/ assets/movie/glp1r_mglp_light_960/" data-frame-dirs-dark="assets/movie/glp1r_mglp_dark_1920/ assets/movie/glp1r_mglp_dark_960/">
-    <div class="mf-movie-pin">
-      <figure>
-        <div class="mf-movie-frame"><img src="assets/movie/glp1r_mglp_light_960/frame_00.webp" width="1920" height="1080" alt="The GLP-1 receptor, GLP-1(7&ndash;36) and Gs system in its membrane, turning about the membrane normal" loading="lazy"></div>
-        <div class="mf-movie-bar" aria-hidden="true"><span></span></div>
-      </figure>
-      <div class="mf-movie-text">
-        <h2 id="the-whole-system">The whole system</h2>
-        <p>The finished GLP-1R&ndash;GLP-1(7&ndash;36) build with its Gs protein, turned once about the membrane normal: receptor, G protein, ten lipid
-           species, water and ions. <span class="mf-movie-hint">Scroll to turn it.</span></p>
-      </div>
-    </div>
   </section>
 
   <section class="mf-wrap">

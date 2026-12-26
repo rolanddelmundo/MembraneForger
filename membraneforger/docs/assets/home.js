@@ -1,6 +1,6 @@
 /* Landing page behaviour (overrides/home.html): full-screen view of any render, the turning movie, a reading progress
    bar and fade-up reveals. Without JavaScript the page shows the same pictures as a static layout; with "reduce motion"
-   on, only the full-screen view is kept. */
+   on, nothing moves with the scroll and a slider turns the movie instead. */
 (function () {
   var home = document.querySelector(".mf-home");
   if (!home) return;
@@ -48,15 +48,15 @@
     box.addEventListener("click", function () { box.close(); });
   }
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var bar = null, revealed = [];
+  if (!reduced) {
   root.classList.add("mf-motion");
-
-  var bar = document.createElement("div");
+  bar = document.createElement("div");
   bar.className = "mf-progress";
   bar.setAttribute("aria-hidden", "true");
   document.body.appendChild(bar);
 
-  var revealed = [];
   [".mf-home h2", ".mf-note", ".mf-strip > figure", ".mf-pipe > li", ".mf-cards > div", ".mf-lipids > figure",
    ".mf-stats > div", ".mf-reqs > a", ".mf-next > a", ".mf-check > li"].forEach(function (sel) {
     home.querySelectorAll(sel).forEach(function (el, i) {
@@ -73,6 +73,7 @@
   } else {
     revealed.forEach(function (el) { el.classList.add("is-in"); });
   }
+  }
 
   /* Movie: scrolling picks the frame. The frames are fetched when the section comes near. Which directories are tried
      depends on the colour scheme (Material's data-md-color-scheme on the body): data-frame-dirs-light and
@@ -83,9 +84,19 @@
   var movie = home.querySelector("[data-mf-movie]");
   var movieImg = movie ? movie.querySelector(".mf-movie-frame img") : null;
   var frames = [], shown = -1;
-  var movieStart = null;
+  var movieStart = null, slider = null;
   if (movie && movieImg) {
     var count = +movie.getAttribute("data-frame-count") || 0;
+    if (reduced && count > 1) {
+      slider = document.createElement("input");
+      slider.type = "range"; slider.min = 0; slider.max = count - 1; slider.value = 0;
+      slider.className = "mf-movie-slider";
+      slider.setAttribute("aria-label", "Turn the system");
+      slider.addEventListener("input", onScroll);
+      movie.querySelector(".mf-movie-frame").insertAdjacentElement("afterend", slider);
+      var hint = movie.querySelector(".mf-movie-hint");
+      if (hint) { hint.textContent = "Drag the slider to turn it."; hint.classList.add("is-shown"); }
+    }
     var split = function (v) { return (v || "").split(/\s+/).filter(Boolean); };
     var largeSet = /(1920|3840|wide)/;
     var smallFirst = function (list) {
@@ -151,11 +162,20 @@
       };
       tryDir(0);
     };
+    /* The section follows the hero, so being near it is not enough to fetch the frames: a visitor who never scrolls does
+       not download them. They start with the first scroll near the section, or as soon as part of it is on screen. */
     var movieOn = false;
+    var go = function () { if (!movieOn) { movieOn = true; movieStart(); } };
     if ("IntersectionObserver" in window) {
-      var mo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { movieOn = true; movieStart(); mo.disconnect(); } }, { rootMargin: "150% 0px" });
+      var mo = new IntersectionObserver(function (es) {
+        if (!es[es.length - 1].isIntersecting) return;
+        mo.disconnect();
+        if (window.scrollY > 0) go(); else window.addEventListener("scroll", go, { passive: true, once: true });
+      }, { rootMargin: "150% 0px" });
       mo.observe(movie);
-    } else { movieOn = true; movieStart(); }
+      var seenMovie = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { seenMovie.disconnect(); go(); } }, { threshold: 0.1 });
+      seenMovie.observe(movie);
+    } else go();
     /* The scheme toggle: drop the loaded set and load the other one. */
     if ("MutationObserver" in window) {
       var lastScheme = scheme();
@@ -194,9 +214,9 @@
   function update() {
     ticking = false;
     var y = window.scrollY;
-    bar.style.transform = "scaleX(" + (maxScroll > 0 ? clamp(y / maxScroll) : 0) + ")";
+    if (bar) bar.style.transform = "scaleX(" + (maxScroll > 0 ? clamp(y / maxScroll) : 0) + ")";
     if (movie && movieImg) {
-      var mp = clamp((y - movieTop) / Math.max(movieH - vh, 1));
+      var mp = slider ? slider.value / slider.max : clamp((y - movieTop) / Math.max(movieH - vh, 1));
       movie.style.setProperty("--mf-mp", mp.toFixed(3));
       if (frames.length) {
         var k = pick(Math.min(frames.length - 1, Math.round(mp * (frames.length - 1))));
@@ -205,7 +225,7 @@
     }
   }
   function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  if (!reduced) window.addEventListener("scroll", onScroll, { passive: true });
   function remeasure() { measure(); onScroll(); }
   window.addEventListener("resize", remeasure);
   window.addEventListener("load", remeasure);
