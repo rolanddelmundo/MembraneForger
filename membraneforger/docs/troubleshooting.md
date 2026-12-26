@@ -66,4 +66,4 @@ gmx grompp -f int/em.mdp -c em.gro -p topol.top -n index_ini.ndx -o test.tpr -ma
 
 The [tutorial](validation/index.md) explains every check and threshold, and its
 [limitations section](validation/limitations.md#7-limitations-and-assumptions) lists what the build does not do.
-The next step is the restrained equilibration in [Equilibration](equilibration.md).
+The next step is the equilibration in [Equilibration](equilibration.md).
