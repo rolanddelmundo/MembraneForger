@@ -74,7 +74,7 @@ Typical setups:
 
 `RUNS=5` gives five replicate systems that differ in their lipid arrangement. To build them in parallel instead,
 give each array task its own frame by name (`MEMBRANE=KOR_Membrane1`, `KOR_Membrane2`, ...; `python -m membraneforger --list-membranes`
-lists the 8).
+lists the 18).
 
 ## PPM 3.0
 

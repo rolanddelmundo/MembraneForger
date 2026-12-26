@@ -429,9 +429,9 @@ class Settings:
     # Crop position. Default: the window is centred on the complex. Opt-in (--slice-offset-search): the window may be
     # shifted on a cropped axis by up to slice_offset_search_nm (never past the minimum margin) in steps of
     # slice_offset_step_nm, and the offset whose lipid counts best reproduce the reference leaflet density and
-    # composition is used (slicing.choose_offset). Over the 8 bundled KOR frames cut around GCGR the construction
-    # deviation of the leaflet APL (median / 95th percentile / largest) is 0.71 / 1.87 / 2.18 % centred and
-    # 1.55 / 3.39 / 4.87 % with the search, so the search is off unless asked for.
+    # composition is used (slicing.choose_offset). Over the 18 bundled frames cut around GCGR the construction
+    # deviation of the leaflet APL (median / 95th percentile / largest) is 0.94 / 2.71 / 3.58 % centred and
+    # 1.27 / 3.71 / 4.13 % with the search (17 frames complete), so the search is off unless asked for.
     slice_optimize_offset: bool = False
     slice_offset_search_nm: float = 0.5
     slice_offset_step_nm: float = 0.1

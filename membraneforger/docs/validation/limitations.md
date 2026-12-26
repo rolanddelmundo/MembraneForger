@@ -18,7 +18,7 @@ What the checks assume, what they cannot catch, and where the defaults live.
 - Gates 3 and 4 have been tested on synthetic data (random walks, Gaussian area series, antisymmetric stress
   profiles) and on files, not yet on a production trajectory of a MembraneForger build; `MDAnalysis` is optional
   and only needed to read xtc/trr directly (write frames with `gmx trjconv -sep` otherwise).
-- No GIPR build or trajectory is part of this repository; the before/after numbers above are from the bundled
+- The before/after numbers on these pages are from the bundled
   frames and the GCGR example, which show the same defect with the old rule and the same repair.
 - The reader checks every frame, corrects a rotated user frame (`membraneforger/examples/align_frames.py` does the same in
   place) and refuses one whose coordinates do not fit its box at all rather than guessing.
