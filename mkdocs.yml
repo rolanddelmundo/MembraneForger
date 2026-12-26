@@ -5,6 +5,7 @@ repo_url: https://github.com/rolanddelmundo/MembraneForger
 repo_name: rolanddelmundo/MembraneForger
 edit_uri: edit/main/membraneforger/docs/
 docs_dir: membraneforger/docs   # the same Markdown files the README links to; nothing is copied
+exclude_docs: overrides/   # theme templates, not pages
 
 theme:
   name: material

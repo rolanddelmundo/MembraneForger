@@ -139,7 +139,7 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-lightbox::backdrop { background: rgba(255,255,255,.9); }
 .mf-lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .mf-lightbox img { max-width: 96vw; max-height: 88vh; object-fit: contain; cursor: zoom-out; }
-.mf-lightbox-cap { font-size: .8rem; color: var(--mf-text2); margin: .6rem 1rem 0; text-align: center; max-width: 60rem; }
+.mf-home .mf-lightbox-cap { font-size: .8rem; color: var(--mf-text2); margin: .6rem 1rem 0; text-align: center; max-width: 60rem; }
 .mf-lightbox-close { position: absolute; top: .6rem; right: 1rem; font-size: 2rem; line-height: 1; background: none; border: 0; color: var(--mf-ink); cursor: pointer; }
 
 /* Reading progress and fade-up reveals (assets/home.js adds .mf-motion only when motion is allowed). */
@@ -182,7 +182,7 @@ body:has(.mf-home) { overflow-x: clip; }
 .md-footer { border-top: 1px solid var(--mf-rule); }
 .md-footer__link, .md-footer-meta__inner, .md-copyright, .md-copyright__highlight { color: var(--mf-muted); }
 .md-footer__title, .md-footer__direction { color: var(--mf-ink); }
-.md-copyright a, .md-footer-meta a { color: var(--mf-accent); }
+html .md-footer-meta.md-typeset a, html .md-footer-meta.md-typeset a:is(:hover, :focus) { color: var(--mf-accent); }
 
 /* 16:9 set (home.html `wide`): every render spans the full window, one per row. */
 .mf-hero-wide { padding: 2.4rem 0 0; }
