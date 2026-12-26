@@ -308,7 +308,7 @@ pbc             = xyz
 
 @dataclass(frozen=True)
 class Settings:
-    """Tunable acceptance criteria; every default is documented in membraneforger/docs/tutorial section 8."""
+    """Tunable acceptance criteria; every default is documented in membraneforger/docs/validation/limitations.md (Settings)."""
     # Largest core RMSD (A) between all-atom backbone centres and CG BB beads after the rigid fit. Martini 3
     # elastic-network proteins stay within 1.2-2.6 A of their all-atom parent over 10 us in the repository
     # examples, so 5 A separates "same fold, thermal drift" from "different conformation or wrong chain".
