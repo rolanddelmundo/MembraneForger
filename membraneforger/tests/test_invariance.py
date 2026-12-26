@@ -20,7 +20,7 @@ class PlacementInvariance(unittest.TestCase):
         self.assertEqual(self.fit["assigned"], [("A", 1), ("P", 2), ("R", 0)])
         self.assertEqual(self.fit["metrics"]["unmatched_aa_chains"], ["B", "C"])
         self.assertAlmostEqual(np.linalg.det(self.fit["R"]), 1.0, places=6)
-        self.assertEqual(self.fit["metrics"]["backbone_pairs"], 600)
+        self.assertEqual(self.fit["metrics"]["backbone_pairs"], 449)
         self.assertTrue(self.fit["metrics"]["ambiguity"].startswith("none"))
 
     def test_chain_relabeling_and_residue_renumbering(self):

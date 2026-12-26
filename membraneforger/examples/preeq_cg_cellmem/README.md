@@ -45,12 +45,13 @@ The figures come from the simulation trajectories, which are not part of the rep
 residue counts once per frame when any of its beads is within the cutoff of any receptor bead; segments `run5` to `run50`
 at 5 µs each, every 10th frame). The text in the SVGs is editable Arial, 12 pt and larger.
 
-`GCGR_MTZP_cg_cellmem.gro` and `GCGR_MTZP_prot-lig.pdb` are a complete input pair (glucagon receptor–tirzepatide–Gs
-in the same membrane model, 11.2 × 11.2 nm) used by the tests:
+`GCGR_MGCG_cg_cellmem.gro` and `GCGR_MGCG_prot-lig.pdb` are a complete input pair: the glucagon receptor–glucagon–Gs
+complex (already oriented) and the coarse-grained membrane it was built in. The frame was simulated with GIP bound. They
+are used by the tests:
 
 ```bash
-python -m membraneforger --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb \
-    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro --orientation none --out example_out
+python -m membraneforger --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro --orientation none --out example_out
 ```
 
 ## GLP1R_MGLP: the example of the documentation

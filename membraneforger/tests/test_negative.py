@@ -108,7 +108,7 @@ class InvalidAllAtomInput(unittest.TestCase):
         self.assertIn("malformed", self.read("b.pdb", AA_LINES[:5] + [AA_LINES[5][:30] + "   abc  " + AA_LINES[5][38:]]))
 
     def test_no_protein(self):
-        self.assertIn("no protein residues", self.read("l.pdb", [l for l in AA_LINES if l[17:20] == "GDP"]))
+        self.assertIn("no protein residues", self.read("l.pdb", ["HETATM    1  C1  ZZZ X   1       0.000   0.000   0.000  1.00  0.00"]))
 
     def test_duplicate_atoms(self):
         self.assertIn("duplicate atoms", self.read("d.pdb", AA_LINES[:50] + AA_LINES[:1]))
@@ -222,7 +222,7 @@ class CommandLineRefusals(unittest.TestCase):
         self.assertRegex(output, r"KOR_Membrane[0-9]+_cg_cellmem\.gro")
         code, output = self.run_cli("--aa", AA_PDB, "--cg", f"custom={CG_GRO}", "--out", out, "--gmx", self.gmx,
                                     "--mstool-python", self.no_mstool, "--overwrite")
-        self.assertIn("GCGR_MTZP_cg_cellmem.gro", output)
+        self.assertIn(CG_GRO.name, output)
 
     @skip_if(gmx_skip_reason)
     def test_a_bundled_frame_can_be_named(self):

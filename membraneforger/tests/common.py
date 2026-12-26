@@ -12,8 +12,8 @@ import membraneforger as mf  # noqa: E402
 
 FORCEFIELD = REPO / "membraneforger/forcefield"
 DATA = REPO / "membraneforger/backmap_data"
-AA_PDB = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb"
-CG_GRO = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro"
+AA_PDB = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb"
+CG_GRO = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro"
 MAPPING = json.loads((Path(__file__).parent / "data/mapping_residues.json").read_text())
 POPC = MAPPING["POPC"]["beads"]
 CHOL3 = list(mf.MARTINI3_MEMBRANE["CHOL"]["beads"])

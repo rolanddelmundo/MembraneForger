@@ -89,7 +89,7 @@ fi
 name="${NAMES[$task]%.pdb}"
 pdb="$WORK/$name.pdb"
 if [ ! -f "$pdb" ] && [ "$name" = GCGR ]; then
-    cp "$REPO/membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb" "$pdb" && echo "copied the bundled example to $pdb"
+    cp "$REPO/membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb" "$pdb" && echo "copied the bundled example to $pdb"
 fi
 [ -f "$pdb" ] || die "input $pdb not found (NAMES, block 3)"
 version=$($GMX --version 2>/dev/null | grep "GROMACS version") || die "GROMACS command '$GMX' does not run (block 2)"

@@ -49,7 +49,7 @@ def rms_difference(a, b, band=(0.3, 2.0)):
 def stages_for(mf, repo, frame, out, search, gmx):
     """Embed GCGR in the frame and slice it; returns the MembraneValidation holding the embed and slice stages."""
     forcefield = repo / "membraneforger/forcefield"
-    aa = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb"
+    aa = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb"
     opm = repo / "membraneforger/tests/data/6whc_opm_chainR.pdb"
     out.mkdir(parents=True, exist_ok=True)
     (out / "work").mkdir(exist_ok=True)

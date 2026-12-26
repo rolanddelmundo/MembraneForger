@@ -43,7 +43,7 @@ The pre-flight check reads your inputs as the build will, checks GROMACS, mstool
 seconds and ends with `CHECK PASS` or `CHECK FAIL`.
 
 ```bash
-membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro --orientation none --out example_out
+membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro --orientation none --out example_out
 ```
 
 Fix every `FAIL` line. `WARN` lines don't stop a build.

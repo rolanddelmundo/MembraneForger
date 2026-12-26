@@ -5,13 +5,13 @@ what is missing. Every option is in the [command-line reference](cli_reference.m
 
 ## The bundled example
 
-A glucagon receptor and G protein complex (GCGR-Gs) with its peptide agonist, GDP and Mg2+, already oriented, with a
-matching coarse-grained membrane. Run it from the repository folder.
+A glucagon receptor and G protein complex (GCGR_MGCG: receptor, glucagon and Gs), already oriented, built in its own
+coarse-grained membrane (the frame it was built from, simulated with GIP bound). Run it from the repository folder.
 
 ```bash
 membraneforger \
-    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb \
-    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro \
+    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro \
     --orientation none --out example_out
 ```
 

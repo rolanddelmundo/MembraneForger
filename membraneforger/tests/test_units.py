@@ -33,8 +33,8 @@ class MartiniClassification(unittest.TestCase):
     def test_real_system_composition_comes_from_the_file(self):
         atoms, _ = mf.read_cg(CG_GRO)
         cg = mf.classify_cg(atoms, MAPPING)
-        self.assertEqual(dict(cg["composition"]), {"CHOL": 99, "POPC": 49, "DOPC": 49, "POPE": 49, "DOPE": 49, "PSM": 30,
-                                                   "GM3": 20, "POPS": 15, "DOPS": 13, "SAP6": 19})
+        self.assertEqual(dict(cg["composition"]), {"CHOL": 102, "POPC": 51, "DOPC": 51, "POPE": 51, "DOPE": 51,
+                                                   "PSM": 30, "GM3": 20, "POPS": 16, "DOPS": 14, "SAP6": 20})
         self.assertEqual(cg["counts"]["glycolipid"], 20)
         self.assertTrue(all(len(m["beads"]) == 20 for m in cg["membrane"] if m["cg"] == "GM3"))
         self.assertEqual(cg["dropped"]["SAP6"], ["C4"])

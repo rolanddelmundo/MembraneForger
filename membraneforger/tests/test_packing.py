@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import CG_GRO, MAPPING, REPO, mf
+from .common import AA_PDB, CG_GRO, MAPPING, REPO, mf
 
 CELL = [8.0, 8.0, 12.0]
 MIDPLANE = 6.0
@@ -338,7 +338,7 @@ class RealFrameGate(unittest.TestCase):
     """The real GCGR frame: embedded membrane -> slice -> gate, with the report written to a temporary directory."""
 
     def test_the_6whc_slice_passes_the_gate_and_writes_the_report(self):
-        aa, _ = mf.read_all_atom(REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb", REPO / "membraneforger" / "forcefield")
+        aa, _ = mf.read_all_atom(AA_PDB, REPO / "membraneforger" / "forcefield")
         raw, box = mf.read_cg(CG_GRO)
         cg = mf.classify_cg(raw, MAPPING)
         slab = mf.make_membrane_whole(cg["membrane"], box)

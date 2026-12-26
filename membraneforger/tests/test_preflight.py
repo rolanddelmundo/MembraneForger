@@ -38,7 +38,7 @@ class PreflightOnTheBundledExample(unittest.TestCase):
         self.assertEqual(found["coarse-grained frame"], preflight.OK)
         self.assertEqual(found["backmapping data"], preflight.OK)
         self.assertEqual(found["output directory"], preflight.OK)
-        self.assertEqual(found["histidines"], preflight.WARN)              # GCGR has HIS residues that become HSD
+        self.assertNotIn("histidines", found)                              # the example names its histidines HSD/HSE/HSP: nothing to warn about
         self.assertEqual(found["chain R termini"], preflight.INFO)
         self.assertIn("ACE", next(c.text for c in checks if c.item == "chain R termini"))
         self.assertIn("R:43-67", next(c.text for c in checks if c.item == "disulfides"))

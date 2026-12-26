@@ -100,7 +100,7 @@ def run_case(mf, args, frame, case, folder):
     """Run prepare_inputs for one frame and case; returns the summary or the failure."""
     repo = Path(args.repo).resolve()
     forcefield = repo / "membraneforger/forcefield"
-    aa_pdb = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb"
+    aa_pdb = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb"
     opm = repo / "membraneforger/tests/data/6whc_opm_chainR.pdb"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "work").mkdir(exist_ok=True)

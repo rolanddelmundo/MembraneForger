@@ -444,7 +444,7 @@ class Integration(unittest.TestCase):
         with self.assertRaises(mf.StageFailure) as caught:
             self.prepare(box_a=(300.0, 111.8, 250.0))
         self.assertEqual(caught.exception.stage, "slice")
-        self.assertIn("larger than the 11.180 nm", caught.exception.what)
+        self.assertIn("larger than the 11.174 nm", caught.exception.what)
 
     def test_xy_buffer_option_and_help(self):
         result = subprocess.run([sys.executable, "-m", "membraneforger", "--help"], cwd=REPO, text=True, capture_output=True)

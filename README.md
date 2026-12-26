@@ -57,7 +57,7 @@ After this `membraneforger` and `python -m membraneforger` are the same command 
 installation and the inputs of a build before starting one:
 
 ```bash
-membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --orientation none --out example_out
+membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb --orientation none --out example_out
 ```
 
 It reports GROMACS, mstool and PPM, what the build will do with each chain of the structure, and the output directory,
@@ -71,13 +71,13 @@ this run) are all that needs filling in for any cluster. See [membraneforger/slu
 
 ## Quick start
 
-This builds the bundled example, a glucagon receptor–tirzepatide–Gs complex, in its own coarse-grained membrane.
+This builds the bundled example, a glucagon receptor–glucagon–Gs complex (GCGR_MGCG), in its own coarse-grained membrane (the frame it was built from, simulated with GIP bound).
 The structure is already oriented, so PPM is not needed.
 
 ```bash
 python -m membraneforger \
-    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb \
-    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro \
+    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro \
     --orientation none \
     --out example_out
 ```
