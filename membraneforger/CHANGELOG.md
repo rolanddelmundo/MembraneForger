@@ -17,6 +17,10 @@
   EM decides); the `membrane.pdb` of a `backmap` command therefore could not be solvated (a GCGR test: ARG13 against a cholesterol
   hydrogen, 0.80 A). Both entries now use `backmap_verdict`: a heavy-atom ring threading or a contact closer than
   `min_start_contact_nm` stops, membrane contacts stop only with `stop`, and the verdict is recorded under `backmap_attempts`.
+- **`CYSG` and `CYSP` carry the backbone terms of `CYS`.** In `merged.rtp`, `CYSG` (S-geranylgeranyl cysteine) had no `[ impropers ]`
+  and no `[ cmap ]`, and `CYSP` (S-palmitoyl cysteine) had no `[ cmap ]`. pdb2gmx does not warn about this, so chains were built
+  without the two backbone impropers and the CMAP term at `CYSG`, and without the CMAP term at `CYSP`. The rows are now those of
+  `CYS`; atoms, charges, bonds and the other residues are unchanged. **Rebuild any topology that contains `CYSG` or `CYSP`.**
 - **The package installs with pip.** `pyproject.toml` declares the Python requirements once (the README, `slurm/setup.sh` and the CI
   install from it), ships the force field, the backmapping data, the bundled membranes and the new mdp templates as package data, and
   adds the `membraneforger` command, the same as `python -m membraneforger`, usable from any directory. Running from the clone still
