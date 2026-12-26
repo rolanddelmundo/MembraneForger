@@ -294,13 +294,7 @@ def prepare_inputs(session: Session, all_atom: Path, coarse_grain: Path) -> dict
         record["membrane_validation"] = session.analysis.record(cut)
         session.analysis.cut = cut
         session.analysis.write(cut)
-    failed = ", ".join(k for k, v in record["slice_check"]["verdict"].items() if not v)
-    outliers = record["slice_check"]["outliers"]
-    flagged = "; ".join(f"OUTLIER: {o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} % beyond {o['limit_percent']} %"
-                        for o in outliers)
-    log(out, f"slice gate: {'PASS' if record['slice_check']['pass'] else 'FAIL'} ({failed or 'all checks'}); "
-             + (f"{flagged}; " if flagged else "") + "membrane_validation.md",
-        "PASS" if record["slice_check"]["pass"] and not outliers else "WARN")
+    log_slice_gate(out, record["slice_check"])
     placed, membrane, box = cut["placed"], cut["membrane"], cut["box"]
     if session.box_a:  # refuse a z that cannot hold the complex now, not after the slow backmapping
         run_stage(session, "mapping", check_box_z, placed, slab, session.box_a[2] / 10.0,
@@ -308,6 +302,27 @@ def prepare_inputs(session: Session, all_atom: Path, coarse_grain: Path) -> dict
     return {"placed": placed, "membrane": membrane, "box": box, "mapping": mapping,
             "composition": Counter(RENAME_MOLECULE.get(m["aa"], m["aa"]) for m in membrane),
             "ligands": DEFAULT_LIGANDS | {a["resname"] for a in aa_atoms if a["resname"] not in AMINO}}
+
+
+def slice_outlier_text(outliers: list) -> str:
+    """The flagged leaflets of the slice check, each with its area change and the range it fell outside."""
+    return "; ".join(f"OUTLIER: {o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} % outside "
+                     f"{o['range_percent'][0]:+.2f} to {o['range_percent'][1]:+.2f} %" for o in outliers)
+
+
+def slice_outlier_suffix(outliers: list) -> str:
+    """The bracket added to the final verdict line when the cut is flagged."""
+    return " [slice outlier: " + "; ".join(f"{o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} %"
+                                           + (", severe" if o["severe"] else "") for o in outliers) + "]"
+
+
+def log_slice_gate(out: Path, check: dict) -> None:
+    """One log line for the slice gate; an outlier makes it a WARN, it never stops the build."""
+    failed = ", ".join(k for k, v in check["verdict"].items() if not v)
+    flagged = slice_outlier_text(check["outliers"])
+    log(out, f"slice gate: {'PASS' if check['pass'] else 'FAIL'} ({failed or 'all checks'}); "
+             + (f"{flagged}; " if flagged else "") + "membrane_validation.md",
+        "PASS" if check["pass"] and not check["outliers"] else "WARN")
 
 
 def refuse_frame_protein_in_slice(cg_protein: list, slab: tuple, box: list, placed: list, cut: dict) -> int:
@@ -724,8 +739,7 @@ def build(session: Session, all_atom: Path | None, coarse_grain: Path | None, me
         status = "PASS"
         outliers = (session.record.get("slice_check") or {}).get("outliers") or []
         if outliers:  # the build passed, but the cut is flagged: the one-line verdict says so
-            summary += " [slice outlier: " + "; ".join(f"{o['leaflet']} leaflet APL {o['construction_delta_percent']:+.2f} %"
-                                                       + (", severe" if o["severe"] else "") for o in outliers) + "]"
+            summary += slice_outlier_suffix(outliers)
     except StageFailure as failure:
         error = {"stage": failure.stage, "what": failure.what, "inspect": failure.inspect}
         (out / "em.gro").unlink(missing_ok=True)  # an unvalidated structure is never published; em.unverified.gro is kept

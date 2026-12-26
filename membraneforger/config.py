@@ -449,7 +449,7 @@ class Settings:
     # gave +12 to +32 %. So: PASS up to apl_slice_warning_percent, WARNING inside apl_slice_range_percent, beyond
     # that an outlier, which is flagged and does not stop the build. The RDF check compares the all-anchor headgroup
     # g(r) of each leaflet with the reference's: first-shell position shift PASS within rdf_peak_warning_a, WARNING
-    # within rdf_max_peak_shift_a (two 0.5 A bins), FAIL beyond; the RMS difference of the curves may be at most
+    # within rdf_max_peak_shift_a (one 1 A bin, rdf.DR_NM), FAIL beyond; the RMS difference of the curves may be at most
     # rdf_max_noise_units times their combined counting noise. Representativeness (slice against the whole embedded
     # cell) is graded against the empirical distribution of equal-size windows of the embedded membrane (central 95 % PASS,
     # 95-99 % WARNING, beyond FAIL); the composition distance against shell-stratified draws around the complex
