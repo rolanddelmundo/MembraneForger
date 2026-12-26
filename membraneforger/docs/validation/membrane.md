@@ -174,7 +174,7 @@ flag. Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PAS
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
 rounding; they are reported at the slice stage as diagnostics (NOT RUN, deviation 0.0) and graded where they can change,
 across backmapping and minimization (tilt 2 / 5 degrees, depth 1 / 2.5 A). In the 50 us KOR example embedding changes thickness by 0.1 %
-(to 42.61 A) and slicing by -1.2 % (42.08 A, PASS; -1.4 %, 41.99 A, with the offset search). An earlier version of the report dropped this
+(42.58 to 42.61 A) and slicing by -1.2 % (42.08 A, PASS; -1.4 %, 41.99 A, with the offset search). An earlier version of the report dropped this
 slice-stage thickness record: its merge with the gate's own records compared metric names across all stages, so the
 `bilayer thickness` of the CG frame and of the embedded membrane hid the slice's. It is now compared with the gate's records only.
 
