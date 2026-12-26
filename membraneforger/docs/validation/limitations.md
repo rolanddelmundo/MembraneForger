@@ -14,6 +14,10 @@ What the checks assume, what they cannot catch, and where the defaults live.
   anchor plane (plus 0.2 nm) so that atoms in the water beyond the heads do not count.
 - GM3's slicing anchor is the sugar centroid (as requested) while its atomistic anchor is the amide nitrogen; the two
   differ by the tilt of the sugars, which affects only the cross-resolution rows.
+- The TM helix tilt is a property of the helices found in the embedded structure (5.6), not a lookup of a receptor family's
+  helix boundaries: it moves by a few degrees with how a kinked helix is cut and with which helices qualify, and it is not
+  measured for the coarse-grained frame or for a protein without a transmembrane helix. It is graded as a change, never as an
+  absolute value, and a structure that is not oriented with the membrane normal along z has no meaningful value.
 - Species RDFs and species APLs for 10-20 molecules are reported with N and should be read as such.
 - Gates 3 and 4 have been tested on synthetic data (random walks, Gaussian area series, antisymmetric stress
   profiles) and on files, not yet on a production trajectory of a MembraneForger build; `MDAnalysis` is optional

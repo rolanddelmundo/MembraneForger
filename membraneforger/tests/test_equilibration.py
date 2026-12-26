@@ -78,11 +78,11 @@ class OrientationDriftAndWaterPath(unittest.TestCase):
     def test_tilt_drift_is_graded_in_degrees(self):
         from membraneforger import equilibration
         time = np.arange(0, 10000.0, 10.0)
-        steady = equilibration.absolute_drift_record("protein tilt", "equilibrated", mf.convergence(time, 70.0 + 0.2 * np.sin(time / 300.0)),
-                                                     "deg", equilibration.ORIENTATION_DRIFT["tilt_deg"])
+        steady = equilibration.absolute_drift_record("TM helix tilt", "equilibrated", mf.convergence(time, 70.0 + 0.2 * np.sin(time / 300.0)),
+                                                     "deg", equilibration.ORIENTATION_DRIFT["helix_tilt_deg"])
         self.assertEqual(steady["status"], "PASS")
-        drifting = equilibration.absolute_drift_record("protein tilt", "equilibrated", mf.convergence(time, 70.0 + 0.002 * time), "deg",
-                                                       equilibration.ORIENTATION_DRIFT["tilt_deg"])
+        drifting = equilibration.absolute_drift_record("TM helix tilt", "equilibrated", mf.convergence(time, 70.0 + 0.002 * time), "deg",
+                                                       equilibration.ORIENTATION_DRIFT["helix_tilt_deg"])
         self.assertEqual(drifting["status"], "FAIL")                                            # 10 degrees over the final window, monotonic
         self.assertGreater(abs(drifting["deviation"]), 7.0)
 
@@ -125,7 +125,8 @@ class CoreWaterRecord(unittest.TestCase):
         from pathlib import Path
 
         from membraneforger.equilibration import write_equilibration_report
-        keys = ("frame", "apl_upper_A2", "apl_lower_A2", "thickness_A", "core_water_percent", "core_water_free", "tilt_deg", "depth_A", "area_nm2")
+        keys = ("frame", "apl_upper_A2", "apl_lower_A2", "thickness_A", "core_water_percent", "core_water_free", "helix_tilt_deg", "depth_A",
+                "area_nm2")
         series = {k: [1.0, 2.0] for k in keys}
         series["core_water_free"] = [5.0, float("nan")]
         with tempfile.TemporaryDirectory() as tmp:

@@ -97,6 +97,8 @@ def records_table(records: list[dict]) -> str:
     cell = lambda v, d=3: "-" if v is None else (f"{v:.{d}g}" if isinstance(v, float) else str(v))
     head = ("| Metric | Stage | Leaflet | Value | Units | Reference | Uncertainty | N | Deviation | Status | Reason |\n"
             "|---|---|---|---:|---|---:|---:|---:|---:|---|---|\n")
-    rows = [f"| {r['metric']} | {r['stage']} | {r['leaflet'] or '-'} | {cell(r['value'], 4)} | {r['units']} | {cell(r['reference'], 4)} | "
+    # The tilt of a helix bundle is good to a few degrees, so it is shown to the whole degree; the JSON and the grading keep the full value.
+    show = lambda r, key: f"{r[key]:.0f}" if r["metric"] == "TM helix tilt" and isinstance(r[key], float) else cell(r[key], 4)
+    rows = [f"| {r['metric']} | {r['stage']} | {r['leaflet'] or '-'} | {show(r, 'value')} | {r['units']} | {show(r, 'reference')} | "
             f"{cell(r['uncertainty'])} | {cell(r['n'])} | {cell(r['deviation'])} | {r['status']} | {r['reason']} |" for r in records]
     return head + "\n".join(rows) + "\n"

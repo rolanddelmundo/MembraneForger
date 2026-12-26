@@ -34,7 +34,7 @@ after slicing, 53.0 / 46.3 &Aring;<sup>2</sup> after minimization).
 The report carries warnings worth reading: the 11.1 nm source membrane is smaller than the recommended two lipid shells
 between the transmembrane region and its image on every side (an estimated 1.7), the coarse-grained frame's bilayer normal
 is tilted 6&deg; from z (warning above 5&deg;), and five peptide bonds moved below 150&deg; from trans during
-minimization (backbone restraints were on). No sugar or inositol ring left its chair (GM3 0 of 60, PIP2 0 of 17).
+minimization (backbone restraints were on). No sugar or inositol ring left its chair (GM3 0 of 60, PIP2 0 of 17). The transmembrane helices of the receptor are 9&deg; from the membrane normal.
 
 ## The stages and their checks
 

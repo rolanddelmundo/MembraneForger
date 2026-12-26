@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
+  `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
+  G protein and peptide included; for a receptor complex that axis lies in the membrane plane, so the three final incretin builds
+  (GLP1R_MGLP, GCGR_MGCG, GIPR_MGIP) read 75-79 degrees while their helices are 6-12 degrees from the normal. The helices are
+  found from the C-alpha trace alone (no chain labels), the tilt is the angle from z of the mean of their unit axes, and the same
+  residues are measured at every stage (chosen once, in the embedded structure; the first frame in `equilibration`). With no
+  transmembrane helix, or different residues at a later stage, the tilt is not measured and the record says so instead of giving a
+  number. Renamed: the record "protein tilt" is "TM helix tilt"; the JSON key `tilt_deg` of the protein summary, the orientation
+  result and the equilibration series is `helix_tilt_deg` (with `n_helices`); `protein_orientation` takes `ca` and `box_nm` in
+  place of `ca_mask`. Insertion depth, inversion and the PO4 bilayer-normal tilt are unchanged. The gate limits are unchanged
+  (change of 1 / 3 degrees at CG and 2 / 5 at AA, drift 3 / 7): on the three builds backmapping leaves the helix tilt as it was
+  and minimization changes it by 0.00-0.17 degrees (the old measure changed by 0.33-0.78). Values from before this change are not
+  comparable with values after it.
+
 - **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`, at a force constant of 250 instead of 1000**
   (`DIHRES_FINAL_EM_FC`). Without them GM3 and PIP2 rings that `emres` had put in the chair could leave it again: on Gemini, 5 of 69
   rings were out of chair after `em` in one GC8N build and 1 of 97 in another (0 after `emres`). Six other builds, among them

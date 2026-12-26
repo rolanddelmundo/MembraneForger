@@ -371,10 +371,10 @@ class RealFrameGate(unittest.TestCase):
             thickness = slice_records["bilayer thickness"]                                        # graded: the lipid set changes
             self.assertIn(thickness["status"], ("PASS", "WARNING", "FAIL"))
             self.assertIn("PASS <= 3.0 %, WARNING <= 5.0 %", thickness["reason"])
-            for name in ("protein tilt", "protein insertion depth", "protein inversion"):       # cannot fail by construction: diagnostics
+            for name in ("TM helix tilt", "protein insertion depth", "protein inversion"):       # cannot fail by construction: diagnostics
                 self.assertEqual(slice_records[name]["status"], "NOT RUN")
                 self.assertIn("unchanged by construction", slice_records[name]["reason"])
-            self.assertAlmostEqual(slice_records["protein tilt"]["deviation"], 0.0, places=6)
+            self.assertAlmostEqual(slice_records["TM helix tilt"]["deviation"], 0.0, places=6)
             self.assertAlmostEqual(slice_records["protein insertion depth"]["deviation"], 0.0, places=6)
             self.assertEqual(slice_records["protein inversion"]["value"], 0.0)
             files = analysis.write(cut)

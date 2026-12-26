@@ -60,7 +60,7 @@ A later rebuild into the same folder is refused once `step6.*.cpt` or `.xtc` fil
 `--overwrite --overwrite-restart` is given; MembraneForger never deletes them.
 
 `python -m membraneforger.equilibration` grades the equilibrated system (box convergence, area per lipid, thickness,
-core hydration, protein tilt, lateral diffusion, area compressibility) from the energy file and evenly spaced frames:
+core hydration, TM helix tilt, lateral diffusion, area compressibility) from the energy file and evenly spaced frames:
 
 ```bash
 cd my_build
