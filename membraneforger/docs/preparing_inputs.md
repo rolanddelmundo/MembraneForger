@@ -41,7 +41,7 @@ The file must have one model, no duplicate atoms (same chain, residue and atom n
 - Cysteines whose SG atoms are within 3.0 A are built as a disulfide (the bond is set to 2.03 A if it was stretched);
   `--exclude-disulfide A:860-A:1252` keeps a pair reduced. A cysteine within 3.0 A of two partners stops the build.
   Inter-chain disulfides are not supported (each chain has its own topology).
-- Lipidated residues (`CYSG`, `CYSP`, `GLYP`, `KTZ`, `KRT`, `KSM`) are recognized by name and need every heavy atom of
+- Lipidated residues (`CYSG`, `CYSM`, `CYSP`, `GLYP`, `KTZ`, `KRT`, `KSM`) are recognized by name and need every heavy atom of
   the lipid present ([Advanced options](advanced.md#lipidated-residues)). The S-geranylgeranyl group must be all-E;
   `--prenyl-configuration fix` repairs a Z bond.
 

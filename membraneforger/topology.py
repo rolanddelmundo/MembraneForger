@@ -25,6 +25,7 @@ from .config import (
     AMINO,
     BB_DIHRES_DPHI,
     C_CAP,
+    C_ESTERIFIED,
     CYSG_HDB,
     DISULFIDE_MAX_A,
     DISULFIDE_OK_A,
@@ -44,6 +45,7 @@ from .config import (
     SOLVENT,
     TERMINUS_MENU,
 )
+from .prenyl import PRENYL_RESIDUES
 from .runtools import log, sha256
 from .structio import dist, element, read_itp, read_pdb, residues_in_order, source_element, write_pdb, xyz_nm
 
@@ -191,14 +193,17 @@ def resolve_lipid_clashes(system: dict, clashes: dict[tuple, tuple[float, bool]]
 
 
 def setup_forcefield(work: Path, resnames: set[str], forcefield: Path) -> None:
-    """Make a private copy of charmm36.ff for pdb2gmx with CYSG hydrogens and extra residue types."""
+    """Make a private copy of charmm36.ff for pdb2gmx with CYSG / CYSM hydrogens and extra residue types."""
     ff = work / "charmm36.ff"
     ff.mkdir()
     for f in (forcefield / "charmm36.ff").iterdir():
         if f.name != "merged.hdb":
             (ff / f.name).symlink_to(f)
     hdb = (forcefield / "charmm36.ff" / "merged.hdb").read_text().rstrip("\n") + "\n"
-    (ff / "merged.hdb").write_text(hdb + (CYSG_HDB if "CYSG" in resnames and "\nCYSG" not in "\n" + hdb else ""))
+    prenyl = CYSG_HDB if "CYSG" in resnames and "\nCYSG" not in "\n" + hdb else ""
+    if "CYSM" in resnames and "\nCYSM" not in "\n" + hdb:  # the CYSG rows plus the methyl of the ester
+        prenyl += CYSG_HDB.replace("CYSG\t\t37", "CYSM\t\t38", 1) + "3\t4\tHM\tCM\tOM\tC\n"
+    (ff / "merged.hdb").write_text(hdb + prenyl)
     types = (forcefield / "charmm36.ff" / "residuetypes.dat").read_text().rstrip("\n") + "\n"
     known = {line.split()[0] for line in types.splitlines() if line.split()}
     (work / "residuetypes.dat").write_text(types + "".join(f"{n}    Protein\n" for n in sorted(resnames - known)))
@@ -306,7 +311,10 @@ def chain_termini(residues: list) -> tuple[str, str]:
         return nterm, "CT3"
     if {"NT", "HT1", "HT2"} <= last and "CAT" not in last:
         return nterm, "CT2"
-    if last & {"OXT", "OT1", "OT2"}:
+    ester = C_ESTERIFIED.get(residues[-1][1])
+    if ester and ester <= last and not last & {"OXT", "OT1", "OT2"}:
+        return nterm, "NONE"
+    if last & {"OXT", "OT1", "OT2"} and not ester:
         return nterm, "CTER"
     raise SystemExit(f"unrecognized C terminus on {residues[-1][1]}{residues[-1][0]}: {sorted(last)}")
 
@@ -379,7 +387,7 @@ def run_pdb2gmx(cmd: list[str], cwd: Path, env: dict, selections: list[str], kee
 
 
 def restore_source_coordinates(processed: Path, body: list[dict]) -> None:
-    """Put source coordinates back on residues pdb2gmx moved, and on CYSG hydrogens."""
+    """Put source coordinates back on residues pdb2gmx moved, and on the hydrogens of a prenylated cysteine (CYSG, CYSM)."""
     atoms = read_pdb(processed)[0]
     source = {(a["resid"], a["resname"], a["atom"]): a for a in body}
     shifted = {(a["resid"], a["resname"]) for a in atoms if element(a["atom"]) != "H"
@@ -387,9 +395,9 @@ def restore_source_coordinates(processed: Path, body: list[dict]) -> None:
                and dist(a, source[(a["resid"], a["resname"], a["atom"])]) > 0.25}
     for a in atoms:
         src = source.get((a["resid"], a["resname"], a["atom"]))
-        if src and ((a["resid"], a["resname"]) in shifted or a["resname"] == "CYSG"):
-            if a["resname"] == "CYSG" and element(a["atom"]) != "H" and dist(a, src) > 0.02:
-                raise SystemExit(f"CYSG heavy atom {a['atom']} moved {dist(a, src):.3f} A in pdb2gmx")
+        if src and ((a["resid"], a["resname"]) in shifted or a["resname"] in PRENYL_RESIDUES):
+            if a["resname"] in PRENYL_RESIDUES and element(a["atom"]) != "H" and dist(a, src) > 0.02:
+                raise SystemExit(f"{a['resname']} heavy atom {a['atom']} moved {dist(a, src):.3f} A in pdb2gmx")
             a["x"], a["y"], a["z"] = src["x"], src["y"], src["z"]
     write_pdb(atoms, processed)
 

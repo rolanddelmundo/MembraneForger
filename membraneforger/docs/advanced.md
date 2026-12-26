@@ -266,16 +266,18 @@ lies inside `Protein_LIG`. The build does not repack or rebuild protein side cha
 
 ## Lipidated residues
 
-The force field carries three lipidated protein residues that the input may use by name, with every heavy atom of the
+The force field carries four lipidated protein residues that the input may use by name, with every heavy atom of the
 lipid present in the input (the build never places a lipid chain itself): `CYSG` (S-geranylgeranyl cysteine, the Ggamma
-C terminus), `CYSP` (S-palmitoyl cysteine) and `GLYP` (N-palmitoyl glycine, a Galpha N terminus after Met1 removal; its
+C terminus), `CYSM` (the same residue as its C-terminal methyl ester, ester atoms `OM` and `CM`; it must be the last residue
+of its chain, which gets the `None` C terminus), `CYSP` (S-palmitoyl cysteine) and `GLYP` (N-palmitoyl glycine, a Galpha N terminus after Met1 removal; its
 backbone N carries the chain, so a chain that starts with `GLYP` gets the `None` N terminus). Hydrogens are rebuilt by
 pdb2gmx from `merged.hdb`. `GLYP` is CHARMM's `GLYM` (N-myristoyl glycine, `toppar_all36_lipid_prot.str`) with the chain
-extended from C14 to C16 using the palmitate atom types and charges of `CYSP`; no new parameters are involved. The
+extended from C14 to C16 using the palmitate atom types and charges of `CYSP`; no new parameters are involved. `CYSM`
+is `CYSG` with CHARMM36's methylated C terminus (patch `CT1`), again without new parameters. The
 lipidated lysines of the peptide agonists (`KTZ`, `KRT`, `KSM`) are different: their CGenFF side chains are taken from the
 ligand packages in `forcefield/toppar/` and the input must carry all their hydrogens.
 
-The geranylgeranyl group of `CYSG` must be all-E: at C2=C3, C7=C8 and C12=C13 the chain carbons on the two sides lie trans
+The geranylgeranyl group of `CYSG` and `CYSM` must be all-E: at C2=C3, C7=C8 and C12=C13 the chain carbons on the two sides lie trans
 (dihedral near 180 degrees). The force field keeps a double bond planar but cannot turn Z into E, so a Z group in the input
 stays Z through minimization and every later simulation. The bundled GCGR-Gs input has all three bonds in Z (dihedral 0 to 5
 degrees). `--prenyl-configuration report` (the default) warns, `yes` stops the build on a Z bond and fails the audit if one

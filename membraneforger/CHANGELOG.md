@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`CYSM`, the methyl ester of the S-geranylgeranyl cysteine, is a supported residue.** It is the processed C terminus of Ggamma. The
+  E/Z check already knew the name, but the force field had no entry for it and the input check stopped. The entry is `CYSG` with the
+  CHARMM36 methylated C terminus (`PRES CT1`): no new parameters, net charge 0. A chain ending in `CYSM` takes the `None` C terminus.
+
 - **Restrained minimization stops at Fmax < 1000** (`EMRES_FMAX_TARGET`); the unrestrained `em` that is validated and published
   still has to reach Fmax < 500 (`FMAX_TARGET`), and every gate after it is unchanged. On GCGR this cuts `emres` from about 3000 to
   about 1950 steps (about 60 s per build) with all lipid dihedral restraints (inositol and sugar chairs, ceramide amide,

@@ -48362,6 +48362,151 @@
 	  C12   C13
 	  C17   C18
 
+; CYSM: S-geranylgeranyl cysteine methyl ester, the processed C terminus of Ggamma. It is CYSG above with the CHARMM36
+; methylated C terminus (PRES CT1, top_all36_prot.rtf): CA 0.17, C CD 0.63, O OB -0.52 (OT1), OM OS -0.34 (OT2),
+; CM CT3 -0.14 (CT), HM1-HM3 HA3 0.09. No new parameters. The residue ends its chain: it has no bond to a next residue.
+[ CYSM ]
+  [ atoms ]
+	    N   NH1   -0.470  0
+	   HN     H    0.310  1
+	   CA   CT1    0.170  2
+	   HA   HB1    0.090  3
+	    C    CD    0.630  4
+	    O    OB   -0.520  5
+	   CB   CT2   -0.130  6
+	  HB1   HA2    0.090  7
+	  HB2   HA2    0.090  8
+	   SG     S   -0.100  9
+	   C1 CG321   -0.130 10
+	  H1A  HGA2    0.090 11
+	  H1B  HGA2    0.090 12
+	   C2 CG2D1   -0.150 13
+	  H2A  HGA4    0.150 14
+	   C3 CG2D1    0.000 15
+	   C4 CG331   -0.270 16
+	  H4A  HGA3    0.090 17
+	  H4B  HGA3    0.090 18
+	  H4C  HGA3    0.090 19
+	   C5 CG321   -0.180 20
+	  H5A  HGA2    0.090 21
+	  H5B  HGA2    0.090 22
+	   C6 CG321   -0.180 23
+	  H6A  HGA2    0.090 24
+	  H6B  HGA2    0.090 25
+	   C7 CG2D1   -0.150 26
+	  H7A  HGA4    0.150 27
+	   C8 CG2D1    0.000 28
+	   C9 CG331   -0.270 29
+	  H9A  HGA3    0.090 30
+	  H9B  HGA3    0.090 31
+	  H9C  HGA3    0.090 32
+	  C10 CG321   -0.180 33
+	 H10A  HGA2    0.090 34
+	 H10B  HGA2    0.090 35
+	  C11 CG321   -0.180 36
+	 H11A  HGA2    0.090 37
+	 H11B  HGA2    0.090 38
+	  C12 CG2D1   -0.150 39
+	 H12A  HGA4    0.150 40
+	  C13 CG2D1    0.000 41
+	  C14 CG331   -0.270 42
+	 H14A  HGA3    0.090 43
+	 H14B  HGA3    0.090 44
+	 H14C  HGA3    0.090 45
+	  C15 CG321   -0.180 46
+	 H15A  HGA2    0.090 47
+	 H15B  HGA2    0.090 48
+	  C16 CG321   -0.180 49
+	 H16A  HGA2    0.090 50
+	 H16B  HGA2    0.090 51
+	  C17 CG2D1   -0.150 52
+	 H17A  HGA4    0.150 53
+	  C18 CG2D1    0.000 54
+	  C19 CG331   -0.270 55
+	 H19A  HGA3    0.090 56
+	 H19B  HGA3    0.090 57
+	 H19C  HGA3    0.090 58
+	  C20 CG331   -0.270 59
+	 H20A  HGA3    0.090 60
+	 H20B  HGA3    0.090 61
+	 H20C  HGA3    0.090 62
+	   OM    OS   -0.340 63
+	   CM   CT3   -0.140 64
+	  HM1   HA3    0.090 65
+	  HM2   HA3    0.090 66
+	  HM3   HA3    0.090 67
+  [ bonds ]
+	   CB    CA
+	   SG    CB
+	    N    HN
+	    N    CA
+	    C    CA
+	    C    OM
+	   OM    CM
+	   CM   HM1
+	   CM   HM2
+	   CM   HM3
+	   CA    HA
+	   CB   HB1
+	   CB   HB2
+	   SG    C1
+	   C1    C2
+	   C3    C4
+	   C3    C5
+	   C1   H1A
+	   C1   H1B
+	   C2   H2A
+	   C4   H4A
+	   C4   H4B
+	   C4   H4C
+	   C5   H5A
+	   C5   H5B
+	   C5    C6
+	   C6    C7
+	   C8    C9
+	   C8   C10
+	   C6   H6A
+	   C6   H6B
+	   C7   H7A
+	   C9   H9A
+	   C9   H9B
+	   C9   H9C
+	  C10  H10A
+	  C10  H10B
+	  C10   C11
+	  C11   C12
+	  C13   C14
+	  C13   C15
+	  C11  H11A
+	  C11  H11B
+	  C12  H12A
+	  C14  H14A
+	  C14  H14B
+	  C14  H14C
+	  C15  H15A
+	  C15  H15B
+	  C15   C16
+	  C16   C17
+	  C18   C19
+	  C18   C20
+	  C16  H16A
+	  C16  H16B
+	  C17  H17A
+	  C19  H19A
+	  C19  H19B
+	  C19  H19C
+	  C20  H20A
+	  C20  H20B
+	  C20  H20C
+	    O     C
+	   C2    C3
+	   C7    C8
+	  C12   C13
+	  C17   C18
+  [ impropers ]
+	    N    -C    CA    HN
+	    C    CA    OM     O
+
 [ CYSL ]
   [ atoms ]
 	    N   NH1   -0.470  0
