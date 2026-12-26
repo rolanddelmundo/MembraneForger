@@ -5,7 +5,7 @@
 # frame into the shared OUT folder; task 18 reads every finished case back (nothing is re-run) and writes OUT/summary.md and summary.json.
 #
 #   checkcpu                                       # pick the shortest CPU queue, never overflow; adjust -p/--time below to it
-#   git clone -b feat/bundle-18-cg-frames https://github.com/rolanddelmundo/MembraneForger.git /scratch/rdelmundo/mforger_tutorial18/MembraneForger
+#   git clone https://github.com/rolanddelmundo/MembraneForger.git /scratch/rdelmundo/mforger_tutorial18/MembraneForger
 #   cd /scratch/rdelmundo/mforger_tutorial18
 #   cp MembraneForger/membraneforger/slurm/examples/gemini_tutorial_numbers.sbatch .
 #   jid=$(sbatch --parsable --array=0-17 gemini_tutorial_numbers.sbatch)
