@@ -3,6 +3,8 @@
 This page builds the bundled glucagon receptor (GCGR) example from start to finish. Nothing needs to be downloaded or
 oriented. The [tutorial](validation/index.md) explains what each check measures, but you don't need it here.
 
+The numbers on the home page and in the validation overview come from a different system, a GLP-1 receptor build (GLP1R_MGLP). Its coarse-grained frame and input complex are not bundled, so this example won't reproduce those numbers.
+
 ## 1. Install and check
 
 ```bash
