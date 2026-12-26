@@ -7,8 +7,8 @@ Every validation test in one table, with the stage it is best read at and its PA
 protein tilt and depth change, leaflet tension and the lateral diffusion exponent, and the drift limits of the box, area per lipid and
 thickness in an equilibration, are hand-set values. No published source and no measured distribution stands behind them (the equilibrium tests
 have only been run on synthetic data and files), so they are provisional and not calibrated. A value beyond the FAIL limit is reported
-as a WARNING, marked "provisional band, not calibrated" in the report, and never gives a FAIL verdict or stops a build. Comparisons with a matched
-reference (thickness, interdigitation) keep their limits; the diffusion record holds the exponent and the factor against a reference
+as a WARNING, marked "provisional band, not calibrated" in the report, and never gives a FAIL verdict or stops a build. The comparison of thickness with a matched
+reference keeps its limits; the diffusion record holds the exponent and the factor against a reference
 together, so it is provisional as a whole. The limits of the
 construction checks (atom overlaps, ring piercing, topology, composition, the slice area range) are not affected.
 
