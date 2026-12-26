@@ -59,6 +59,8 @@ class MethylEster(unittest.TestCase):
             mf.chain_termini([first, (68, "CYSM", ester[:4])])
         with self.assertRaises(SystemExit):   # an acid and an ester at once
             mf.chain_termini([first, (68, "CYSM", ester + [{"atom": "OXT"}])])
+        with self.assertRaisesRegex(SystemExit, "CYSM68 must be the last residue"):
+            mf.chain_termini([first, (68, "CYSM", ester), (69, "ALA", [{"atom": "OXT"}])])
 
 
 if __name__ == "__main__":

@@ -304,6 +304,9 @@ def charmm_patches(forcefield: Path) -> dict:
 def chain_termini(residues: list) -> tuple[str, str]:
     """Work out each chain's termini from the atoms on its first and last residues."""
     first, last = {a["atom"] for a in residues[0][2]}, {a["atom"] for a in residues[-1][2]}
+    inside = [f"{name}{rid}" for rid, name, _ in residues[:-1] if name in C_ESTERIFIED]
+    if inside:  # such a residue has no bond to a next one: pdb2gmx would leave the chain broken there
+        raise SystemExit(f"{', '.join(inside)} must be the last residue of its chain (its C terminus is an ester)")
     nterm = "ACE" if set(N_CAP) <= first else "NONE" if residues[0][1] in N_ACYLATED else "NTER"
     if first & set(N_CAP) and nterm != "ACE":
         raise SystemExit(f"incomplete ACE cap on {residues[0][1]}{residues[0][0]}")
