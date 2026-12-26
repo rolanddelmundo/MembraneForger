@@ -83,8 +83,7 @@ most) and removed none. With the offset search (`--slice-offset-search`) the sam
 Over all 18 bundled 50 us frames (36 leaflets, GCGR_MGCG complex, centred window) the construction deviation of the
 new slice has a median of 1.44 %, a 95th percentile of 3.79 % and a largest value of 6.38 %. All 18 frames complete the slice step
 (4 PASS, 14 PASS WITH WARNINGS) and no leaflet lies outside the range of the 18 membranes, so there is no outlier. With
-`--slice-offset-search` the values are 1.58, 3.52 and 4.07 % on the 16 frames it completed (run at commit 802099a); on
-those 16 frames the centred window gives 1.44, 3.53 and 3.93 %. Six of the 36 leaflets are above the 3 % PASS level and are graded WARNING; the old
+`--slice-offset-search` the values over the same 36 leaflets are 1.64, 4.58 and 8.89 %. Six of the 36 leaflets are above the 3 % PASS level and are graded WARNING; the old
 all-beads-inside rule would have failed on every frame (+7.7 to +26.9 % upper, +6.0 to +17.4 % lower, 61-91 fewer lipids). The whole-cell
 deviation of a correct crop scatters more (standard deviation 3.6 % upper and 3.2 % lower leaflet, worst case 16.9 %, lower leaflet of κ-opioid receptor (Run 7)), which is why it is reported as representativeness
 and not used to stop the build; eleven frames end PASS WITH WARNINGS on it.
@@ -121,10 +120,10 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 | GPR139 (Run 1) | lower | 50.12 | 48.81 | 45.34 | 44.86 | +1.08 % | 63.43 | 60.56 | +3.72 % |
 | GPR139 (Run 2) | upper | 47.39 | 47.38 | 44.86 | 46.70 | -3.93 % | 64.99 | 58.74 | +0.41 % |
 | GPR139 (Run 2) | lower | 50.06 | 48.57 | 42.56 | 43.16 | -1.39 % | 63.32 | 58.00 | +2.30 % |
-| GPR139 (Run 3) | upper | 46.57 | 46.62 | 46.01 | 46.19 | -0.38 % | 64.96 | 64.14 | not completed |
-| GPR139 (Run 3) | lower | 50.85 | 48.59 | 41.82 | 39.31 | +6.38 % | 62.10 | 55.88 | +8.89 % (not completed) |
-| GPR139 (Run 4) | upper | 46.49 | 46.69 | 47.65 | 47.26 | +0.83 % | 65.33 | 64.47 | not completed |
-| GPR139 (Run 4) | lower | 51.24 | 48.82 | 45.21 | 43.68 | +3.50 % | 62.46 | 56.49 | +6.13 % (not completed) |
+| GPR139 (Run 3) | upper | 46.57 | 46.62 | 46.01 | 46.19 | -0.38 % | 64.96 | 64.14 | +0.57 % |
+| GPR139 (Run 3) | lower | 50.85 | 48.59 | 41.82 | 39.31 | +6.38 % | 62.10 | 55.88 | +8.89 % |
+| GPR139 (Run 4) | upper | 46.49 | 46.69 | 47.65 | 47.26 | +0.83 % | 65.33 | 64.47 | +1.88 % |
+| GPR139 (Run 4) | lower | 51.24 | 48.82 | 45.21 | 43.68 | +3.50 % | 62.46 | 56.49 | +6.13 % |
 | GPR139 (Run 5) | upper | 46.86 | 46.81 | 42.49 | 43.37 | -2.03 % | 65.51 | 61.49 | +2.95 % |
 | GPR139 (Run 5) | lower | 51.39 | 49.83 | 45.61 | 46.03 | -0.91 % | 63.68 | 59.39 | +3.35 % |
 | GPR139 (Run 6) | upper | 46.76 | 46.79 | 48.39 | 48.72 | -0.67 % | 65.60 | 65.46 | -0.31 % |
@@ -137,8 +136,8 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 | GPR139 (Run 9) | lower | 50.61 | 48.31 | 42.69 | 41.86 | +1.98 % | 62.37 | 56.75 | +1.31 % |
 
 The κ-opioid receptor (Run 1) rows are the stage table above. With the centred window six leaflets cross the 3 % construction warning level
-(inside the range of the 18 membranes: WARNING, PASS WITH WARNINGS); with the search (commit 802099a) six of 32 do. GPR139 (Run 3) and
-GPR139 (Run 4) did not complete the search.
+(inside the range of the 18 membranes: WARNING, PASS WITH WARNINGS); with the search eight of 36 do, and one of them, the lower leaflet of GPR139 (Run 3) at +8.89 %, lies outside the range
+and is flagged as an outlier (the build continues).
 
 ## 5.4 Composition and leaflet asymmetry
 

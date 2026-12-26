@@ -89,12 +89,11 @@ the cell is not cut. The cut is made lipid by lipid:
    that crosses the new cell edge stays where it is (mstool runs with `pbc=True`, GROMACS wraps);
 5. the window is centred on the complex. Opt in to `--slice-offset-search` and it may be shifted on a cropped axis by
    up to 0.5 nm (never past the 0.5 nm minimum margin) in steps of 0.1 nm, to the offset whose lipid counts best match the
-   reference leaflet density and composition. Centred is the default because it is as good as the search: on the same 16 frames the search completes (commit 802099a) the
-   construction deviation has a median of 1.44 against 1.58 % and a 95th percentile of 3.53 against 3.52 % with the centred window. Over
-   all 18 frames the centred window gives 1.44 %, 3.79 % and a largest value of 6.38 %. The search narrows the spread of the whole-cell
-   deviation only in the upper leaflet (standard deviation 2.2 against 3.6 %; 3.1 against 3.2 % in the lower leaflet). The
+   reference leaflet density and composition. Centred is the default because it is better on all three measures: over the 36 leaflets of the 18 frames the construction deviation has a
+   median of 1.44 against 1.64 %, a 95th percentile of 3.79 against 4.58 % and a largest value of 6.38 against 8.89 % (centred against search), and
+   the search leaves one leaflet outside the range of the 18 membranes. The
    trade-off is in the report: the centred slices of eight frames sit 11.4-16.9 % below the whole embedded cell in the lower
-   leaflet (PASS WITH WARNINGS on representativeness), where the search left six leaflets with a construction deviation above 3 % (3.06-4.07 %), as many as the centred window;
+   leaflet (PASS WITH WARNINGS on representativeness), where the search leaves eight of 36 leaflets with a construction deviation above 3 %, against six for the centred window;
 6. the new periodic seam is relaxed in place at the coarse-grained level: a short steepest descent pushes apart
    beads of different lipids that only the cut brought within 0.30 nm of each other, with the complex as a fixed
    repulsive wall, every bead held near its position and every lipid held in shape by intramolecular distance
