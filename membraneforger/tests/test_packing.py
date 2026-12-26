@@ -343,7 +343,8 @@ class RealFrameGate(unittest.TestCase):
         cg = mf.classify_cg(raw, MAPPING)
         slab = mf.make_membrane_whole(cg["membrane"], box)
         midplane = mf.bilayer_midplane(cg["membrane"], slab)[0]
-        settings = mf.Settings(apl_slice_warning_percent=0.001, apl_slice_tolerance_percent=0.002)  # every real change is an outlier
+        settings = mf.Settings(apl_slice_warning_percent=0.001, apl_slice_tolerance_percent=0.002,
+                               apl_outlier_severe_percent=0.001)  # every real change is an outlier
         fit = mf.map_all_atom_to_cg(aa, cg["protein"], box, slab, settings)
         placed = mf.apply_transform(aa, fit["R"], fit["t"])
         with tempfile.TemporaryDirectory() as tmp:
@@ -359,7 +360,7 @@ class RealFrameGate(unittest.TestCase):
             self.assertTrue(check["pass"])                                                   # no check that stops the build failed
             self.assertEqual({o["leaflet"] for o in check["outliers"]}, {"upper", "lower"})
             for o in check["outliers"]:
-                self.assertEqual(o["limit_percent"], 0.002)
+                self.assertEqual(o["range_percent"], [-0.002, 0.002])
                 self.assertIn("another membrane", o["advice"])
             for leaflet in ("upper", "lower"):
                 v = check["leaflets"][leaflet]

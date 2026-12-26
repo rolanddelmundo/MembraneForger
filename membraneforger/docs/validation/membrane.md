@@ -54,8 +54,9 @@ The slice is compared with the embedded membrane in two ways, and only the first
 
 - **Construction check**: the leaflet APL of the slice against the Voronoi areas of the **same lipids in the
   uncut embedded membrane**. The cut keeps those lipids with their neighbours; only the new seam can change their
-  areas, so this isolates what slicing did. PASS within 3 %, WARNING to 5 %, FAIL beyond (and the build stops
-  before backmapping unless `--apl-validate no`; `--apl-tolerance` moves the FAIL ceiling).
+  areas, so this isolates what slicing did. PASS within 3 %, WARNING inside the range of 18 membranes (upper -4.87 to +4.92 %, lower -6.81 to +8.18 %, mean ± 3 SD, GCGR_MGCG complex,
+  patch 10.07 × 11.83 nm), OUTLIER beyond it. An outlier is flagged and the build continues; more than 10 % is logged as ERROR (the cut looks
+  faulty). `--apl-tolerance PERCENT` sets one symmetric limit instead.
 - **Representativeness**: the slice against the whole embedded cell, and the lipid count against the count the
   reference APL predicts for the accessible area of the new cell. A finite crop around a protein samples the
   membrane next to that protein, not the cell average, so this is graded against the empirical distribution of

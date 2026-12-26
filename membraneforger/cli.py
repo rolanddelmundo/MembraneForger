@@ -375,9 +375,10 @@ def make_parser() -> argparse.ArgumentParser:
     check.add_argument("--apl-validate", choices=("yes", "no"), default="yes" if defaults.apl_validate else "no",
                        help="stop before backmapping when the slice fails its composition, RDF or integrity checks; a leaflet APL change beyond "
                             "--apl-tolerance is flagged, not stopped (default: %(default)s)")
-    check.add_argument("--apl-tolerance", type=float, default=defaults.apl_slice_tolerance_percent, metavar="PERCENT",
-                       help="leaflet APL change across slicing, in percent, beyond which the membrane is flagged as an outlier; the build "
-                            "continues (default: %(default)s)")
+    check.add_argument("--apl-tolerance", type=float, default=None, metavar="PERCENT",
+                       help="flag a leaflet whose APL changes across slicing by more than +-PERCENT as an outlier; the build continues. "
+                            "Default: a range per leaflet (upper -4.87 to +4.92 %%, lower -6.81 to +8.18 %%, mean +-3 SD of 18 membranes cut "
+                            "around the GCGR_MGCG complex, patch 10.07 x 11.83 nm), which may not fit other proteins or patch sizes")
     check.add_argument("--rdf-validate", choices=("yes", "no"), default="yes" if defaults.rdf_validate else "no",
                        help="compare the lateral headgroup RDF of the slice with the embedded membrane (part of the slice verdict: "
                             "a FAIL stops the build when --apl-validate is yes; default: %(default)s)")
@@ -559,7 +560,7 @@ def main(argv: list | None = None) -> int:
         parser.error("--z-pad-nm must be positive")
     if not args.xy_buffer > 0:
         parser.error("--xy-buffer must be positive")
-    if not args.apl_tolerance > 0:
+    if args.apl_tolerance is not None and not args.apl_tolerance > 0:
         parser.error("--apl-tolerance must be positive")
     if args.backbone_drift_margin < 0:
         parser.error("--backbone-drift-margin must not be negative")
