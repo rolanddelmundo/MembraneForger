@@ -196,8 +196,8 @@ def check_build(all_atom: Path | None, coarse_grain: Path | None, membrane: Path
         checks += check_orientation_programs(orientation)
     inputs = [p for p in (all_atom, coarse_grain, membrane) if p]
     checks += check_output(out, inputs, membrane, forcefield, data, overwrite, overwrite_restart)
-    checks.append(Check(INFO, "resources", f"{ntomp} threads; a GPCR-sized complex builds in about 15-30 minutes on 8 cores with "
-                                           "about 1.5 GB of memory (--ntomp sets the threads)"))
+    checks.append(Check(INFO, "resources", f"{ntomp} threads; a GPCR-sized complex builds in about 10-12 minutes on 8 cores with "
+                                           "at most about 1.3 GB of memory (--ntomp sets the threads)"))
     return checks
 
 

@@ -8,7 +8,7 @@ orientation, yes. Ligands need a CHARMM/CGenFF topology. Go through [Preparing t
 
 ## How long does a build take?
 
-About 15 to 30 minutes for a GPCR complex on 8 cores, with about 1.5 GB of memory. Backmapping and minimization take
+About 10 to 12 minutes for a GPCR complex of 257,000 to 259,000 atoms on 8 cores (five GCGR_MGCG builds), with at most 1.3 GB of memory; larger systems and slower nodes take longer. Backmapping and minimization take
 most of it.
 
 ## Is the output ready for production MD?

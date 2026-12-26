@@ -16,7 +16,7 @@
 - **PPM 3.0**, only if your structure is not already oriented and has no matching OPM entry
   (see [Advanced options](advanced.md#ppm-30)). The default orientation mode downloads the OPM entry of a deposited
   structure, so it needs network access or `--opm-file`.
-- **Time and memory.** A GPCR complex takes about 15 to 30 minutes on 8 cores and about 1.5 GB of memory. `--ntomp`
+- **Time and memory.** A GPCR complex of 257,000 to 259,000 atoms took 10 to 12 minutes on 8 cores and at most 1.3 GB of memory (five GCGR_MGCG builds); larger systems and slower nodes take longer. `--ntomp`
   sets the threads (default: every core of the machine).
 
 ## Install with pip

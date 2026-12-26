@@ -30,7 +30,7 @@ block to fix.
 The script has three marked blocks at the top. Nothing below them needs editing.
 
 **Block 1, scheduler** (`#SBATCH` lines): what your cluster's queue needs. The resources are set for one build of a
-GPCR complex (8 cores, 16 GB, about 15 to 30 minutes per run). Measured on a 272k-atom system, peak memory was about
+GPCR complex (8 cores, 16 GB, about 10 to 12 minutes per run for 257,000 to 259,000 atoms; keep the margin when you set `--time`). Measured on a 272k-atom system, peak memory was about
 1.5 GB at every stage; 16 GB leaves room for larger systems, so raise `--mem` for systems of several hundred thousand
 atoms or more. Going from 8 to 16 cores shortened a build by about 13 % at 47 % CPU efficiency, so 8 is the default. Add a partition, account or QOS by uncommenting the last lines
 of the block if your cluster requires them. `--array=0-(number of NAMES - 1)` gives one task per structure; raise

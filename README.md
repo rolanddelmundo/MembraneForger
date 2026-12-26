@@ -29,7 +29,7 @@ replaced: the build only minimizes them where they are.
 - PPM 3.0, only if your structure is not already oriented and has no matching OPM entry
   (see [Advanced options](membraneforger/docs/advanced.md#ppm-30)). The default orientation mode downloads the OPM
   entry of a deposited structure, so it needs network access or `--opm-file`.
-- A build of a GPCR complex takes about 15 to 30 minutes on 8 cores and about 1.5 GB of memory. `--ntomp` sets the
+- A build of a GPCR complex takes about 10 to 12 minutes on 8 cores and about 1.3 GB of memory at most (five GCGR_MGCG builds of 257,000 to 259,000 atoms); larger systems and slower nodes take longer. `--ntomp` sets the
   threads (default: every core of the machine).
 
 Python can only run a real `gmx` executable. A shell alias or function is invisible to it, so put the executable
