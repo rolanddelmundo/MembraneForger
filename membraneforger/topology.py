@@ -37,6 +37,7 @@ from .config import (
     LYS_BACKBONE,
     N_ACYLATED,
     N_CAP,
+    N_CAP_ALIAS,
     RENAME_ATOM,
     RENAME_MOLECULE,
     RENAME_RESIDUE,
@@ -515,6 +516,8 @@ def build_protein(system: dict, label: str, work: Path, toppar: Path, gmx: str, 
     restraints = (mode, inset) of the EM-only backbone phi/psi restraints (backbone_restraints.py); their rows are appended to record."""
     out, mol = system["out"], f"PRO{label}"
     residues = residues_in_order(system["chains"][label])
+    if residues and {a["atom"] for a in residues[0][2]} & set(N_CAP):
+        residues[0] = (residues[0][0], residues[0][1], [dict(a, atom=N_CAP_ALIAS.get(a["atom"], a["atom"])) for a in residues[0][2]])
     nterm, cterm = chain_termini(residues)
     body, ncap, ccap = split_caps(residues)
     lipidated = {a["resname"] for a in body} & set(LIPIDATED)
@@ -573,6 +576,25 @@ def place_h(parent: dict, name: str, n: int) -> dict:
     return dict(parent, atom=name, elem="H", x=parent["x"] + bond * dx, y=parent["y"] + bond * dy, z=parent["z"] + bond * dz)
 
 
+def is_vsite_name(name: str) -> bool:
+    """CHARMM/CGenFF lone pairs and other massless sites are named LP*."""
+    return name.strip().upper().startswith("LP")
+
+
+def place_vsite(spec: dict, vs: dict, out: list[dict], given: dict | None) -> dict:
+    """Coordinates for a virtual site: the input's own if present, else along the first constructing bond.
+
+    mdrun rebuilds every virtual site from its definition before the first step, so only a sane, unique start is needed.
+    A CHARMM halogen lone pair (virtual_sites3, function 3, theta 180) sits d nm beyond the halogen, away from its carbon."""
+    i, j = out[vs["from"][0] - 1], out[vs["from"][1] - 1]
+    if given is not None:
+        return dict(given, atom=spec["atom"], resname=i["resname"], resid=i["resid"], chain=i.get("chain", given.get("chain")))
+    d = 10.0 * vs["params"][-1] if vs["params"] and 0 < vs["params"][-1] < 0.5 else 0.5  # nm -> A
+    v = [i[k] - j[k] for k in "xyz"]
+    n = math.sqrt(sum(c * c for c in v)) or 1.0
+    return dict(i, atom=spec["atom"], elem="", **{k: i[k] + d * c / n for k, c in zip("xyz", v)})
+
+
 def h_parents(itp: dict) -> dict[int, int]:
     """Map each hydrogen in an .itp to its bonded heavy atom."""
     names = {a["nr"]: a["atom"] for a in itp["atoms"]}
@@ -610,6 +632,9 @@ def match_by_name(res: list[dict], itp: dict, mol: str) -> tuple[list[dict], int
 def match_by_graph(res: list[dict], itp: dict, mol: str) -> tuple[list[dict], int]:
     """Order a ligand's atoms like its .itp by matching bond graphs, since ligand atom names differ between sources."""
     radii = {"C": 0.76, "N": 0.71, "O": 0.66, "S": 1.05, "P": 1.07, "F": 0.57, "CL": 1.02}
+    vsites = set(itp.get("vsites", {}))  # massless sites (e.g. a halogen lone pair, LP1): not matched, rebuilt from their definition
+    source_vs = {a["atom"]: a for a in res if is_vsite_name(a["atom"])}
+    res = [a for a in res if not is_vsite_name(a["atom"])]
     source = nx.Graph()
     heavy = [(i, a) for i, a in enumerate(res, 1) if source_element(a) != "H"]
     source.add_nodes_from((i, {"elem": source_element(a)}) for i, a in heavy)
@@ -619,7 +644,7 @@ def match_by_graph(res: list[dict], itp: dict, mol: str) -> tuple[list[dict], in
                 source.add_edge(i, j)
     names = {a["nr"]: a["atom"] for a in itp["atoms"]}
     target = nx.Graph()
-    target.add_nodes_from((nr, {"elem": element(n)}) for nr, n in names.items() if element(n) != "H")
+    target.add_nodes_from((nr, {"elem": element(n)}) for nr, n in names.items() if element(n) != "H" and nr not in vsites)
     target.add_edges_from((i, j) for i, j in itp["bonds"] if i in target and j in target)
     matcher = iso.GraphMatcher(target, source, node_match=iso.categorical_node_match("elem", None))
     candidates = list(itertools.islice(matcher.isomorphisms_iter(), 2000))
@@ -627,7 +652,12 @@ def match_by_graph(res: list[dict], itp: dict, mol: str) -> tuple[list[dict], in
         raise SystemExit(f"{mol} {res[0]['chain']}{res[0]['resid']}: heavy-atom graph is not isomorphic to its ITP")
     mapping = max(candidates, key=lambda m: sum(names[t] == res[s - 1]["atom"] for t, s in m.items()))
     parent, free_h, out, synthetic = h_parents(itp), [a for a in res if source_element(a) == "H"], [], 0
+    vs_specs = []
     for spec in itp["atoms"]:
+        if spec["nr"] in vsites:
+            out.append(None)
+            vs_specs.append(spec)
+            continue
         if spec["nr"] in mapping:
             out.append(dict(res[mapping[spec["nr"]] - 1], atom=spec["atom"]))
             continue
@@ -642,6 +672,8 @@ def match_by_graph(res: list[dict], itp: dict, mol: str) -> tuple[list[dict], in
             synthetic += 1
     if free_h:
         raise SystemExit(f"{mol}: {len(free_h)} source hydrogens have no topology counterpart")
+    for spec in vs_specs:
+        out[spec["nr"] - 1] = place_vsite(spec, itp["vsites"][spec["nr"]], out, source_vs.get(spec["atom"]))
     check_h_bonds(out, itp, mol)
     return out, synthetic
 
@@ -763,10 +795,13 @@ def build_topology(system: dict, work: Path, gmx: str, backbone_restraints: str 
         shutil.copy(active_ff / name, toppar / "charmm36.ff" / name)
     v6g_params = [forcefield / "V6G_gromacs/charmm36.ff/V6G_ffbonded.itp", forcefield / "V6G_gromacs/V6G_base_ff_params.itp"]
     v6g_params = v6g_params if "V6G" in residues else []
-    for f in v6g_params:
+    # CGenFF parameters that CHARMM36 lacks ship as toppar/<RESNAME>.prm.itp next to the ligand; include them after the force field
+    ligand_params = [forcefield / "toppar" / f"{name}.prm.itp" for name in residues if name in ligands]
+    extra_params = v6g_params + [f for f in ligand_params if f.is_file()]
+    for f in extra_params:
         shutil.copy(f, toppar / f.name)
     lines = [f"#ifndef {m}\n#define {m} 0\n#endif" for m in ("POSRES_FC_SC", "POSRES_FC_BB", "POSRES_FC_LIG", "POSRES_FC_LIPID")]
-    lines += ['#include "toppar/charmm36.ff/forcefield.itp"'] + [f'#include "toppar/{f.name}"' for f in v6g_params]
+    lines += ['#include "toppar/charmm36.ff/forcefield.itp"'] + [f'#include "toppar/{f.name}"' for f in extra_params]
     lines += [f'#include "toppar/{name}.itp"' for name in [f"PRO{c}" for c in system["chains"]] + list(residues)]
     lines += ["", "[ system ]", system["name"], "", "[ molecules ]"] + [f"{mol:<12s} {n}" for mol, n, _, _ in molecules]
     (out / "topol.top").write_text("\n".join(lines) + "\n")
