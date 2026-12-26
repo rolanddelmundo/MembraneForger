@@ -437,15 +437,15 @@ class Settings:
     # shifted on a cropped axis by up to slice_offset_search_nm (never past the minimum margin) in steps of
     # slice_offset_step_nm, and the offset whose lipid counts best reproduce the reference leaflet density and
     # composition is used (slicing.choose_offset). Over the 18 bundled frames cut around GCGR the construction
-    # deviation of the leaflet APL (median / 95th percentile / largest) is 0.94 / 2.71 / 3.58 % centred and
-    # 1.27 / 3.71 / 4.13 % with the search (17 frames complete), so the search is off unless asked for.
+    # deviation of the leaflet APL (median / 95th percentile / largest) is 1.44 / 3.79 / 6.38 % centred and
+    # 1.64 / 4.58 / 8.89 % with the search, so the search is off unless asked for.
     slice_optimize_offset: bool = False
     slice_offset_search_nm: float = 0.5
     slice_offset_step_nm: float = 0.1
     # Slice validation against the membrane that was cut (the embedded membrane). The construction check compares the
     # leaflet APL of the slice with the Voronoi areas of the SAME lipids in the uncut membrane: only the new seam can
-    # change it. Measured over the 18 bundled frames cut around the GCGR complex (36 leaflets): median 0.94 %, 95th
-    # percentile 2.71 %, largest 3.58 % (membraneforger/docs/validation/membrane.md 5.3), while the earlier all-beads-inside rule
+    # change it. Measured over the 18 bundled frames cut around the GCGR complex (36 leaflets): median 1.44 %, 95th
+    # percentile 3.79 %, largest 6.38 % (membraneforger/docs/validation/membrane.md 5.3), while the earlier all-beads-inside rule
     # gave +12 to +32 %. So: PASS up to apl_slice_warning_percent, WARNING inside apl_slice_range_percent, beyond
     # that an outlier, which is flagged and does not stop the build. The RDF check compares the all-anchor headgroup
     # g(r) of each leaflet with the reference's: first-shell position shift PASS within rdf_peak_warning_a, WARNING

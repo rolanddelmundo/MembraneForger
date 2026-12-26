@@ -215,10 +215,11 @@ backmapping attempts) and the audit's scratch runs (`int/audit`).
 ### Restarting after backmapping
 
 Backmapping dominates the run time. To redo the steps after it (topology, water, ions, minimization, audit), start
-from the kept membrane:
+from the kept membrane. The command reuses `<out>`, which holds the earlier build, so it needs `--overwrite` (add
+`--overwrite-restart` if checkpoints or trajectories are there too); with a new `--out` it does not:
 
 ```bash
-python -m membraneforger solvate --membrane <out>/int/membrane.pdb --out <out>
+python -m membraneforger solvate --membrane <out>/int/membrane.pdb --out <out> --overwrite
 ```
 
 (`solvate` names the entry; the same line without the command word and with `--membrane` is the older spelling and still works.)

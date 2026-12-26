@@ -88,10 +88,12 @@ For your own protein in a bundled membrane, name the membrane-spanning chain and
 python -m membraneforger --aa complex.pdb --orient-chain R --nterm-side out --out my_build
 ```
 
+Without `--cg` a random GPR139 frame is used, so two runs differ; name a frame (for example `--cg KOR_Run1`) for a repeatable build. The default `--orientation auto` uses the OPM entry of a deposited structure (network access) or runs PPM 3.0.
+
 `--nterm-side` refers to residue 1 as it appears in your file. A receptor that still carries its signal peptide
 usually needs `in`. [Your first build](membraneforger/docs/first_build.md) walks through the GLP1R_MGLP example, from install to equilibration, and shows how to read the result.
 
-To build the same protein in five different membranes, add `--runs 5` with `--cg 2`: one system per bundled kappa opioid receptor frame, in
+To build the same protein in five different membranes, add `--runs 5` with `--cg 2` (`--cg 1` is the GPR139 series, `--cg 2` the kappa opioid receptor series): one system per bundled kappa opioid receptor frame, in
 `my_build/KOR_Run1/`, `my_build/KOR_Run2/`, `my_build/KOR_Run3/`, `my_build/KOR_Run4/` and `my_build/KOR_Run5/` (see [Advanced options](membraneforger/docs/advanced.md#several-membranes-for-one-complex)).
 
 ## Inputs and outputs

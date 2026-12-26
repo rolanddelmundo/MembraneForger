@@ -379,7 +379,7 @@ class RealFrameGate(unittest.TestCase):
             gate_out.mkdir()
             (gate_out / mf.LOG_NAME).write_text("")
             analysis.cut = cut
-            analysis.write(cut)                                                              # the report writer, which only reads the flags when something is flagged
+            analysis.write(cut)               # the report writer reads the flags
             record = analysis.record(cut)
             self.assertEqual(len(record["slice_check"]["outliers"]), 2)
             self.assertIn("OUTLIER", (out / "membrane_validation.md").read_text())

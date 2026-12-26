@@ -149,7 +149,7 @@ the coordination number up to the minimum.
 
 The decisive comparison is **sliced CG against the same lipids in the uncut embedded membrane**: same
 representation, same force field, same molecules, so the curves must agree within counting noise. The first-shell
-peak may move by 0.5 A (PASS) or 1.0 A (WARNING); the RMS difference of the curves between 3 and 20 A may be at most
+peak may move by 0.5 A (PASS) or 1.0 A (WARNING); the peak is read on a 1 A grid, so in practice a shift is 0 (PASS), 1 A (WARNING) or more (FAIL); the RMS difference of the curves between 3 and 20 A may be at most
 three times their combined Poisson noise. In these ten-species membranes the all-anchor first shell is weak (its
 height is within 5 % of the uniform value, because cholesterol ROH, PO4 and the GM3 sugar centroid sit at different
 distances from each other), so its position is not graded and the curve difference decides; the species curves
