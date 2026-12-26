@@ -30,10 +30,10 @@ GLP-1R with GLP-1(7&ndash;36) and its Gs protein, built from the coarse-grained 
 
 The final system has 252,405 atoms: 62,641 waters, 298 Na<sup>+</sup> and 170 Cl<sup>-</sup>, net charge 0. Leaflet
 areas per lipid stay within 0.4 &Aring;<sup>2</sup> from the slice to the minimized system (53.3 / 46.7 &Aring;<sup>2</sup>
-after slicing, 53.0 / 46.3 &Aring;<sup>2</sup> after minimization), and the protein tilt moves from 76.55&deg; to 77.2&deg;.
+after slicing, 53.0 / 46.3 &Aring;<sup>2</sup> after minimization).
 The report carries warnings worth reading: the 11.1 nm source membrane is smaller than the recommended two lipid shells
 between the transmembrane region and its image on every side (an estimated 1.7), the coarse-grained frame's bilayer normal
-is tilted 5.62&deg; from z (warning above 5&deg;), and five peptide bonds moved below 150&deg; from trans during
+is tilted 6&deg; from z (warning above 5&deg;), and five peptide bonds moved below 150&deg; from trans during
 minimization (backbone restraints were on). No sugar or inositol ring left its chair (GM3 0 of 60, PIP2 0 of 17).
 
 ## The stages and their checks

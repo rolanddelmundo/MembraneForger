@@ -53,6 +53,35 @@ python -m membraneforger --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP
     --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro --orientation none --out example_out
 ```
 
+## GLP1R_MGLP: the example of the documentation
+
+`GLP1R_MGLP_prot-lig.pdb` and `GLP1R_MGLP_cg_cellmem.gro` are the input pair of the build shown on the home page and in
+the validation overview, and the example of [Your first build](../../docs/first_build.md). They are not part of the 18
+frames: `--cg 1`, `--cg 2`, `--runs` and `--list-membranes` do not use them, so pass both files by path.
+
+- **All-atom input** (`GLP1R_MGLP_prot-lig.pdb`, 9,951 atoms, no ligands and no water): the GLP-1 receptor (chain R) and
+  the Gs heterotrimer (A, B, C) from the 7FIM template, a tirzepatide-bound GLP-1R-Gs complex (RCSB 7FIM), whose own
+  peptide is tirzepatide. The peptide (chain P) in this build is the 30-residue GLP-1(7-36) sequence
+  HAEGTFTSDVSSYLEGQAAKEFIAWLVKGR, with a C-terminal amide.
+- **Coarse-grained frame** (`GLP1R_MGLP_cg_cellmem.gro`, 24,127 beads, 11.08 x 11.08 x 20.68 nm): the Martini 3 complex
+  in the membrane model above (393 lipids; its title line is that of an INSANE-built system). The files do not state
+  how long it was simulated.
+
+```bash
+python -m membraneforger --aa membraneforger/examples/preeq_cg_cellmem/GLP1R_MGLP_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GLP1R_MGLP_cg_cellmem.gro \
+    --orientation none --name GLP1R_MGLP --prenyl-configuration yes --backbone-check yes \
+    --backbone-restraints clipped \
+    --strict-segments R:130-135,R:339-343,A:1-10,A:65-86,A:255-261,B:2-2,C:2-6,C:63-68,A:1-4,B:2-4 \
+    --out example_out
+```
+
+A build takes about 9 minutes on 16 threads (`--ntomp 16`). From a clean checkout, the system has 370 lipids (190 upper,
+180 lower), an audit of 20 of 20 checks, 0 of 679 rings pierced and no waters in the bilayer core, as in the published
+build. Its water and ion counts differ by a few tenths of a percent (62,720 against 62,641 waters), so the atom count
+(252,644 against 252,405) and the minimization differ slightly. [Your first build](../../docs/first_build.md) lists
+what to compare.
+
 Every frame is periodic in its box: `python membraneforger/examples/align_frames.py membraneforger/examples/preeq_cg_cellmem/*_cg_cellmem.gro` finds
 no bead pairs of different lipids within 0.30 nm once wrapped. MembraneForger runs the same check on every frame it
 reads (`align_frame_to_box`) and corrects a rotated frame with a warning that names the angle.
