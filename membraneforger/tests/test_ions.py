@@ -77,7 +77,7 @@ class IonCounts(unittest.TestCase):
         box = [15.8, 9.6, 18.17]
         target, pos, neg, short = mf.ion_counts(1949.3, CHARGE, mode="inclusive")
         text = mf.shortfall_warning("water", 1949.3, box, CHARGE, target, short)
-        self.assertTrue(text.startswith("WARNING"))
+        self.assertTrue(text.startswith("0.15 M NaCl"))
         self.assertIn("41 ions short of the 176 requested", text)
         dz = (mf.water_volume_for_salt(CHARGE) - 1949.3) / (box[0] * box[1])
         self.assertIn(f"{dz:.2f} nm taller", text)

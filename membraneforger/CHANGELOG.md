@@ -7,7 +7,8 @@
   the ACE cap methyl group. Virtual sites in ligand topologies (halogen lone pairs) are read, skipped in graph matching and placed, and massless
   sites are left out of the frozen `LIG` group. The CI install pins `gromacs-data` to the `gromacs` version, and CI runs the Ubuntu `gromacs`
   package. The bundled GPR139 frames are no longer labelled with a wrong PDB code; GPR139 is PDB 7VUH.
-- **Tested GROMACS version.** The README and the install page now list GROMACS 2026.3, the version of the final incretin builds.
+- **Tested GROMACS version.** The README and the install page list GROMACS 2026.3, the version of the final incretin builds; `slurm/setup.sh` installs GROMACS 2026.3 from conda-forge. The CI installs the Ubuntu `gromacs` package.
+- **Cleanups.** `--toppar` and the data directory no longer fall back to folders that were never part of the package; the shortfall warning no longer repeats "WARNING:" in its log line; the Slurm examples no longer hard-code a user's scratch path.
 
 - **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`, at a force constant of 250 instead of 1000**
   (`DIHRES_FINAL_EM_FC`). Without them GM3 and PIP2 rings that `emres` had put in the chair could leave it again: on Gemini, 5 of 69
