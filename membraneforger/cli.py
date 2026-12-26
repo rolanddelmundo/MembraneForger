@@ -377,7 +377,8 @@ def make_parser() -> argparse.ArgumentParser:
     check.add_argument("--apl-tolerance", type=float, default=defaults.apl_slice_tolerance_percent, metavar="PERCENT",
                        help="largest accepted change of the leaflet APL across slicing, in percent (default: %(default)s)")
     check.add_argument("--rdf-validate", choices=("yes", "no"), default="yes" if defaults.rdf_validate else "no",
-                       help="compare the lateral headgroup RDF of the slice with the embedded membrane (warns only; default: %(default)s)")
+                       help="compare the lateral headgroup RDF of the slice with the embedded membrane (part of the slice verdict: "
+                            "a FAIL stops the build when --apl-validate is yes; default: %(default)s)")
     check.add_argument("--cg-validate", choices=("yes", "no"), default="yes" if defaults.cg_validate else "no",
                        help="stop before embedding when the coarse-grained frame has an empty leaflet, a broken molecule, a strongly "
                             "tilted bilayer or pervasive bead overlaps (default: %(default)s)")
@@ -485,7 +486,7 @@ def main(argv: list | None = None) -> int:
             parser.error(str(exc))
         if args.runs > len(held):
             parser.error(f"--runs must be between 1 and {len(held)}, the number of frames in the --cg {cg} series "
-                         f"({', '.join(p.name[:-len(BUNDLED_FRAME_SUFFIX)] for p in held)})")
+                         f"({', '.join(frame_label(p.name[:-len(BUNDLED_FRAME_SUFFIX)])[1] for p in held)})")
     try:
         bundled = bundled_series(cg)[:args.runs] if args.runs > 1 else [bundled_membrane(cg)]
     except SystemExit as exc:

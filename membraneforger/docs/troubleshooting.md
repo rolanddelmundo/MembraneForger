@@ -1,6 +1,6 @@
 # Troubleshooting
 
-When a build stops, `membranebuilder.log` ends with `FAIL`, and the first `ERROR:` line names the stage that failed.
+When a build stops, `membranebuilder.log` holds an `ERROR:` line, and the first one names the stage that failed.
 Read the `WARN:` lines just before it too. Nothing is deleted on failure: the intermediates are in `<out>/int/` and
 the stage is recorded in `run_manifest.json` (`error.stage`).
 
