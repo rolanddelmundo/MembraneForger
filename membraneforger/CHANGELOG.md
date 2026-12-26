@@ -5,10 +5,13 @@
 - **`CYSM`, the methyl ester of the S-geranylgeranyl cysteine, is a supported residue.** It is the processed C terminus of Ggamma. The
   E/Z check already knew the name, but the force field had no entry for it and the input check stopped. The entry is `CYSG` with the
   CHARMM36 methylated C terminus (`PRES CT1`): no new parameters, net charge 0. A chain ending in `CYSM` takes the `None` C terminus.
-- **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`.** Without them GM3 and PIP2 rings that `emres` had put in the chair left it
-  again: in the Gemini test on GC8N 5 of 69 rings were out of chair after `em` (0 after `emres`), and 1 of 97 on GC8N with KOR frame 3; with
-  `-DDIHRES` kept, 0 of 69 / 0 of 97, and 0 on three more builds (GCGR_MTZP and GC8N frames) that were already clean. Wrong configurations and wrong
-  double bonds stay at 0, and `em` still converges to Fmax < 500 in every case. Only the restrained builds change.
+- **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`, at a force constant of 250 instead of 1000**
+  (`DIHRES_FINAL_EM_FC`). Without them GM3 and PIP2 rings that `emres` had put in the chair could leave it again: on Gemini, 5 of 69
+  rings were out of chair after `em` in one GC8N build and 1 of 97 in another (0 after `emres`). Six other builds, among them
+  GLP1R_MGLP, GCGR_MGCG and GIPR_MGIP, had none out of chair even without the restraints. With them, at 250 or at 1000, no ring was
+  out of chair in any of the 8 builds, wrong configurations and wrong double bonds stayed at 0, and `em` reached Fmax < 500. At 250
+  the six clean builds took 9 to 14 `em` steps, at 1000 they took 757 to 3573. The EM-only backbone restraints share `DIHRES_FC`, so
+  they are at 250 in the final `em` as well.
 
 - **Restrained minimization stops at Fmax < 1000** (`EMRES_FMAX_TARGET`); the unrestrained `em` that is validated and published
   still has to reach Fmax < 500 (`FMAX_TARGET`), and every gate after it is unchanged. On GCGR this cuts `emres` from about 3000 to
