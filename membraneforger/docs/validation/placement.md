@@ -61,10 +61,9 @@ measure of packing: the frame's footprint is tessellated with the coarse-grained
 membrane's with the complex's heavy atoms, which are far denser generators. On the matched GCGR frame the same lipids
 give a lower-leaflet APL of 57.3 A^2 with the CG protein and 48.3 A^2 with the fitted all-atom complex.
 
-![KOR before and after embedding: the bundled 50 us frame, the embedded membrane with GCGR, and the slice](../figures/KOR_Membrane1_before_after.png)
+![KOR_Membrane1 before and after embedding: the bundled 50 us frame with KOR, the same membrane with the GCGR complex in place of KOR, and the slice around the complex](../figures/KOR_Membrane1_before_after.png)
 
-*Figure 1. The coarse-grained membrane of the KOR build at its three coarse-grained stages: the bundled 50 us frame
-with its own receptor, the membrane after embedding the GCGR complex, and the slice cut around it (1302, 1279 and 513
+*Figure 1. The bundled membrane KOR_Membrane1 as the GCGR complex is placed in it, at the three coarse-grained stages: the 50 us frame with the kappa opioid receptor (KOR) it was simulated with, the same membrane after KOR is taken out and the GCGR complex is embedded in its place, and the slice cut around the GCGR complex (1302, 1279 and 513
 lipids). Top-down view of each leaflet and side view (x-z), coloured by the Voronoi area per lipid. "After" means after
 embedding and slicing: the build does not equilibrate the coarse-grained membrane.*
 
