@@ -23,7 +23,7 @@ a ligand. See [Ligands](ligands.md).
 
 ## My protein is not a GPCR. Can I still use it?
 
-Yes. The bundled membranes are 18 x 18 nm and sized for a GPCR. Small and single-pass proteins can be placed on intact
+Yes. The bundled membranes are 18.3 x 18.3 nm and sized for a GPCR. Small and single-pass proteins can be placed on intact
 bilayer with `--embed-site free`, and any Martini 3 membrane frame of your own works with `--cg my_frame.gro`. See
 [Examples](examples.md).
 

@@ -20,7 +20,7 @@ membraneforger \
 ## Your protein in a bundled membrane
 
 Name the membrane-spanning chain and the side its N terminus is on. MembraneForger orients the complex (OPM entry or
-PPM 3.0) and places it in one of the bundled 18 x 18 nm plasma membranes.
+PPM 3.0) and places it in one of the bundled 18.3 x 18.3 nm plasma membranes.
 
 ```bash
 membraneforger --aa complex.pdb --orient-chain R --nterm-side out --out build

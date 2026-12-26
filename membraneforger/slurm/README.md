@@ -7,6 +7,7 @@
 | `membraneforger/slurm/examples/gemini_GCGR.sbatch` | The same script with the blocks filled in for the Gemini cluster (City of Hope): builds the bundled GCGR example in five membranes. A worked example and an installation check. | `sbatch` as is on Gemini; adapt on another cluster |
 | `membraneforger/slurm/examples/array_cases.sbatch` | An array job driven by a tab-separated case table (name, PDB, membrane, extra options); the older template, moved here from `membraneforger/cpu.submit`. | `sbatch --array=...` with `REPO`, `CASES` and `OUTROOT` set, as described in the script header |
 | `membraneforger/slurm/examples/test_contact_gates.sbatch` | Repeats a build that failed, with a branch checked out as a worktree beside the repository (fill in `REPO`, `BRANCH` and `PREVIOUS`; it uses the `gmx` that `setup.sh` built), after running the unit tests. The log ends with the new build's result and its `contacts.json` summary. | from the folder that holds the failed output folder |
+| `membraneforger/slurm/examples/gemini_tutorial_numbers.sbatch` | Re-measures the frame-dependent numbers of the docs on every bundled membrane (embedding, slicing and the slice gate only, no backmapping): an array of 18 tasks plus one that aggregates. | `sbatch --array=0-17` and then `--array=18` (header of the script) |
 
 ```bash
 git clone https://github.com/rolanddelmundo/MembraneForger.git ~/MembraneForger
@@ -74,7 +75,7 @@ Typical setups:
 
 `RUNS=5` gives five replicate systems that differ in their lipid arrangement. To build them in parallel instead,
 give each array task its own frame by name (`MEMBRANE=KOR_Membrane1`, `KOR_Membrane2`, ...; `python -m membraneforger --list-membranes`
-lists the 8).
+lists the 18).
 
 ## PPM 3.0
 

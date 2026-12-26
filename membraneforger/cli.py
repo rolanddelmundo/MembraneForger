@@ -390,10 +390,10 @@ def make_parser() -> argparse.ArgumentParser:
 
 def locate_forcefield(requested: Path | None) -> Path:
     """Return the force-field directory, checking it holds what the topology builder reads."""
-    forcefield = requested or next((p for p in (PACKAGE_DIR / "forcefield", PACKAGE_DIR / "modified_pipeline") if p.is_dir()), None)
-    if forcefield is None:
-        raise SystemExit("cannot find the force-field directory; pass --toppar or set MEMBRANEFORGER_TOPPAR")
+    forcefield = requested or PACKAGE_DIR / "forcefield"
     forcefield = Path(forcefield).resolve()
+    if not forcefield.is_dir():
+        raise SystemExit(f"cannot find the force-field directory {forcefield}; pass --toppar or set MEMBRANEFORGER_TOPPAR")
     missing = [p for p in ("charmm36.ff/forcefield.itp", "charmm36.ff/merged.rtp", "toppar",
                            "protein_parameters/top_all36_prot.rtf") if not (forcefield / p).exists()]
     if missing:
@@ -403,8 +403,7 @@ def locate_forcefield(requested: Path | None) -> Path:
 
 def locate_data(requested: Path | None) -> Path:
     """Return the backmapping data directory (map.dat and extra force-field XML files)."""
-    candidates = (PACKAGE_DIR / "backmap_data", PACKAGE_DIR / "Incretin_backmap")
-    return Path(requested or next((p for p in candidates if p.is_dir()), candidates[0])).resolve()
+    return Path(requested or PACKAGE_DIR / "backmap_data").resolve()
 
 
 def parse_disulfide_pair(spec: str) -> tuple[str, int, int]:

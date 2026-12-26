@@ -10,10 +10,10 @@ their lipid arrangement.
 | Files | Receptor | Replicates |
 |---|---|---|
 | `KOR_Membrane1` to `KOR_Membrane9` (`KOR_Membranen_cg_cellmem.gro`) | kappa opioid receptor (PDB 8F7W) | 9 |
-| `GPR139_Membrane1` to `GPR139_Membrane9` (`GPR139_Membranen_cg_cellmem.gro`) | human GPR139 | 9 |
+| `GPR139_Membrane1` to `GPR139_Membrane9` (`GPR139_Membranen_cg_cellmem.gro`) | human GPR139 (PDB 7VUH) | 9 |
 
 The number in a name is the replicate (run) of the simulation the frame was taken from: the frames are the 50 µs
-frame of runs 1 to 9 of the kappa opioid receptor (8F7W) and of runs 1 to 9 of GPR139. Each is the unmodified `run50.gro` of its run. `--list-membranes` shows the names present.
+frame of runs 1 to 9 of the kappa opioid receptor (8F7W) and of runs 1 to 9 of GPR139 (7VUH). Each is the unmodified `run50.gro` of its run. `--list-membranes` shows the names present.
 
 Each frame holds about 60,000 beads in a cell of about 18.3 × 18.3 × 19.2 nm: the receptor (about 290 residues),
 about 1,300 lipids, water and ions. The membranes were built with INSANE at CHOL:POPC:DOPC:POPE:DOPE:PSM:DPG3 =

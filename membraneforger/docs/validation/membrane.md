@@ -83,7 +83,7 @@ equal-size windows): the construction check passes, the difference is where the 
 
 Over all 18 bundled 50 us frames (36 leaflets, GCGR complex, centred window) the construction deviation of the
 new slice has a median of 0.94 %, a 95th percentile of 2.71 % and a largest value of 3.58 % (1.27, 3.71 and 4.13 % with
-`--slice-offset-search` on the 17 frames it completes; on GPR139_Membrane5 the search's lower leaflet reaches +5.5 % and the
+`--slice-offset-search` on the 17 frames it completes; on GPR139_Membrane5 the search's lower leaflet reaches +5.52 % and the
 build stops), so the 3 % warning level is crossed on two leaflets (GPR139_Membrane6 upper, KOR_Membrane5 lower) and the 5 % limit
 on none; the old all-beads-inside rule would have failed on every frame
 (+11.1 to +22.9 % upper, +4.2 to +12.6 % lower, 69-97 fewer lipids). The whole-cell
@@ -126,8 +126,8 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 | GPR139_Membrane3 | lower | 50.85 | 48.38 | 40.31 | 40.7 | -0.97 % | 61.37 | 52.64 | +1.33 % |
 | GPR139_Membrane4 | upper | 46.49 | 46.46 | 45.36 | 45.85 | -1.08 % | 65.0 | 62.41 | +1.20 % |
 | GPR139_Membrane4 | lower | 51.24 | 49.19 | 46.73 | 46.44 | +0.63 % | 62.91 | 58.55 | +2.08 % |
-| GPR139_Membrane5 | upper | 46.86 | 46.95 | 46.38 | 45.86 | +1.13 % | 65.8 | 64.27 | stopped |
-| GPR139_Membrane5 | lower | 51.39 | 49.7 | 46.73 | 46.88 | -0.32 % | 63.66 | 60.49 | +5.5 % (stopped) |
+| GPR139_Membrane5 | upper | 46.86 | 46.95 | 46.38 | 45.86 | +1.13 % | 65.8 | 64.27 | +0.95 % |
+| GPR139_Membrane5 | lower | 51.39 | 49.7 | 46.73 | 46.88 | -0.32 % | 63.66 | 60.49 | +5.52 % (stopped) |
 | GPR139_Membrane6 | upper | 46.76 | 46.83 | 49.09 | 47.39 | +3.58 % | 65.48 | 66.37 | -0.28 % |
 | GPR139_Membrane6 | lower | 51.51 | 49.6 | 46.53 | 46.58 | -0.10 % | 62.83 | 58.04 | +0.81 % |
 | GPR139_Membrane7 | upper | 46.93 | 47.05 | 46.18 | 46.49 | -0.67 % | 65.15 | 63.04 | +1.11 % |
@@ -139,7 +139,7 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 
 The KOR_Membrane1 rows are the stage table above. With the centred window two leaflets cross the 3 % construction warning level
 (`GPR139_Membrane6` upper, +3.58 %; `KOR_Membrane5` lower, +3.10 %; PASS WITH WARNINGS); with the search five do (3.5-4.1 %) and
-`GPR139_Membrane5` lower (+5.5 %) crosses the 5 % limit, which stops the build.
+`GPR139_Membrane5` lower (+5.52 %) crosses the 5 % limit, which stops the build.
 
 ## 5.4 Composition and leaflet asymmetry
 
@@ -158,9 +158,9 @@ so a difference of a few percent in their mean carries no weight.
 
 The species table (and `membrane_validation_species.png`) lists, per stage, leaflet and species: N, mean, median,
 SD and head-plane area of the per-lipid Voronoi cells, the mole fraction, and the change against the reference.
-In the KOR build the well-sampled species (N >= 30) change by -9.9 to +8.4 % between the embedded membrane and
-the slice (largest: lower CHOL -9.9 %, upper PSM +8.4 %), a wider spread than the global check; upper DOPE, with 9
-molecules, moves by +6.9 % and is marked. Cholesterol's cell (38 A^2 in the upper leaflet, 35 in the lower) is smaller
+In the KOR build the well-sampled species (N >= 30) change by -13.7 to +10.8 % between the embedded membrane and
+the slice (largest: lower CHOL -13.7 %, N = 59; upper PSM +10.8 %, N = 35), a wider spread than the global check; upper DOPE, with 10
+molecules, moves by +7.6 % and is marked. Cholesterol's cell (37.6 A^2 in the upper leaflet, 33.2 in the lower) is smaller
 than a phospholipid's (46-55 A^2 for N >= 10) because its anchor shares the plane with the phosphates it sits between;
 the head-plane column, which excludes it, is the area a phospholipid head occupies among heads (55-69 A^2 for N >= 10).
 Per-lipid areas are written to `membrane_validation_lipids.tsv`.
@@ -189,7 +189,7 @@ Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WA
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
 rounding; they are reported at the slice stage as diagnostics (NOT RUN, deviation 0.0) and graded where they can change,
 across backmapping and minimization (TM helix tilt 2 / 5 degrees, depth 1 / 2.5 A; on the three incretin builds backmapping does not move the protein and minimization changes the tilt by 0.00-0.17 degrees: 0.00-0.02 in a rebuild of all three, up to 0.17 recalculated on the earlier outputs). In the 50 us KOR example embedding changes thickness by 0.1 %
-(42.58 to 42.61 A) and slicing by -2.0 % (41.74 A, PASS; -1.7 % with the offset search). An earlier version of the report dropped this
+(42.58 to 42.61 A) and slicing by -1.2 % (42.08 A, PASS; -1.4 %, 41.99 A, with the offset search). An earlier version of the report dropped this
 slice-stage thickness record: its merge with the gate's own records compared metric names across all stages, so the
 `bilayer thickness` of the CG frame and of the embedded membrane hid the slice's. It is now compared with the gate's records only.
 

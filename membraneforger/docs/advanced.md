@@ -14,7 +14,7 @@ A build runs nine steps. Four of them are checks (gold) that stop the build with
 |---|---|---|
 | Frame check (gate 0) | the coarse-grained membrane on its own: periodicity, area per lipid, composition, thickness, packing | `membrane_validation.md` |
 | Embedding | that the protein's pocket in the membrane is empty after lipids are pushed aside | `membranebuilder.log` |
-| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness, TM helix tilt | `membrane_validation.md` |
+| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness; TM helix tilt is reported but not graded here, because slicing does not move the complex | `membrane_validation.md` |
 | All-atom check (gate 2) | the backmapped membrane and then the minimized system: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log`, `audit.json` |
 
 `em.gro` is written only when every check passes. After equilibration, `python -m membraneforger.equilibration` grades
@@ -181,7 +181,7 @@ Measured on the bundled KOR_Membrane5 frame with GIPR_MGIP (xy buffer 1.2, EM on
 | atoms | 266,567 | 273,023 | 281,020 | 286,711 |
 | water gap across z at EM (nm) | 2.94 | 3.39 | 3.81 | 4.45 |
 
-The box z is not constant afterwards. In the CHARMM-GUI NPT sequence (steps 6.0 to 6.6, 1.875 ns) it fell by 1.4 to 1.6 nm (2.25 nm pad: 21.28 to 19.71 nm; the earlier symmetric 1.5 nm box: 21.25 to 19.88 nm), so the padding that matters is what is left after equilibration. With the 2.25 nm pad the water gap across the boundary ended near 2.7 nm, above the 2.4 nm (two cutoffs) floor. If the same shrinkage applies to smaller pads (a projection; NPT was not run on them), 2.0 nm ends near 2.2 to 2.4 nm, borderline, and 1.5 or 1.75 nm end below the floor. Keep the 2.25 nm default; use 2.0 nm at the smallest, and check the box z and image distance after equilibration if you go lower.
+The box z is not constant afterwards. In the CHARMM-GUI NPT sequence (steps 6.1 to 6.6, 1.875 ns) it fell by 1.4 to 1.6 nm (2.25 nm pad: 21.28 to 19.71 nm; the earlier symmetric 1.5 nm box: 21.25 to 19.88 nm), so the padding that matters is what is left after equilibration. With the 2.25 nm pad the water gap across the boundary ended near 2.7 nm, above the 2.4 nm (two cutoffs) floor. If the same shrinkage applies to smaller pads (a projection; NPT was not run on them), 2.0 nm ends near 2.2 to 2.4 nm, borderline, and 1.5 or 1.75 nm end below the floor. Keep the 2.25 nm default; use 2.0 nm at the smallest, and check the box z and image distance after equilibration if you go lower.
 
 ## Outputs in detail
 
@@ -198,6 +198,10 @@ The top level of the output directory holds the final system and the reports:
 | `membrane_validation_lipids.tsv` | one row per lipid with its Voronoi area |
 | `membrane_validation_*.png` | validation figures (needs matplotlib) |
 | `orientation_report.json` | orientation source, transform and checks |
+| `aa_cg_mapping.tsv` | per residue, where the all-atom chains were fitted onto the coarse-grained frame (when a frame carries the complex) |
+| `contacts.json` | the contact and bond-crossing gates, by stage |
+| `ring_piercing.json` | the ring-threading check before minimization |
+| `backbone_check.json` | the backbone check after minimization; `backbone_restraints.tsv` lists the phi/psi windows when `--backbone-restraints` is on |
 | `run_manifest.json` | inputs, settings, software versions, checksums, stage times, disulfides |
 
 Nothing the build makes on the way is deleted. At the end of every run, passed or failed, the intermediates

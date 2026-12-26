@@ -11,7 +11,7 @@
 
 - **Linux or macOS with Python 3.10 or later.** The Python packages (numpy, scipy, networkx, pandas < 3, openmm and
   mstool 0.3.9 or 0.3.10) are installed by `pip` below. matplotlib is optional and draws the validation figures.
-- **GROMACS** (tested with 2023.3 and 2025.3). If it is not on your `PATH` as `gmx`, pass it with `--gmx`. On a
+- **GROMACS** (tested with 2026.3 by running full builds; the CI installs the Ubuntu `gromacs` package and runs the unit tests with it). If it is not on your `PATH` as `gmx`, pass it with `--gmx`. On a
   cluster, load its module first.
 - **PPM 3.0**, only if your structure is not already oriented and has no matching OPM entry
   (see [Advanced options](advanced.md#ppm-30)). The default orientation mode downloads the OPM entry of a deposited
@@ -43,7 +43,7 @@ The pre-flight check reads your inputs as the build will, checks GROMACS, mstool
 seconds and ends with `CHECK PASS` or `CHECK FAIL`.
 
 ```bash
-membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --orientation none --out example_out
+membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro --orientation none --out example_out
 ```
 
 Fix every `FAIL` line. `WARN` lines don't stop a build.

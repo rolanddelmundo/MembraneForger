@@ -450,7 +450,7 @@ class Integration(unittest.TestCase):
         result = subprocess.run([sys.executable, "-m", "membraneforger", "--help"], cwd=REPO, text=True, capture_output=True)
         self.assertIn("--xy-buffer", result.stdout)
         result = subprocess.run([sys.executable, "-m", "membraneforger", "--all-atom", str(AA_PDB), "--coarse-grain", str(CG_GRO),
-                                 "--xy-buffer", "0"], cwd=REPO, text=True, capture_output=True)
+                                 "--gmx", sys.executable, "--orientation", "none", "--xy-buffer", "0"], cwd=REPO, text=True, capture_output=True)
         self.assertIn("--xy-buffer must be positive", result.stdout + result.stderr)
 
 

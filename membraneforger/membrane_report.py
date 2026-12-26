@@ -23,7 +23,7 @@ slicing, before anything is backmapped:
                          left at the seam, and no bead closer to the complex than before the cut.
 
 Outputs: membrane_validation.json (everything), membrane_validation.md (the tables), membrane_validation_lipids.tsv
-(one row per lipid and stage with its Voronoi area) and, when matplotlib is importable, four PNG figures.
+(one row per lipid and stage with its Voronoi area) and, when matplotlib is importable, five PNG figures.
 """
 import json
 import math
@@ -969,7 +969,7 @@ def record_stage_order(stages: dict) -> list[str]:
 
 
 def render_figures(out: Path, record: dict, stages: dict) -> list[Path]:
-    """Four PNG figures (global APL, species APL, RDF, composition) when matplotlib is available; else nothing."""
+    """Five PNG figures (global APL, species APL, RDF, composition, protein density) when matplotlib is available; else nothing."""
     try:
         import matplotlib
         matplotlib.use("Agg")

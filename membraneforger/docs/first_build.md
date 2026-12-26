@@ -50,7 +50,7 @@ The options after `--orientation none` are the ones this system was built with: 
 backbone check after minimization with its restraints, and the residues that were modelled rather than observed
 (`--strict-segments`). Add `--ntomp N` to set the threads. This takes about 9 minutes on 16 threads (8 min 29 s on
 Gemini, of which backmapping is about 4.5 min). Progress is written to `example_out/membranebuilder.log`, and its last line is
-`PASS` or `FAIL`. To restart an interrupted build, add `--overwrite`.
+`PASS` or `FAIL`. To restart an interrupted build, add `--overwrite`; it starts the build again, it does not resume it.
 
 ## 3. Read the result
 

@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (unreleased)
+
+- **Ligand input fixes.** A ligand's CGenFF supplement (`toppar/<RES>.prm.itp`) is included after the force field; without it a ligand such as
+  JNJ stopped grompp for a missing angle (CG2R61-CG311-NG2S1) and nine dihedrals. The Maestro names `HAY1`-`HAY3` are accepted for the hydrogens of
+  the ACE cap methyl group. Virtual sites in ligand topologies (halogen lone pairs) are read, skipped in graph matching and placed, and massless
+  sites are left out of the frozen `LIG` group. The CI install pins `gromacs-data` to the `gromacs` version, and CI runs the Ubuntu `gromacs`
+  package. The bundled GPR139 frames are no longer labelled with a wrong PDB code; GPR139 is PDB 7VUH.
+- **Tested GROMACS version.** The README and the install page list GROMACS 2026.3, the version of the final incretin builds; `slurm/setup.sh` installs GROMACS 2026.3 from conda-forge. The CI installs the Ubuntu `gromacs` package.
+- **Cleanups.** `--toppar` and the data directory no longer fall back to folders that were never part of the package; the shortfall warning no longer repeats "WARNING:" in its log line; the Slurm examples no longer hard-code a user's scratch path.
 
 - **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
   `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
@@ -176,7 +184,7 @@
   now draws from four GPR139 frames, `--runs N` takes the first N of the longer series (`--runs 5 --cg 2` is now
   KOR_Membrane1-5 instead of 1, 2, 3, 5, 6), and the leaflet composition is unchanged to the whole percent. The ranges the
   documentation quotes for the bundled frames (for example the 8-frame tutorial tables) were measured on the original
-  eight frames and are not re-measured here.
+  eight frames and were not re-measured at this step; the 18-frame entry above re-measures them.
 - **The automatic box z is asymmetric, with 2.25 nm of water at each end.** z is the full extent of the complex and
   membrane (hydrogens included) plus 2.25 nm (22.5 A, the CHARMM-GUI water default; Park & Im 2026,
   doi:10.1016/j.jmb.2026.169672, and the CHARMM-GUI FAQ) above the highest and below the lowest atom, with equal
