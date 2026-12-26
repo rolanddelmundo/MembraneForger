@@ -10,7 +10,7 @@
 The build directory is the one MembraneForger wrote (em.gro, membrane_validation.json). `--energy` is a `gmx energy`
 output with Box-X, Box-Y and Box-Z (area and volume series); `--frames` are evenly spaced frames of the trajectory
 written as .gro files (`gmx trjconv -sep`, whole molecules), from which the per-frame APL, thickness, core hydration,
-protein tilt and depth, tail order parameters and the lipid MSD are computed. Convergence (gate 3) is judged on the
+TM helix tilt and depth, tail order parameters and the lipid MSD are computed. Convergence (gate 3) is judged on the
 final analysis window of every series; the equilibrium properties (gate 4) on the production fraction only. A
 lateral pressure profile (`--stress`, z and P_N - P_L in bar, from a local-stress tool) gives the leaflet tensions.
 
@@ -77,15 +77,20 @@ def profile_change(first: dict, last: dict, midplane_first: float, midplane_last
 
 def frame_series(paths: list[Path], settings: Settings, topology: Path | None = None) -> dict:
     """Per-frame APL, thickness, core hydration and protein orientation from .gro frames, plus anchor and box series."""
-    series = {"frame": [], "apl_upper_A2": [], "apl_lower_A2": [], "thickness_A": [], "core_water_percent": [], "core_water_free": [], "tilt_deg": [],
-              "depth_A": [], "area_nm2": [], "water_path": [], "interdigitation": [],
+    series = {"frame": [], "apl_upper_A2": [], "apl_lower_A2": [], "thickness_A": [], "core_water_percent": [], "core_water_free": [],
+              "helix_tilt_deg": [], "depth_A": [], "area_nm2": [], "water_path": [], "interdigitation": [],
               "image_clearance_nm": [], "tmd_image_gap_nm": []}
     anchors, boxes = [], []
+    first_orientation = None
     for k, path in enumerate(paths):
         stage = stage_from_gro(Path(path), name="equilibrated", topology=topology)  # falls back to names for stripped frames
         measure = measure_packing(stage)
         thickness = bilayer_thickness(stage)
-        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"]) if len(stage["protein_nm"]) else None
+        # The helices are chosen from the first frame and the same residues are measured in every later one.
+        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"], ca=stage.get("protein_ca"), box_nm=stage["box_nm"],
+                                          reference=first_orientation) if len(stage["protein_nm"]) else None
+        if k == 0:
+            first_orientation = orientation
         hydration = core_hydration(stage["water_nm"], stage["protein_nm"], stage["midplane_nm"], CORE_HALF_NM, stage["box_nm"],
                                    thickness_nm=thickness["thickness_nm"], stage="equilibrated") if len(stage["water_nm"]) else None
         series["frame"].append(k)
@@ -94,7 +99,7 @@ def frame_series(paths: list[Path], settings: Settings, topology: Path | None = 
         series["thickness_A"].append(thickness["thickness_A"])
         series["core_water_percent"].append(hydration["ratio_percent"] if hydration else np.nan)
         series["core_water_free"].append(hydration["n_core_free"] if hydration else np.nan)
-        series["tilt_deg"].append(orientation["tilt_deg"] if orientation else np.nan)
+        series["helix_tilt_deg"].append(orientation["helix_tilt_deg"] if orientation else np.nan)
         series["depth_A"].append(orientation["depth_A"] if orientation else np.nan)
         series["area_nm2"].append(stage["box_nm"][0] * stage["box_nm"][1])
         series["image_clearance_nm"].append(image_gap(stage["protein_nm"], stage["box_nm"], None, settings))
@@ -117,9 +122,9 @@ def frame_series(paths: list[Path], settings: Settings, topology: Path | None = 
 
 
 SERIES_NAMES = {"apl_upper_A2": "APL", "apl_lower_A2": "APL", "thickness_A": "bilayer thickness", "core_water_percent": "core water",
-                "tilt_deg": "protein tilt", "depth_A": "protein insertion depth"}
+                "helix_tilt_deg": "TM helix tilt", "depth_A": "protein insertion depth"}
 # Protein orientation drifts are judged in their own units, not in percent of a mean angle: (PASS, WARNING) ceilings.
-ORIENTATION_DRIFT = {"tilt_deg": (3.0, 7.0), "depth_A": (1.0, 2.0)}
+ORIENTATION_DRIFT = {"helix_tilt_deg": (3.0, 7.0), "depth_A": (1.0, 2.0)}
 
 
 def absolute_drift_record(name: str, stage: str, result: dict, units: str, ceilings: tuple) -> dict:
@@ -187,7 +192,7 @@ def core_water_record(ratios, counts=None, stage: str = "equilibrated") -> dict:
 
 
 def convergence_gate(energy: dict | None, frames: dict | None, frame_time_ps: np.ndarray | None, settings: Settings) -> list[dict]:
-    """Gate 3 records: drift and half-window tests of area, volume, APL, thickness, core hydration, tilt and depth."""
+    """Gate 3 records: drift and half-window tests of area, volume, APL, thickness, core hydration, helix tilt and depth."""
     records = []
     if energy is not None:
         for key, units in (("area_nm2", "nm^2"), ("volume_nm3", "nm^3")):
@@ -196,7 +201,7 @@ def convergence_gate(energy: dict | None, frames: dict | None, frame_time_ps: np
         records.append(metric("box area", "equilibrated", None, "nm^2", status="NOT RUN", reason="no --energy xvg given"))
     if frames is not None and frame_time_ps is not None and len(frame_time_ps) == len(frames["frame"]):
         for key, units, leaflet in (("apl_upper_A2", "A^2", "upper"), ("apl_lower_A2", "A^2", "lower"), ("thickness_A", "A", None),
-                                    ("core_water_percent", "% of bulk", None), ("tilt_deg", "deg", None), ("depth_A", "A", None)):
+                                    ("core_water_percent", "% of bulk", None), ("helix_tilt_deg", "deg", None), ("depth_A", "A", None)):
             values = np.array(frames[key], dtype=float)
             if key == "core_water_percent":
                 records.append(core_water_record(values, frames.get("core_water_free")))
@@ -319,7 +324,7 @@ def write_equilibration_report(out: Path, records: list[dict], series: dict | No
     """Write equilibration_validation.json/.md and append gates 3 and 4 to membrane_validation.json when it exists."""
     gate3 = [r for r in records if r["stage"] == "equilibrated"]
     gate4 = [r for r in records if r["stage"] == "final"]
-    keys = ("frame", "apl_upper_A2", "apl_lower_A2", "thickness_A", "core_water_percent", "core_water_free", "tilt_deg", "depth_A", "area_nm2")
+    keys = ("frame", "apl_upper_A2", "apl_lower_A2", "thickness_A", "core_water_percent", "core_water_free", "helix_tilt_deg", "depth_A", "area_nm2")
     clean = lambda v: None if (isinstance(v, float) and not np.isfinite(v)) else v
     result = {"records": records,
               "gates": {"3 equilibration convergence": overall_status(gate3), "4 equilibrium physical properties": overall_status(gate4)},

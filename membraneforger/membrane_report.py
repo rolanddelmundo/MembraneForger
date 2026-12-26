@@ -41,6 +41,7 @@ from .lipids import LIPID_AA_ANCHORS, display_name, is_sterol
 from .packing import (
     LEAFLETS,
     aa_stage,
+    ca_record,
     cg_stage,
     compare_packing,
     composition_table,
@@ -108,7 +109,7 @@ def stage_from_membrane_pdb(path: Path, name: str = "backmap") -> dict:
     lipids = [a for a in atoms if a.get("segid") == "MEMB"]
     solute = [a for a in atoms if a.get("segid") != "MEMB" and element(a["atom"]) != "H"]
     residues = [[dict(a, x=a["x"] / 10.0, y=a["y"] / 10.0, z=a["z"] / 10.0) for a in res] for _, _, res in residues_in_order_by_chain(lipids)]
-    stage = aa_stage(name, residues, xyz_nm(solute) / 10.0, box)
+    stage = aa_stage(name, residues, xyz_nm(solute) / 10.0, box, protein_ca=ca_record(solute, 0.1))
     stage["tails"] = aa_leaflet_tail_split(residues, stage["midplane_nm"])
     stage["water_nm"] = np.zeros((0, 3))  # membrane.pdb holds no water yet
     return stage
@@ -209,7 +210,7 @@ def stage_from_gro(path: Path, name: str = "minimize", topology: Path | None = N
         xyz = xyz[0] + (xyz - xyz[0]) - cell * np.round((xyz - xyz[0]) / cell)
         for a, (x, y, z) in zip(res, xyz):
             a["x"], a["y"], a["z"] = float(x), float(y), float(z)
-    stage = aa_stage(name, residues, xyz_nm(solute), box[:3])
+    stage = aa_stage(name, residues, xyz_nm(solute), box[:3], protein_ca=ca_record(solute))
     stage["residues"] = residues
     stage["molecule_source"] = source
     stage["unrecognized"] = dict(unrecognized)
@@ -304,7 +305,8 @@ class MembraneValidation:
         rdfs = leaflet_rdfs(stage, accessible_nm2={l: measure[l]["accessible_area_nm2"] for l in LEAFLETS})
         thickness = bilayer_thickness(stage)
         planes = (thickness["leaflet_planes_nm"]["lower"], thickness["leaflet_planes_nm"]["upper"])
-        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"], headgroup_planes_nm=planes,
+        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"], ca=stage.get("protein_ca"), box_nm=stage["box_nm"],
+                                          headgroup_planes_nm=planes,
                                           reference=self.reference["orientation"] if self.reference else None) if len(stage["protein_nm"]) else None
         if stage["name"] == "embed":
             self.reference = {"stage": stage, "measure": measure, "rdfs": rdfs, "species": species_table(stage),
@@ -312,7 +314,10 @@ class MembraneValidation:
                               "packing": reference_packing(stage), "thickness": thickness, "orientation": orientation}
         summary = stage_summary(stage, measure, rdfs, self.reference if stage["name"] != "embed" else None)
         summary["thickness"] = {k: thickness[k] for k in ("thickness_A", "local_sd_nm", "cells_filled", "n_per_leaflet")}
-        summary["protein"] = {k: orientation[k] for k in ("tilt_deg", "depth_A", "com_z_A", "n_slab", "embedded_fraction")} if orientation else None
+        protein_keys = ("helix_tilt_deg", "n_helices", "depth_A", "com_z_A", "n_slab", "embedded_fraction")
+        summary["protein"] = {k: orientation[k] for k in protein_keys} if orientation else None
+        if summary["protein"] and not np.isfinite(summary["protein"]["helix_tilt_deg"]):
+            summary["protein"]["helix_tilt_deg"] = None  # no transmembrane helix measured (see the orientation record's reason)
         density = protein_density_profiles(stage) if len(stage["protein_nm"]) else {}
         summary["protein_density"] = density_summary(density)
         records = self.structure_records(stage, thickness, orientation)
