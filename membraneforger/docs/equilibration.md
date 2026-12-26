@@ -43,9 +43,13 @@ Change `ref_t` and `gen_temp` in every file to simulate at another temperature.
 Production is `nose_hoover/md200_nh.mdp` (200 ns, 2 fs, no restraints), prepared as `md200.tpr` from `npt0k.gro` and
 `npt0k.cpt`; the script prints the `mdrun` command.
 
-These files are those of the 65 incretin production runs, with only settings that have no effect and stale comments
-removed. `grompp` and about 10 ps of every step were tested on a GLP1R_MGLP
-build. The full 78 ns was not run with these files.
+These files are those of the 65 incretin runs, with settings that have no effect and stale comments removed. All 65 runs
+(13 systems, 5 runs each, on Apollo) finished every step, 78.0 ns in all, and every key the files set matches the settings
+GROMACS wrote for the runs, except: `gen_seed` (random in the file, a different seed in each run) and the minimization,
+where the runs also defined `-DPOSRES_FC_LIG=10000.0`. The package topologies do not read that macro, so whether it
+restrained the ligand in the runs depends on their own topologies; it is not set here. Over the last 50 ns of `npt0k` the
+mean temperature was 310.000 K (65 runs, 309.998 to 310.002 K) and the mean pressure 0.96 bar (0.76 to 1.13 bar).
+`grompp` and about 10 ps of every step were also tested on a GLP1R_MGLP build with these files.
 
 ## The short schedule (`--short`)
 
