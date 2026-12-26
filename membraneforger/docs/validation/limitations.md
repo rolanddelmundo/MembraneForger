@@ -19,6 +19,9 @@ What the checks assume, what they cannot catch, and where the defaults live.
   measured for the coarse-grained frame or for a protein without a transmembrane helix. It is graded as a change, never as an
   absolute value, and a structure that is not oriented with the membrane normal along z has no meaningful value.
 - Species RDFs and species APLs for 10-20 molecules are reported with N and should be read as such.
+- The limits of tail order, core water, interdigitation, K_A, protein tilt and depth change, leaflet tension, the diffusion exponent and the
+  convergence drifts are provisional and not calibrated: they have no published source and no measured basis, and a value beyond the FAIL
+  limit is reported as a WARNING (thresholds.md).
 - Gates 3 and 4 have been tested on synthetic data (random walks, Gaussian area series, antisymmetric stress
   profiles) and on files, not yet on a production trajectory of a MembraneForger build; `MDAnalysis` is optional
   and only needed to read xtc/trr directly (write frames with `gmx trjconv -sep` otherwise).

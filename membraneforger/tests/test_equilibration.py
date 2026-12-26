@@ -49,15 +49,16 @@ class EquilibrationFromFiles(unittest.TestCase):
         self.assertIn("3 equilibration convergence", merged["gates"])
         self.assertIn("| box area |", (self.out / "membrane_validation.md").read_text())
 
-    def test_a_shrinking_box_fails_gate_3(self):
+    def test_a_shrinking_box_is_flagged_at_gate_3(self):
         from membraneforger import equilibration
         write_xvg(self.out / "ener.xvg", self.time, self.ramp, self.ramp, 12.0 + 0.0 * self.ramp)
         equilibration.main(["--out", str(self.out), "--energy", str(self.out / "ener.xvg")])
         result = json.loads((self.out / "equilibration_validation.json").read_text())
         area = next(r for r in result["records"] if r["metric"] == "box area")
-        self.assertEqual(area["status"], "FAIL")
+        self.assertEqual(area["status"], "WARNING")   # beyond the FAIL limit: provisional band, a WARNING
+        self.assertTrue(area["provisional"])
         self.assertIn("monotonic", area["reason"].lower())
-        self.assertEqual(result["gates"]["3 equilibration convergence"]["status"], "FAIL")
+        self.assertEqual(result["gates"]["3 equilibration convergence"]["status"], "PASS WITH WARNINGS")
 
     def test_a_stress_profile_gives_leaflet_tensions(self):
         from membraneforger import equilibration
@@ -83,7 +84,7 @@ class OrientationDriftAndWaterPath(unittest.TestCase):
         self.assertEqual(steady["status"], "PASS")
         drifting = equilibration.absolute_drift_record("TM helix tilt", "equilibrated", mf.convergence(time, 70.0 + 0.002 * time), "deg",
                                                        equilibration.ORIENTATION_DRIFT["helix_tilt_deg"])
-        self.assertEqual(drifting["status"], "FAIL")                                            # 10 degrees over the final window, monotonic
+        self.assertEqual(drifting["status"], "WARNING")                                          # 10 degrees over the final window, monotonic
         self.assertGreater(abs(drifting["deviation"]), 7.0)
 
     def test_water_path_persistence(self):
@@ -112,8 +113,8 @@ class CoreWaterRecord(unittest.TestCase):
         rising = self.record(np.linspace(8.0, 20.0, 40))
         self.assertEqual(rising["status"], "WARNING")
 
-    def test_a_high_level_fails_whatever_the_sampling(self):
-        self.assertEqual(self.record([400, 410, 390])["status"], "FAIL")
+    def test_a_high_level_is_flagged_whatever_the_sampling(self):
+        self.assertEqual(self.record([400, 410, 390])["status"], "WARNING")   # beyond the FAIL limit: provisional band, a WARNING
 
     def test_no_measurable_water_is_not_run(self):
         from membraneforger.equilibration import core_water_record
@@ -171,3 +172,32 @@ class ScdRecord(unittest.TestCase):
         record = scd_record("POPC", "sn1", values, None)
         self.assertEqual((record["n"], record["status"]), (120, "REFERENCE NEEDED"))
         self.assertAlmostEqual(record["value"], 0.20, places=6)
+
+
+class ProvisionalBands(unittest.TestCase):
+    """The eight hand-set checks and the convergence drifts are reported and flagged, never a failure."""
+
+    def test_a_fail_limit_gives_a_warning_and_the_flag_for_every_provisional_check(self):
+        from membraneforger import qc
+        for name in ("S_CD POPC sn-1", "core water", "final core water", "tail interdigitation", "tail interdigitation vs reference",
+                     "area compressibility K_A", "TM helix tilt", "protein insertion depth", "leaflet tension",
+                     "leaflet differential tension", "lateral diffusion D (all lipids)"):
+            record = qc.metric(name, "final", 1.0, "x", status="FAIL", reason="beyond")
+            self.assertEqual((record["status"], record["provisional"]), ("WARNING", True), name)
+            self.assertIn("provisional band, not calibrated", record["reason"], name)
+            self.assertEqual(qc.overall_status([record])["status"], "PASS WITH WARNINGS", name)
+        for name in ("box area", "box volume", "APL", "bilayer thickness"):
+            self.assertEqual(qc.metric(name, "equilibrated", 1.0, "x", status="FAIL")["status"], "WARNING", name)
+
+    def test_checks_that_are_not_provisional_still_fail(self):
+        from membraneforger import qc
+        self.assertEqual(qc.metric("bilayer thickness", "minimize", 1.0, "A", status="FAIL")["status"], "FAIL")   # same name, other stage
+        self.assertEqual(qc.metric("ring piercing", "backmap", 1.0, "n", status="FAIL")["status"], "FAIL")
+        self.assertNotIn("provisional", qc.metric("bilayer thickness", "minimize", 1.0, "A", status="FAIL"))
+        self.assertEqual(qc.overall_status([qc.metric("ring piercing", "backmap", 1.0, "n", status="FAIL")])["status"], "FAIL")
+
+    def test_a_pass_stays_a_pass_but_carries_the_note(self):
+        from membraneforger import qc
+        record = qc.metric("core water", "final", 0.1, "%", status="PASS")
+        self.assertEqual(record["status"], "PASS")
+        self.assertIn("provisional band, not calibrated", record["reason"])

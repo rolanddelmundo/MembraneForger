@@ -3,6 +3,13 @@
 Every validation test in one table, with the stage it is best read at and its PASS, WARNING and FAIL limits.
 
 
+**Provisional limits.** The PASS and WARNING limits of tail order (S_CD), core water, tail interdigitation, area compressibility K_A,
+protein tilt and depth change, leaflet tension and the lateral diffusion exponent, and the drift limits of the box, area per lipid and
+thickness in an equilibration, are hand-set values. No published source and no measured distribution stands behind them (the equilibrium tests
+have only been run on synthetic data and files), so they are provisional and not calibrated. A value beyond the FAIL limit is reported
+as a WARNING, marked "provisional band, not calibrated" in the report, and never gives a FAIL verdict or stops a build. The limits of the
+construction checks (atom overlaps, ring piercing, topology, composition, the slice area range) are not affected.
+
 Gate 0 (the frame, below the table) and the twelve validation tests, the stage each is best read at, and the criteria the code applies (`membraneforger/qc.py`
 turns every one into a PASS / WARNING / FAIL / INSUFFICIENT SAMPLING / REFERENCE NEEDED record):
 

@@ -194,7 +194,7 @@ class Orientation(unittest.TestCase):
         tilted = mf.protein_orientation(rod(4.0), MIDPLANE, ca=bundle((14.0,) * 7), reference=ref)
         change = mf.orientation_change(ref, tilted, 1.0, 3.0, 0.5, 1.5)
         by_name = {r["metric"]: r for r in change["records"]}
-        self.assertEqual(by_name["TM helix tilt"]["status"], "FAIL")
+        self.assertEqual(by_name["TM helix tilt"]["status"], "WARNING")   # provisional band
         self.assertAlmostEqual(change["tilt_change_deg"], 4.0, delta=1.0)
         self.assertEqual(by_name["TM helix tilt"]["n"], 7)
         short = mf.protein_orientation(rod(0.0, length=2.0), MIDPLANE, ca=bundle((10.0,) * 7))
@@ -263,14 +263,15 @@ class Hydration(unittest.TestCase):
         self.assertGreater(out["bulk_density_nm3"], 4.0)
         self.assertFalse(out["transmembrane_water_path"])
 
-    def test_water_in_the_core_is_a_high_percentage_and_fails(self):
+    def test_water_in_the_core_is_a_high_percentage_and_is_flagged(self):
         rng = np.random.default_rng(6)
         core = rng.uniform(0, 1, size=(400, 3)) * np.array([BOX[0], BOX[1], 1.6]) + np.array([0, 0, MIDPLANE - 0.8])
         out = mf.core_hydration(np.vstack([self.bulk(rng), core]), np.zeros((0, 3)), MIDPLANE, 0.8, BOX, thickness_nm=4.0)
         self.assertEqual(out["n_core_free"], 400)
         self.assertGreater(out["ratio_percent"], 20.0)
         self.assertEqual(out["status"], "FAIL")
-        self.assertEqual(out["records"][0]["status"], "FAIL")
+        self.assertEqual(out["records"][0]["status"], "WARNING")   # provisional band: beyond the FAIL limit, a WARNING
+        self.assertTrue(out["records"][0]["provisional"])
 
     def test_waters_near_the_protein_are_excluded(self):
         rng = np.random.default_rng(7)

@@ -25,15 +25,35 @@ STATUSES = ("PASS", "WARNING", "FAIL", "INSUFFICIENT SAMPLING", "REFERENCE NEEDE
 RANK = {"PASS": 0, "NOT RUN": 0, "REFERENCE NEEDED": 1, "WARNING": 2, "INSUFFICIENT SAMPLING": 3, "FAIL": 4}
 
 
+# Checks whose PASS / WARNING limits have no published source and no measured basis (hand-set values, tested on synthetic data only).
+# They are reported and flagged, never a failure: a value beyond the FAIL limit is recorded as a WARNING. Matched by the start of
+# the metric name; the convergence names only at the "equilibrated" stage (the same names are other tests at other stages).
+PROVISIONAL_METRICS = ("S_CD", "core water", "final core water", "tail interdigitation", "area compressibility K_A", "TM helix tilt",
+                       "protein insertion depth", "leaflet tension", "leaflet differential tension", "lateral diffusion")
+PROVISIONAL_CONVERGENCE = ("box area", "box volume", "APL", "bilayer thickness")
+PROVISIONAL_NOTE = "provisional band, not calibrated"
+
+
+def is_provisional(name: str, stage: str) -> bool:
+    """True for the checks whose limits are provisional (see PROVISIONAL_METRICS)."""
+    return name.startswith(PROVISIONAL_METRICS) or (stage == "equilibrated" and name.startswith(PROVISIONAL_CONVERGENCE))
+
+
 def metric(name: str, stage: str, value, units: str, leaflet: str | None = None, reference=None, uncertainty=None,
            n: int | None = None, deviation=None, status: str = "NOT RUN", reason: str = "") -> dict:
     """One validation metric with everything a reader needs to judge it."""
     if status not in STATUSES:
         raise ValueError(f"unknown status {status}")
+    provisional = is_provisional(name, stage)
+    if provisional:
+        if status == "FAIL":
+            status, reason = "WARNING", f"{reason} [{PROVISIONAL_NOTE}: beyond the FAIL limit, reported as a WARNING, never a failure]"
+        else:
+            reason = f"{reason} [{PROVISIONAL_NOTE}]"
     clean = lambda v: None if v is None else (float(v) if isinstance(v, (int, float, np.floating, np.integer)) and not isinstance(v, bool) else v)
     return {"metric": name, "stage": stage, "leaflet": leaflet, "value": clean(value), "units": units, "reference": clean(reference),
             "uncertainty": clean(uncertainty), "n": None if n is None else int(n), "deviation": clean(deviation),
-            "status": status, "reason": reason}
+            "status": status, "reason": reason, **({"provisional": True} if provisional else {})}
 
 
 def classify(deviation, pass_max: float, warning_max: float, absolute: bool = True) -> str:
@@ -101,4 +121,7 @@ def records_table(records: list[dict]) -> str:
     show = lambda r, key: f"{r[key]:.0f}" if r["metric"] == "TM helix tilt" and isinstance(r[key], float) else cell(r[key], 4)
     rows = [f"| {r['metric']} | {r['stage']} | {r['leaflet'] or '-'} | {show(r, 'value')} | {r['units']} | {show(r, 'reference')} | "
             f"{cell(r['uncertainty'])} | {cell(r['n'])} | {cell(r['deviation'])} | {r['status']} | {r['reason']} |" for r in records]
-    return head + "\n".join(rows) + "\n"
+    note = (f"\nRows marked \"{PROVISIONAL_NOTE}\" have PASS and WARNING limits without a published source or a measured basis; "
+            "a value beyond the FAIL limit is reported as a WARNING and never stops or fails a build.\n"
+            if any(r.get("provisional") for r in records) else "")
+    return head + "\n".join(rows) + "\n" + note
