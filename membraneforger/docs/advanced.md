@@ -13,9 +13,11 @@ A build runs nine steps. Four of them are checks (gold) that stop the build with
 | Check | What it grades | Report |
 |---|---|---|
 | Frame check (gate 0) | the coarse-grained membrane on its own: periodicity, area per lipid, composition, thickness, packing | `membrane_validation.md` |
-| Embedding | that the protein's pocket in the membrane is empty after lipids are pushed aside | `membranebuilder.log` |
-| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness; TM helix tilt is reported but not graded here, because slicing does not move the complex | `membrane_validation.md` |
-| All-atom check (gate 2) | the backmapped membrane and then the minimized system: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log`, `audit.json` |
+| Slice check (gate 1) | the cut membrane against the uncut one: composition, lateral RDF, integrity; area per lipid is graded too, but a change outside its range is flagged and does not stop the build; thickness; TM helix tilt is reported but not graded here, because slicing does not move the complex | `membrane_validation.md` |
+| Atom check (gate 2) | the backmapped membrane: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log` |
+| Minimize and final audit | the minimized system, against the same contact, ring and stereochemistry criteria and the protein backbone | `membranebuilder.log`, `audit.json` |
+
+Embedding also refuses a pocket that is not empty after lipids are pushed aside (`membranebuilder.log`).
 
 `em.gro` is written only when every check passes. After equilibration, `python -m membraneforger.equilibration` grades
 the trajectory (gates 3 and 4, see [Equilibration](equilibration.md#checking-the-result)). The
@@ -283,7 +285,7 @@ ligand packages in `forcefield/toppar/` and the input must carry all their hydro
 
 The geranylgeranyl group of `CYSG` and `CYSM` must be all-E: at C2=C3, C7=C8 and C12=C13 the chain carbons on the two sides lie trans
 (dihedral near 180 degrees). The force field keeps a double bond planar but cannot turn Z into E, so a Z group in the input
-stays Z through minimization and every later simulation. The bundled GCGR-Gs input has all three bonds in Z (dihedral 0 to 5
+stays Z through minimization and every later simulation. The bundled GCGR_MGCG input has all three bonds in E (dihedrals -179.2, -178.7 and 179.6
 degrees). `--prenyl-configuration report` (the default) warns, `yes` stops the build on a Z bond and fails the audit if one
 remains after EM, and `fix` turns each Z bond into E by rotating everything beyond it 180 degrees about the bond axis as a rigid
 body, which keeps every bond length, bond angle and the planarity at the double bond and moves the hydrogens with their carbon.

@@ -54,7 +54,7 @@ APL_VALIDATE = "yes"       # yes | no
 APL_SLICE_WARNING_PERCENT = 3.0      # a leaflet APL change up to this is PASS, inside the range below WARNING, outside it an OUTLIER (flag)
 # Signed change (percent) of a leaflet's APL across slicing, same lipids before and after: mean +- 3 sample SD over the 18 bundled
 # membranes cut around the GCGR_MGCG complex (1.2 nm buffer, cell 10.07 x 11.83 nm). A change outside it is flagged as an outlier.
-# The range depends on the complex and on the patch size (GCGR_MTZP, a wider complex: upper -4.02 to +4.32, lower -3.92 to +4.77).
+# The range depends on the complex and on the patch size, so it may not fit other proteins; --apl-tolerance sets one symmetric limit instead.
 APL_SLICE_RANGE_PERCENT = {"upper": (-4.87, 4.92), "lower": (-6.81, 8.18)}
 APL_OUTLIER_SEVERE_PERCENT = 10.0   # an outlier of more than this (either direction) is logged as ERROR (the cut looks faulty); the build continues
                                     # (largest change of a correct cut at any window position: 9.91 %)

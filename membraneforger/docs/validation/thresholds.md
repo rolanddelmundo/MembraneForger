@@ -28,8 +28,7 @@ WARNING / FAIL: both leaflets populated (empty = FAIL); leaflet APL 42-60 A^2 (W
 thickness 38-47 A (WARNING 28-56); PO4-normal tilt from z <= 5 deg (WARNING <= 10); non-sterol lipids whose headgroup and
 beads lie on opposite sides of the midplane <= 0.5 %; longest bead-to-bead link inside a lipid <= 0.8 nm (WARNING <= 1.0;
 Martini bonds are <= 0.6 nm); lipid-protein bead pairs closer than 0.30 nm at most max(5, beads/2000) (WARNING up to ten
-times that). `--cg-validate no` reports a FAIL without stopping the build. A membrane model unlike the bundled ones (the GCGR example
-has APL 54-59 A^2 and D_HH 37 A) may sit outside the PASS windows; that is a WARNING, not a defect.
+times that). `--cg-validate no` reports a FAIL without stopping the build. A membrane model unlike the bundled ones may sit outside the PASS windows; that is a WARNING, not a defect.
 
 Plus the hard construction checks that are PASS or FAIL only: complete residues, no duplicate lipid, every anchor
 inside the cell, no hard-core seam overlap, no new protein-lipid clash (gate 1); ring threading, the CHARMM-GUI

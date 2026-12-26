@@ -60,9 +60,9 @@ every build recovers under plain EM.
 
 | Build | Attempts | Membrane pairs and crossings warned before EM | Fmax after EM (steps) | Audit | Closest membrane pair after EM (Rmin) |
 |---|---|---|---|---|---|
-| KOR (GCGR complex) | 1 | 3 | 430 (6) | PASS | 0.686 |
-| GPR139 (GCGR complex) | 1 | 3 | 319 (9) | PASS | 0.685 |
-| prot-cgmemb (the README example, own CG membrane) | 2 (seed 1 had a ring threading) | 144 | 287 (13) | PASS | 0.694 |
+| κ-opioid receptor (Run 1), GCGR_MGCG complex | 1 | 11 | 450 (6) | PASS | 0.689 |
+| GPR139 (Run 5), GCGR_MGCG complex | 1 | 13 | 344 (12) | PASS | 0.689 |
+| prot-cgmemb (own CG membrane) | 2 (seed 1 had a ring threading) | 144 | 287 (13) | PASS | 0.694 |
 | V6G (GLP1R with orforglipron) | 1 | 163 | 424 (6) | PASS | 0.680 |
 | TIR (GLP1R with tirzepatide) | 1 | 122 | 417 (7) | PASS | 0.687 |
 
@@ -124,10 +124,11 @@ be revised as reference systems accumulate.
 ## 5.10 Overall status
 
 PASS when every graded record passes; PASS WITH WARNINGS when nothing fails but something warns, is poorly sampled
-by design (rare species) or lacks a reference; FAIL when any record fails (a leaflet beyond 5 %, a broken or
+by design (rare species) or lacks a reference; FAIL when any record fails (a broken or
 duplicated lipid, a water column through the core, a clearly non-converged series, ...); INSUFFICIENT SAMPLING when
 nothing is wrong but a required equilibrium quantity could not be classified. A build stops at the slice gate when
-its verdict is FAIL and `--apl-validate yes` (the default).
+the composition, the RDF or the integrity of the slice fails and `--apl-validate yes` (the default); a leaflet area per lipid outside its range
+is flagged as an outlier and does not stop it.
 
 ## 5.11 Figures
 

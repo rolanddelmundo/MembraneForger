@@ -559,8 +559,8 @@ class MembraneValidation:
         if settings.apl_validate and not self.slice_check["pass"]:
             raise SystemExit("the sliced membrane does not preserve the embedded membrane: "
                              + "; ".join(f"{k} FAIL" for k, v in verdict.items() if not v)
-                             + ". See membrane_validation.md; --apl-validate no only reports it. A leaflet APL change beyond "
-                             "an APL change outside the range does not stop the build, it is flagged as an outlier")
+                             + ". See membrane_validation.md; --apl-validate no only reports it. A leaflet APL change outside "
+                             "its range does not stop the build; it is flagged as an outlier")
         return self.slice_check
 
     def log_slice_check(self, leaflets: dict, composition: dict, rdf: dict, integrity: dict) -> None:

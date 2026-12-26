@@ -15,7 +15,7 @@ membraneforger \
     --orientation none --out example_out
 ```
 
-[Your first build](first_build.md) walks through the output.
+[Your first build](first_build.md) walks through the same steps with the GLP1R_MGLP example and shows how to read the output.
 
 ## Your protein in a bundled membrane
 
