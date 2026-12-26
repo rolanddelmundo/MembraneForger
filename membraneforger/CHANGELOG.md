@@ -9,6 +9,7 @@
   package. The bundled GPR139 frames are no longer labelled with a wrong PDB code; GPR139 is PDB 7VUH.
 - **Tested GROMACS version.** The README and the install page list GROMACS 2026.3, the version of the final incretin builds; `slurm/setup.sh` installs GROMACS 2026.3 from conda-forge. The CI installs the Ubuntu `gromacs` package.
 - **Cleanups.** `--toppar` and the data directory no longer fall back to folders that were never part of the package; the shortfall warning no longer repeats "WARNING:" in its log line; the Slurm examples no longer hard-code a user's scratch path.
+- **Bundled membranes are named by run.** `--cg` accepts `KOR_Run1` to `KOR_Run9` and `GPR139_Run1` to `GPR139_Run9`, or the full name in quotes (`"κ-opioid receptor (Run 1)"`, `"GPR139 (Run 1)"`, also `"kappa-opioid receptor (Run 1)"`). `--list-membranes` shows the full name, the short name and the file. With `--runs`, each system is built in `<out>/KOR_Run1/` and so on. The frame files keep their names (`KOR_Membrane1_cg_cellmem.gro`), and `KOR_Membrane1` and `KOR1` still work.
 - **Example and documentation.** The first build and the validation pages use GLP1R_MGLP, whose input complex and coarse-grained frame are bundled in `examples/preeq_cg_cellmem/`; the numbers on those pages come from its build. The documentation site has a dark mode and smooth scrolling, and the validation plots use all 18 frames.
 
 - **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,

@@ -111,7 +111,7 @@ Prepare the PDB as in [Preparing the input](preparing_inputs.md), add topologies
 then run the check:
 
 ```bash
-membraneforger --check --aa complex.pdb --cg KOR_Membrane1 --orient-chain R --nterm-side out --out my_build
+membraneforger --check --aa complex.pdb --cg KOR_Run1 --orient-chain R --nterm-side out --out my_build
 ```
 
 - `--cg 1` or `--cg 2` picks a random frame. To get a repeatable build, name a frame instead (`--list-membranes`

@@ -72,8 +72,8 @@ PPM 3.0 is not bundled. Compile its Fortran source (distributed by the OPM team,
 | A protein much smaller than a GPCR (one transmembrane helix) | add `--embed-site free` and a larger `--xy-buffer`, e.g. 3 |
 | A Martini 3 frame of your own complex | `--cg FILE`: the all-atom structure is fitted onto the frame's coarse-grained protein and no lipid is removed |
 | A Martini 3 membrane you want to use with a different protein | `--cg FILE --embed` |
-| A specific bundled frame, for a repeatable build | `--cg GPR139_Membrane5` (or `KOR_Membrane1`, …; `--list-membranes` lists the names that exist) |
-| The same complex in five distinct membranes | `--runs 5` with `--cg 2` (or `--cg 1`): one build per frame, KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, KOR_Membrane4, KOR_Membrane5 (GPR139: GPR139_Membrane1 to GPR139_Membrane5), see [several membranes for one complex](#several-membranes-for-one-complex) |
+| A specific bundled frame, for a repeatable build | `--cg GPR139_Run5` (or `KOR_Run1`, …; `--list-membranes` lists the names that exist) |
+| The same complex in five distinct membranes | `--runs 5` with `--cg 2` (or `--cg 1`): one build per frame, κ-opioid receptor (Runs 1-5) (GPR139: GPR139 (Run 1) to GPR139 (Run 5)), see [several membranes for one complex](#several-membranes-for-one-complex) |
 
 A bundled membrane is a patch equilibrated around a GPCR. Orientation makes the all-atom side general, but a membrane
 frame of your own complex is a patch around that protein and fits only that protein.
@@ -93,7 +93,7 @@ how `--embed-site free` chooses its spot.
 ### Bundled membranes
 
 Eighteen frames (50 µs, Martini 3) of a GPCR in an asymmetric ten-species cell-membrane model, in
-`membraneforger/examples/preeq_cg_cellmem/`: `KOR_Membrane1` to `KOR_Membrane9` (kappa opioid receptor, nine frames) and `GPR139_Membrane1` to `GPR139_Membrane9`
+`membraneforger/examples/preeq_cg_cellmem/`: `KOR_Run1` to `KOR_Run9` (kappa opioid receptor, nine frames) and `GPR139_Run1` to `GPR139_Run9`
 (GPR139, nine frames), about 18.3 × 18.3 × 19.2 nm each (the number is the simulation run the frame comes from). Leaflet
 composition in mole percent, averaged over the 18 frames
 (`membraneforger/examples/leaflet_composition.py`):
@@ -107,21 +107,21 @@ Martini and CHARMM36 names differ for two species. GM3 is `DPG3` in the coarse-g
 ANE5A merged into one molecule) and PIP2 is `SAP6` there and `SAPI25` in the all-atom files.
 [membraneforger/examples/preeq_cg_cellmem/README.md](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/README.md) lists the frames in detail.
 
-Lipid contacts around the receptor over the 50 µs of the simulations behind `KOR_Membrane5` and `GPR139_Membrane5` (lipids within 5 and
-5-10 Å of the receptor, per leaflet): [KOR_Membrane5](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/KOR_Membrane5_lipid_contacts_0-50us.svg),
-[GPR139_Membrane5](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/GPR139_Membrane5_lipid_contacts_0-50us.svg).
+Lipid contacts around the receptor over the 50 µs of the simulations behind `KOR_Run5` and `GPR139_Run5` (lipids within 5 and
+5-10 Å of the receptor, per leaflet): [κ-opioid receptor (Run 5)](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/KOR_Membrane5_lipid_contacts_0-50us.svg),
+[GPR139 (Run 5)](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/GPR139_Membrane5_lipid_contacts_0-50us.svg).
 
 ### Several membranes for one complex
 
 The bundled frames are independent 50 µs replicates of one cell-membrane model, so building the same complex in
 several of them gives replicate systems that differ in their lipid arrangement, not in composition (each frame is
 within 1–2 mole percent of the averages above). `--runs N` does that in one command: the complex is built N times,
-each time in the next frame of the chosen series (`--cg 2`: KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, …; `--cg 1`: GPR139_Membrane1, GPR139_Membrane2, …; at most nine), one
+each time in the next frame of the chosen series (`--cg 2`: κ-opioid receptor (Runs 1-3), …; `--cg 1`: GPR139 (Run 1), GPR139 (Run 2), …; at most nine), one
 complete, validated system per run in `<out>/<frame>/`, and the command's last line counts the runs that passed.
 
 ```bash
 python -m membraneforger --aa complex.pdb --orient-chain R --nterm-side out --cg 2 --runs 5 --out complex_runs
-# complex_runs/KOR_Membrane1/em.gro ... complex_runs/KOR_Membrane5/em.gro (KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, KOR_Membrane4, KOR_Membrane5)
+# complex_runs/KOR_Run1/em.gro ... complex_runs/KOR_Run5/em.gro (KOR_Run1, KOR_Run2, KOR_Run3, KOR_Run4, KOR_Run5)
 ```
 
 The runs are sequential, so five runs take about five times as long as one (`RUNS=5` in
@@ -173,7 +173,7 @@ with a larger `--xy-buffer` (1.0 and 1.6 stay available; 1.6 is two 0.8 nm lipid
 
 ### Choosing `--z-pad-nm`
 
-Measured on the bundled KOR_Membrane5 frame with GIPR_MGIP (xy buffer 1.2, EM only; every pad passed the gates, with 0 contacts and 0 bond crossings after EM):
+Measured on the bundled κ-opioid receptor (Run 5) frame with GIPR_MGIP (xy buffer 1.2, EM only; every pad passed the gates, with 0 contacts and 0 bond crossings after EM):
 
 | `--z-pad-nm` | 1.5 | 1.75 | 2.0 | 2.25 |
 |---|---|---|---|---|

@@ -21,8 +21,8 @@ a command word is a `build`, so earlier command lines still work.
 | `equilibration` | gates 3 and 4 on an equilibrated trajectory; `membraneforger equilibration --help` lists its own options | `equilibration_validation.md` |
 
 ```bash
-membraneforger slice   --aa complex.pdb --cg KOR_Membrane1 --orient-chain R --nterm-side out --out cut
-membraneforger backmap --aa complex.pdb --cg KOR_Membrane1 --orient-chain R --nterm-side out --out aa
+membraneforger slice   --aa complex.pdb --cg KOR_Run1 --orient-chain R --nterm-side out --out cut
+membraneforger backmap --aa complex.pdb --cg KOR_Run1 --orient-chain R --nterm-side out --out aa
 membraneforger solvate --membrane aa/membrane.pdb --out system
 ```
 
@@ -38,8 +38,8 @@ are in nm; the options that took Å before (`--box`, `--bilayer-z`, `--fit-max-c
 | Option | Meaning | Default |
 |---|---|---|
 | `--aa PDB` (`--all-atom`) | All-atom protein or protein–ligand structure. The only source of protein and ligand chemistry. | required, unless `--membrane` |
-| `--cg 1\|2\|NAME\|FILE` (`--coarse-grain`) | The membrane. `1` picks a bundled GPR139 frame, `2` a bundled kappa opioid receptor frame. A name (any case; `--list-membranes` shows which exist, for example `KOR_Membrane1` or `GPR139_Membrane5`) picks that bundled frame, so the build is repeatable. A file (or `custom=FILE`) is a Martini 3 frame of your own complex. | `1` |
-| `--runs N` | Build the complex N times, each time in a different bundled membrane of the `--cg 1` or `--cg 2` series (its first N frames, so `--runs 5` with `--cg 2` is KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, KOR_Membrane4, KOR_Membrane5), one system per run in `<out>/<frame>/`. Needs `--cg 1` or `2`; at most the number of frames in the series (9 for KOR, 9 for GPR139). | `1` |
+| `--cg 1\|2\|NAME\|FILE` (`--coarse-grain`) | The membrane. `1` picks a bundled GPR139 frame, `2` a bundled kappa opioid receptor frame. A name picks that bundled frame, so the build is repeatable: `KOR_Run1` or `GPR139_Run5`, or the full name in quotes (`"κ-opioid receptor (Run 1)"`, `"GPR139 (Run 5)"`); any case, and `--list-membranes` shows which exist. The file names `KOR_Membrane1` and the older `KOR1` still work. A file (or `custom=FILE`) is a Martini 3 frame of your own complex. | `1` |
+| `--runs N` | Build the complex N times, each time in a different bundled membrane of the `--cg 1` or `--cg 2` series (its first N frames, so `--runs 5` with `--cg 2` is κ-opioid receptor (Runs 1-5)), one system per run in `<out>/<frame>/`. Needs `--cg 1` or `2`; at most the number of frames in the series (9 for KOR, 9 for GPR139). | `1` |
 | `--list-membranes` | Print the bundled frames by name and exit. | — |
 | `--version` | Print the version and exit. | — |
 | `--check` | With the options of a build: check GROMACS, the Python requirements, mstool, the all-atom input (chains, termini, histidines, disulfides, ligands, orientation options), the coarse-grained frame, PPM/OPM, the backmapping data and the output directory, print one OK/WARN/FAIL/INFO line each and exit (1 when anything failed). Nothing is written. See [Preparing the input](preparing_inputs.md). | off |

@@ -37,7 +37,8 @@ from .prenyl import PRENYL_MODES
 from .runtools import find_gromacs
 from .validation import refuse_overwrite
 
-__all__ = ['BUNDLED_MEMBRANES', 'bundled_frames', 'bundled_membrane', 'bundled_series', 'describe_bundled_membranes',
+__all__ = ['BUNDLED_MEMBRANES', 'bundled_frames',
+           'frame_label', 'run_name_to_frame', 'bundled_membrane', 'bundled_series', 'describe_bundled_membranes',
            'make_parser', 'locate_forcefield', 'locate_data', 'parse_chains', 'parse_box', 'parse_disulfide_pair',
            'orientation_request', 'resolve_lengths', 'run_sessions', 'angstrom_to_nm', 'nm_to_angstrom', 'default_out', 'main',
            'COMMANDS', 'split_command']
@@ -76,6 +77,29 @@ def default_out(source: Path, cwd: Path | None = None) -> Path:
     return Path(cwd or Path.cwd()) / f"{Path(source).stem}_membraneforger"
 
 
+def frame_label(frame: str) -> tuple:
+    """The two public names of a bundled frame: ("kappa-opioid receptor (Run 5)", "KOR_Run5") for KOR_Membrane5.
+
+    The label uses the Greek letter kappa; the short form needs no quoting in a shell. The file keeps its name.
+    """
+    match = re.fullmatch(r"(GPR139|KOR)_Membrane(\d+)", frame)
+    if not match:
+        return frame, frame
+    receptor, number = match.group(1), int(match.group(2))
+    full = f"GPR139 (Run {number})" if receptor == "GPR139" else f"\u03ba-opioid receptor (Run {number})"
+    return full, f"{receptor}_Run{number}"
+
+
+def run_name_to_frame(code: str) -> str | None:
+    """Turn a run name into the frame name: "KOR_Run5", "KOR (Run 5)", "kappa-opioid receptor (Run 5)" or the same with the
+    Greek letter, "GPR139 (Run 5)" and "GPR139_Run5" (any case, spaces optional); None when the text is not of that form."""
+    text = re.sub(r"\s+", " ", code.strip().casefold().replace("\u03ba", "kappa").replace("\u039a", "kappa"))
+    match = re.fullmatch(r"(?:(gpr139)|(kor|kappa[- ]?opioid receptor)) ?[_ (-]? ?run ?_?(\d+) ?\)?", text)
+    if not match:
+        return None
+    return f"{'GPR139' if match.group(1) else 'KOR'}_Membrane{int(match.group(3))}"
+
+
 def bundled_frames() -> dict:
     """The bundled frames by name (for example KOR_Membrane1 or GPR139_Membrane5), each mapped to its file in
     membraneforger/examples/preeq_cg_cellmem/."""
@@ -95,14 +119,16 @@ def bundled_membrane(code: str) -> Path | None:
     """Resolve a --cg value that names a bundled membrane; None when it is not one (a file path).
 
     "1" picks one of the GPR139 frames at random and "2" one of the kappa opioid receptor frames; a frame name such as
-    "GPR139_Membrane5" or "KOR_Membrane5" (any case, with or without the _cg_cellmem.gro suffix) picks that frame; the
+    "GPR139_Run5" or "KOR_Run5" picks that run's frame, as do "GPR139 (Run 5)" and "\u03ba-opioid receptor (Run 5)" (quoted in a
+    shell) and the file names of the frames ("KOR_Membrane5", any case, with or without the _cg_cellmem.gro suffix); the
     names of earlier versions ("GPR5", "KOR5") still work.
     """
     if code in BUNDLED_MEMBRANES:
         return random.choice(bundled_series(code))
     if Path(code).is_file() or "/" in code or os.sep in code:
         return None  # a file of the user's own, or a path: --cg FILE
-    name = code.strip().upper()
+    run = run_name_to_frame(code)  # "KOR_Run1", "kappa-opioid receptor (Run 1)", "GPR139 (Run 1)"
+    name = (run or code.strip()).upper()
     for suffix in (BUNDLED_FRAME_SUFFIX.upper(), ".GRO"):
         name = name[:-len(suffix)] if name.endswith(suffix) else name
     old = re.fullmatch(r"(GPR|KOR)(\d+)", name)  # the names of earlier versions: KOR5 is KOR_Membrane5, GPR5 is GPR139_Membrane5
@@ -113,15 +139,20 @@ def bundled_membrane(code: str) -> Path | None:
     if name in by_upper:
         return by_upper[name]
     if re.fullmatch(r"(GPR|KOR)(139)?_MEMBRANE\d+", name):  # looks like a frame name, but no such frame is bundled
-        raise SystemExit(f"no bundled membrane named {code}: the bundled frames are {', '.join(frames)} (--list-membranes)")
+        names = ", ".join(frame_label(f)[1] for f in frames)
+        raise SystemExit(f"no bundled membrane named {code}: the bundled frames are {names} (--list-membranes)")
     return None  # a file path
 
 
 def describe_bundled_membranes() -> str:
     """The text of --list-membranes: every bundled frame by name."""
-    lines = ["bundled Martini 3 cell membranes (membraneforger/examples/preeq_cg_cellmem/, 50 us each; pass a name to --cg):"]
+    lines = ["bundled Martini 3 cell membranes (membraneforger/examples/preeq_cg_cellmem/, 50 us each;",
+             "pass the short name, or the full name in quotes, to --cg):"]
     for name, path in bundled_frames().items():
-        lines.append(f"  {name:<18} {RECEPTORS[name[:3].upper()]:<22} {path.name}")
+        full, short = frame_label(name)
+        if (getattr(sys.stdout, "encoding", None) or "ascii").lower().replace("-", "") not in ("utf8", "utf16", "utf32"):
+            full = full.replace("\u03ba", "kappa")  # a terminal that cannot show the Greek letter
+        lines.append(f"  {full:<32} {short:<12} {path.name}")
     lines.append("--cg 1 picks a GPR139 frame at random and --cg 2 a kappa opioid receptor frame; --runs N builds the complex in "
                  "the first N frames of that series, one system each")
     return "\n".join(lines)
@@ -130,15 +161,15 @@ def describe_bundled_membranes() -> str:
 def run_sessions(session: Session, all_atom: Path, frames: list, command: list) -> int:
     """--runs N: build the complex once per frame, each build in its own subdirectory of session.out, and sum up."""
     results = []
-    tags = [frame.name[:-len(BUNDLED_FRAME_SUFFIX)] for frame in frames]
+    tags = [frame_label(frame.name[:-len(BUNDLED_FRAME_SUFFIX)])[1] for frame in frames]  # KOR_Run1: each run builds in <out>/KOR_Run1
     if len(set(tags)) != len(tags):
         raise SystemExit(f"--runs: two frames would share one output folder ({', '.join(tags)})")
     for tag in tags:  # refuse before the first build rather than after an hour of building when a later run's folder is taken
         refuse_overwrite(session.out / tag, overwrite=session.overwrite, overwrite_restart=session.overwrite_restart)
-    for frame in frames:
-        tag = frame.name[:-len(BUNDLED_FRAME_SUFFIX)]
+    for frame, tag in zip(frames, tags):
         run = replace(session, out=session.out / tag, name=f"{session.name}_{tag}", work=None, timings={}, record={}, analysis=None)
-        print(f"[{session.name}] run {len(results) + 1} of {len(frames)}: membrane {frame.name} -> {run.out}")
+        print(f"[{session.name}] run {len(results) + 1} of {len(frames)}: membrane {frame_label(frame.name[:-len(BUNDLED_FRAME_SUFFIX)])[0]} "
+              f"({frame.name}) -> {run.out}")
         results.append((tag, build(run, all_atom, frame.resolve(), None, command)))
     failed = [tag for tag, code in results if code]
     print(f"[{session.name}] {len(frames) - len(failed)} of {len(frames)} runs passed"

@@ -2,15 +2,15 @@
 
 Eighteen frames of a single GPCR in an asymmetric, ten-species cell-membrane model, each taken at 50 µs of a
 Martini 3 simulation (nine kappa opioid receptor frames and nine GPR139 frames). They are the bundled membranes of MembraneForger: `--cg 1` picks one of the GPR139 frames, `--cg 2`
-one of the kappa opioid receptor frames, and `--cg NAME` (for example `--cg KOR_Membrane5`) a particular frame.
+one of the kappa opioid receptor frames, and `--cg NAME` (for example `--cg KOR_Run5`) a particular frame.
 `python -m membraneforger --list-membranes` lists them, and `--runs N` builds one complex in the first N frames of a
 series (at most as many as the series holds: nine for KOR, nine for GPR139), giving N replicate systems that differ in
 their lipid arrangement.
 
 | Files | Receptor | Replicates |
 |---|---|---|
-| `KOR_Membrane1` to `KOR_Membrane9` (`KOR_Membranen_cg_cellmem.gro`) | kappa opioid receptor (PDB 8F7W) | 9 |
-| `GPR139_Membrane1` to `GPR139_Membrane9` (`GPR139_Membranen_cg_cellmem.gro`) | human GPR139 (PDB 7VUH) | 9 |
+| κ-opioid receptor (Run 1) to (Run 9), typed `KOR_Run1` to `KOR_Run9` (files `KOR_Membranen_cg_cellmem.gro`) | kappa opioid receptor (PDB 8F7W) | 9 |
+| GPR139 (Run 1) to (Run 9), typed `GPR139_Run1` to `GPR139_Run9` (files `GPR139_Membranen_cg_cellmem.gro`) | human GPR139 (PDB 7VUH) | 9 |
 
 The number in a name is the replicate (run) of the simulation the frame was taken from: the frames are the 50 µs
 frame of runs 1 to 9 of the kappa opioid receptor (8F7W) and of runs 1 to 9 of GPR139 (7VUH). Each is the unmodified `run50.gro` of its run. `--list-membranes` shows the names present.
@@ -36,8 +36,8 @@ means no lipid of that species contacted the receptor in that leaflet.
 
 | Simulation | Figure |
 |---|---|
-| 8F7W (kappa opioid receptor), run 5, the run of `KOR_Membrane5` | [KOR_Membrane5_lipid_contacts_0-50us.svg](figures/KOR_Membrane5_lipid_contacts_0-50us.svg) |
-| GPR139, run 5, the run of `GPR139_Membrane5` | [GPR139_Membrane5_lipid_contacts_0-50us.svg](figures/GPR139_Membrane5_lipid_contacts_0-50us.svg) |
+| 8F7W (kappa opioid receptor), run 5, the run of `KOR_Run5` | [KOR_Membrane5_lipid_contacts_0-50us.svg](figures/KOR_Membrane5_lipid_contacts_0-50us.svg) |
+| GPR139, run 5, the run of `GPR139_Run5` | [GPR139_Membrane5_lipid_contacts_0-50us.svg](figures/GPR139_Membrane5_lipid_contacts_0-50us.svg) |
 
 Each is a single replicate, so differences between species are not averaged over runs.
 

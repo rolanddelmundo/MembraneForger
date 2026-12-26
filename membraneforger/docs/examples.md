@@ -31,7 +31,7 @@ build repeatable, name the frame:
 
 ```bash
 membraneforger --list-membranes
-membraneforger --aa complex.pdb --cg KOR_Membrane3 --orient-chain R --nterm-side out --out build
+membraneforger --aa complex.pdb --cg KOR_Run3 --orient-chain R --nterm-side out --out build
 ```
 
 ## Several independent starting membranes

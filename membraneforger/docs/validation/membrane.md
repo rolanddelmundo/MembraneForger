@@ -83,12 +83,12 @@ equal-size windows): the construction check passes, the difference is where the 
 
 Over all 18 bundled 50 us frames (36 leaflets, GCGR complex, centred window) the construction deviation of the
 new slice has a median of 0.94 %, a 95th percentile of 2.71 % and a largest value of 3.58 % (1.27, 3.71 and 4.13 % with
-`--slice-offset-search` on the 17 frames it completes; on GPR139_Membrane5 the search's lower leaflet reaches +5.52 % and the
-build stops), so the 3 % warning level is crossed on two leaflets (GPR139_Membrane6 upper, KOR_Membrane5 lower) and the 5 % limit
+`--slice-offset-search` on the 17 frames it completes; on GPR139 (Run 5) the search's lower leaflet reaches +5.52 % and the
+build stops), so the 3 % warning level is crossed on two leaflets (GPR139 (Run 6) upper, κ-opioid receptor (Run 5) lower) and the 5 % limit
 on none; the old all-beads-inside rule would have failed on every frame
 (+11.1 to +22.9 % upper, +4.2 to +12.6 % lower, 69-97 fewer lipids). The whole-cell
-deviation of a correct crop scatters more (standard deviation 2.5 % upper and 2.8 % lower leaflet, worst case 16.7 %, lower leaflet of GPR139_Membrane3), which is why it is reported as representativeness
-and not used to stop the build; eight frames (GPR139_Membrane1, 2, 3, 6 and 8, KOR_Membrane5, 6 and 8) end PASS WITH WARNINGS on it.
+deviation of a correct crop scatters more (standard deviation 2.5 % upper and 2.8 % lower leaflet, worst case 16.7 %, lower leaflet of GPR139 (Run 3)), which is why it is reported as representativeness
+and not used to stop the build; eight frames (GPR139 (Run 1), 2, 3, 6 and 8, κ-opioid receptor (Run 5), 6 and 8) end PASS WITH WARNINGS on it.
 
 The repaired slice therefore preserves the embedded membrane's packing to within 2-3 % per leaflet on the
 representative cases and within 4 % on every bundled frame tested; it does not preserve it "perfectly", and the
@@ -100,46 +100,46 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 
 | Frame | Leaflet | CG frame | Embedded | Slice | Uncut | Construction | Head-plane embedded | Head-plane slice | Construction, offset search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| KOR_Membrane1 | upper | 47.99 | 47.72 | 47.01 | 47.6 | -1.24 % | 65.72 | 63.12 | +0.76 % |
-| KOR_Membrane1 | lower | 51.04 | 48.87 | 45.58 | 45.72 | -0.31 % | 63.47 | 59.67 | +0.49 % |
-| KOR_Membrane2 | upper | 47.87 | 47.64 | 46.39 | 46.04 | +0.77 % | 65.84 | 63.48 | +2.02 % |
-| KOR_Membrane2 | lower | 51.66 | 49.29 | 44.97 | 44.53 | +0.98 % | 63.47 | 57.38 | -0.26 % |
-| KOR_Membrane3 | upper | 47.36 | 47.24 | 45.77 | 45.65 | +0.27 % | 66.06 | 63.33 | +0.58 % |
-| KOR_Membrane3 | lower | 52.11 | 49.99 | 47.06 | 46.27 | +1.70 % | 63.59 | 59.82 | +3.67 % |
-| KOR_Membrane4 | upper | 48.1 | 47.97 | 46.99 | 46.9 | +0.19 % | 65.96 | 63.44 | +1.06 % |
-| KOR_Membrane4 | lower | 50.8 | 48.53 | 45.04 | 43.91 | +2.58 % | 63.18 | 58.19 | +3.52 % |
-| KOR_Membrane5 | upper | 46.76 | 46.79 | 44.89 | 45.57 | -1.50 % | 65.37 | 62.35 | +0.66 % |
-| KOR_Membrane5 | lower | 51.63 | 49.19 | 44.55 | 43.21 | +3.10 % | 62.38 | 58.05 | +1.83 % |
-| KOR_Membrane6 | upper | 47.12 | 46.9 | 46.5 | 46.87 | -0.79 % | 65.51 | 65.01 | +1.65 % |
-| KOR_Membrane6 | lower | 51.92 | 49.76 | 44.65 | 45.34 | -1.52 % | 63.29 | 57.41 | +0.21 % |
-| KOR_Membrane7 | upper | 46.9 | 46.68 | 45.76 | 46.18 | -0.90 % | 66.05 | 64.34 | +0.63 % |
-| KOR_Membrane7 | lower | 52.72 | 50.38 | 43.98 | 43.31 | +1.55 % | 63.24 | 56.13 | +3.66 % |
-| KOR_Membrane8 | upper | 48.05 | 48.2 | 46.88 | 45.95 | +2.02 % | 66.6 | 65.93 | -0.04 % |
-| KOR_Membrane8 | lower | 51.2 | 49.11 | 43.99 | 44.09 | -0.24 % | 63.8 | 58.29 | -0.69 % |
-| KOR_Membrane9 | upper | 47.75 | 47.64 | 46.58 | 46.57 | +0.02 % | 66.35 | 64.21 | +2.54 % |
-| KOR_Membrane9 | lower | 51.89 | 50.33 | 46.05 | 45.85 | +0.43 % | 64.16 | 58.99 | +0.91 % |
-| GPR139_Membrane1 | upper | 46.87 | 46.98 | 44.04 | 44.68 | -1.42 % | 64.75 | 62.28 | +2.34 % |
-| GPR139_Membrane1 | lower | 50.12 | 48.45 | 45.27 | 45.49 | -0.49 % | 62.91 | 58.94 | +0.71 % |
-| GPR139_Membrane2 | upper | 47.39 | 47.39 | 48.21 | 47.35 | +1.81 % | 65.13 | 65.16 | +2.09 % |
-| GPR139_Membrane2 | lower | 50.06 | 48.43 | 44.12 | 44.32 | -0.44 % | 63.27 | 58.45 | +2.30 % |
-| GPR139_Membrane3 | upper | 46.57 | 46.55 | 47.01 | 46.9 | +0.24 % | 64.99 | 65.66 | +1.49 % |
-| GPR139_Membrane3 | lower | 50.85 | 48.38 | 40.31 | 40.7 | -0.97 % | 61.37 | 52.64 | +1.33 % |
-| GPR139_Membrane4 | upper | 46.49 | 46.46 | 45.36 | 45.85 | -1.08 % | 65.0 | 62.41 | +1.20 % |
-| GPR139_Membrane4 | lower | 51.24 | 49.19 | 46.73 | 46.44 | +0.63 % | 62.91 | 58.55 | +2.08 % |
-| GPR139_Membrane5 | upper | 46.86 | 46.95 | 46.38 | 45.86 | +1.13 % | 65.8 | 64.27 | +0.95 % |
-| GPR139_Membrane5 | lower | 51.39 | 49.7 | 46.73 | 46.88 | -0.32 % | 63.66 | 60.49 | +5.52 % (stopped) |
-| GPR139_Membrane6 | upper | 46.76 | 46.83 | 49.09 | 47.39 | +3.58 % | 65.48 | 66.37 | -0.28 % |
-| GPR139_Membrane6 | lower | 51.51 | 49.6 | 46.53 | 46.58 | -0.10 % | 62.83 | 58.04 | +0.81 % |
-| GPR139_Membrane7 | upper | 46.93 | 47.05 | 46.18 | 46.49 | -0.67 % | 65.15 | 63.04 | +1.11 % |
-| GPR139_Membrane7 | lower | 51.29 | 49.54 | 46.77 | 46.46 | +0.66 % | 63.7 | 59.23 | +3.78 % |
-| GPR139_Membrane8 | upper | 47.65 | 47.57 | 45.49 | 45.9 | -0.90 % | 65.59 | 63.92 | +1.71 % |
-| GPR139_Membrane8 | lower | 50.99 | 49.12 | 43.95 | 44.93 | -2.18 % | 63.69 | 56.58 | +1.58 % |
-| GPR139_Membrane9 | upper | 47.52 | 47.3 | 48.29 | 47.72 | +1.20 % | 65.17 | 63.65 | +0.28 % |
-| GPR139_Membrane9 | lower | 50.61 | 48.62 | 44.44 | 43.33 | +2.56 % | 63.02 | 58.88 | +4.13 % |
+| κ-opioid receptor (Run 1) | upper | 47.99 | 47.72 | 47.01 | 47.6 | -1.24 % | 65.72 | 63.12 | +0.76 % |
+| κ-opioid receptor (Run 1) | lower | 51.04 | 48.87 | 45.58 | 45.72 | -0.31 % | 63.47 | 59.67 | +0.49 % |
+| κ-opioid receptor (Run 2) | upper | 47.87 | 47.64 | 46.39 | 46.04 | +0.77 % | 65.84 | 63.48 | +2.02 % |
+| κ-opioid receptor (Run 2) | lower | 51.66 | 49.29 | 44.97 | 44.53 | +0.98 % | 63.47 | 57.38 | -0.26 % |
+| κ-opioid receptor (Run 3) | upper | 47.36 | 47.24 | 45.77 | 45.65 | +0.27 % | 66.06 | 63.33 | +0.58 % |
+| κ-opioid receptor (Run 3) | lower | 52.11 | 49.99 | 47.06 | 46.27 | +1.70 % | 63.59 | 59.82 | +3.67 % |
+| κ-opioid receptor (Run 4) | upper | 48.1 | 47.97 | 46.99 | 46.9 | +0.19 % | 65.96 | 63.44 | +1.06 % |
+| κ-opioid receptor (Run 4) | lower | 50.8 | 48.53 | 45.04 | 43.91 | +2.58 % | 63.18 | 58.19 | +3.52 % |
+| κ-opioid receptor (Run 5) | upper | 46.76 | 46.79 | 44.89 | 45.57 | -1.50 % | 65.37 | 62.35 | +0.66 % |
+| κ-opioid receptor (Run 5) | lower | 51.63 | 49.19 | 44.55 | 43.21 | +3.10 % | 62.38 | 58.05 | +1.83 % |
+| κ-opioid receptor (Run 6) | upper | 47.12 | 46.9 | 46.5 | 46.87 | -0.79 % | 65.51 | 65.01 | +1.65 % |
+| κ-opioid receptor (Run 6) | lower | 51.92 | 49.76 | 44.65 | 45.34 | -1.52 % | 63.29 | 57.41 | +0.21 % |
+| κ-opioid receptor (Run 7) | upper | 46.9 | 46.68 | 45.76 | 46.18 | -0.90 % | 66.05 | 64.34 | +0.63 % |
+| κ-opioid receptor (Run 7) | lower | 52.72 | 50.38 | 43.98 | 43.31 | +1.55 % | 63.24 | 56.13 | +3.66 % |
+| κ-opioid receptor (Run 8) | upper | 48.05 | 48.2 | 46.88 | 45.95 | +2.02 % | 66.6 | 65.93 | -0.04 % |
+| κ-opioid receptor (Run 8) | lower | 51.2 | 49.11 | 43.99 | 44.09 | -0.24 % | 63.8 | 58.29 | -0.69 % |
+| κ-opioid receptor (Run 9) | upper | 47.75 | 47.64 | 46.58 | 46.57 | +0.02 % | 66.35 | 64.21 | +2.54 % |
+| κ-opioid receptor (Run 9) | lower | 51.89 | 50.33 | 46.05 | 45.85 | +0.43 % | 64.16 | 58.99 | +0.91 % |
+| GPR139 (Run 1) | upper | 46.87 | 46.98 | 44.04 | 44.68 | -1.42 % | 64.75 | 62.28 | +2.34 % |
+| GPR139 (Run 1) | lower | 50.12 | 48.45 | 45.27 | 45.49 | -0.49 % | 62.91 | 58.94 | +0.71 % |
+| GPR139 (Run 2) | upper | 47.39 | 47.39 | 48.21 | 47.35 | +1.81 % | 65.13 | 65.16 | +2.09 % |
+| GPR139 (Run 2) | lower | 50.06 | 48.43 | 44.12 | 44.32 | -0.44 % | 63.27 | 58.45 | +2.30 % |
+| GPR139 (Run 3) | upper | 46.57 | 46.55 | 47.01 | 46.9 | +0.24 % | 64.99 | 65.66 | +1.49 % |
+| GPR139 (Run 3) | lower | 50.85 | 48.38 | 40.31 | 40.7 | -0.97 % | 61.37 | 52.64 | +1.33 % |
+| GPR139 (Run 4) | upper | 46.49 | 46.46 | 45.36 | 45.85 | -1.08 % | 65.0 | 62.41 | +1.20 % |
+| GPR139 (Run 4) | lower | 51.24 | 49.19 | 46.73 | 46.44 | +0.63 % | 62.91 | 58.55 | +2.08 % |
+| GPR139 (Run 5) | upper | 46.86 | 46.95 | 46.38 | 45.86 | +1.13 % | 65.8 | 64.27 | +0.95 % |
+| GPR139 (Run 5) | lower | 51.39 | 49.7 | 46.73 | 46.88 | -0.32 % | 63.66 | 60.49 | +5.52 % (stopped) |
+| GPR139 (Run 6) | upper | 46.76 | 46.83 | 49.09 | 47.39 | +3.58 % | 65.48 | 66.37 | -0.28 % |
+| GPR139 (Run 6) | lower | 51.51 | 49.6 | 46.53 | 46.58 | -0.10 % | 62.83 | 58.04 | +0.81 % |
+| GPR139 (Run 7) | upper | 46.93 | 47.05 | 46.18 | 46.49 | -0.67 % | 65.15 | 63.04 | +1.11 % |
+| GPR139 (Run 7) | lower | 51.29 | 49.54 | 46.77 | 46.46 | +0.66 % | 63.7 | 59.23 | +3.78 % |
+| GPR139 (Run 8) | upper | 47.65 | 47.57 | 45.49 | 45.9 | -0.90 % | 65.59 | 63.92 | +1.71 % |
+| GPR139 (Run 8) | lower | 50.99 | 49.12 | 43.95 | 44.93 | -2.18 % | 63.69 | 56.58 | +1.58 % |
+| GPR139 (Run 9) | upper | 47.52 | 47.3 | 48.29 | 47.72 | +1.20 % | 65.17 | 63.65 | +0.28 % |
+| GPR139 (Run 9) | lower | 50.61 | 48.62 | 44.44 | 43.33 | +2.56 % | 63.02 | 58.88 | +4.13 % |
 
-The KOR_Membrane1 rows are the stage table above. With the centred window two leaflets cross the 3 % construction warning level
-(`GPR139_Membrane6` upper, +3.58 %; `KOR_Membrane5` lower, +3.10 %; PASS WITH WARNINGS); with the search five do (3.5-4.1 %) and
-`GPR139_Membrane5` lower (+5.52 %) crosses the 5 % limit, which stops the build.
+The κ-opioid receptor (Run 1) rows are the stage table above. With the centred window two leaflets cross the 3 % construction warning level
+(`GPR139_Run6` upper, +3.58 %; `KOR_Run5` lower, +3.10 %; PASS WITH WARNINGS); with the search five do (3.5-4.1 %) and
+`GPR139_Run5` lower (+5.52 %) crosses the 5 % limit, which stops the build.
 
 ## 5.4 Composition and leaflet asymmetry
 
@@ -218,27 +218,27 @@ Ratio at 10 A, with the lipids in the shell and in the leaflet in brackets:
 
 | Frame | Upper, embedded | Upper, slice | Lower, embedded | Lower, slice |
 |---|---|---|---|---|
-| KOR_Membrane1 | 1.12 (28/666) | 1.12 (28/272) | 1.37 (70/613) | 1.25 (69/241) |
-| KOR_Membrane2 | 1.15 (29/671) | 1.11 (28/276) | 1.44 (73/611) | 1.34 (72/242) |
-| KOR_Membrane3 | 1.35 (34/677) | 1.31 (34/281) | 1.35 (68/601) | 1.33 (68/232) |
-| KOR_Membrane4 | 1.08 (27/662) | 1.08 (27/272) | 1.45 (75/618) | 1.40 (74/244) |
-| KOR_Membrane5 | 1.30 (33/676) | 1.26 (33/286) | 1.55 (79/606) | 1.43 (80/249) |
-| KOR_Membrane6 | 1.14 (29/676) | 1.14 (29/276) | 1.46 (74/603) | 1.34 (74/246) |
-| KOR_Membrane7 | 0.98 (25/684) | 0.98 (25/279) | 1.51 (75/597) | 1.26 (74/251) |
-| KOR_Membrane8 | 1.01 (25/662) | 0.95 (24/273) | 1.34 (68/608) | 1.24 (68/244) |
-| KOR_Membrane9 | 1.24 (31/672) | 1.22 (31/275) | 1.35 (67/599) | 1.26 (67/239) |
-| GPR139_Membrane1 | 0.87 (22/663) | 0.83 (22/290) | 1.31 (68/605) | 1.26 (66/241) |
-| GPR139_Membrane2 | 0.95 (24/660) | 1.03 (25/265) | 1.38 (71/607) | 1.31 (70/246) |
-| GPR139_Membrane3 | 0.67 (17/671) | 0.69 (17/269) | 1.74 (89/612) | 1.42 (91/274) |
-| GPR139_Membrane4 | 0.86 (22/675) | 0.86 (22/280) | 1.42 (72/599) | 1.39 (72/231) |
-| GPR139_Membrane5 | 0.83 (21/672) | 0.83 (21/275) | 1.31 (66/597) | 1.33 (67/232) |
-| GPR139_Membrane6 | 0.91 (23/672) | 0.96 (23/259) | 1.43 (72/598) | 1.38 (73/235) |
-| GPR139_Membrane7 | 1.03 (26/671) | 1.02 (26/278) | 1.23 (62/599) | 1.23 (62/233) |
-| GPR139_Membrane8 | 1.12 (28/666) | 1.09 (28/281) | 1.39 (71/610) | 1.27 (72/252) |
-| GPR139_Membrane9 | 0.95 (24/667) | 0.99 (24/265) | 1.53 (79/611) | 1.41 (79/249) |
+| κ-opioid receptor (Run 1) | 1.12 (28/666) | 1.12 (28/272) | 1.37 (70/613) | 1.25 (69/241) |
+| κ-opioid receptor (Run 2) | 1.15 (29/671) | 1.11 (28/276) | 1.44 (73/611) | 1.34 (72/242) |
+| κ-opioid receptor (Run 3) | 1.35 (34/677) | 1.31 (34/281) | 1.35 (68/601) | 1.33 (68/232) |
+| κ-opioid receptor (Run 4) | 1.08 (27/662) | 1.08 (27/272) | 1.45 (75/618) | 1.40 (74/244) |
+| κ-opioid receptor (Run 5) | 1.30 (33/676) | 1.26 (33/286) | 1.55 (79/606) | 1.43 (80/249) |
+| κ-opioid receptor (Run 6) | 1.14 (29/676) | 1.14 (29/276) | 1.46 (74/603) | 1.34 (74/246) |
+| κ-opioid receptor (Run 7) | 0.98 (25/684) | 0.98 (25/279) | 1.51 (75/597) | 1.26 (74/251) |
+| κ-opioid receptor (Run 8) | 1.01 (25/662) | 0.95 (24/273) | 1.34 (68/608) | 1.24 (68/244) |
+| κ-opioid receptor (Run 9) | 1.24 (31/672) | 1.22 (31/275) | 1.35 (67/599) | 1.26 (67/239) |
+| GPR139 (Run 1) | 0.87 (22/663) | 0.83 (22/290) | 1.31 (68/605) | 1.26 (66/241) |
+| GPR139 (Run 2) | 0.95 (24/660) | 1.03 (25/265) | 1.38 (71/607) | 1.31 (70/246) |
+| GPR139 (Run 3) | 0.67 (17/671) | 0.69 (17/269) | 1.74 (89/612) | 1.42 (91/274) |
+| GPR139 (Run 4) | 0.86 (22/675) | 0.86 (22/280) | 1.42 (72/599) | 1.39 (72/231) |
+| GPR139 (Run 5) | 0.83 (21/672) | 0.83 (21/275) | 1.31 (66/597) | 1.33 (67/232) |
+| GPR139 (Run 6) | 0.91 (23/672) | 0.96 (23/259) | 1.43 (72/598) | 1.38 (73/235) |
+| GPR139 (Run 7) | 1.03 (26/671) | 1.02 (26/278) | 1.23 (62/599) | 1.23 (62/233) |
+| GPR139 (Run 8) | 1.12 (28/666) | 1.09 (28/281) | 1.39 (71/610) | 1.27 (72/252) |
+| GPR139 (Run 9) | 0.95 (24/667) | 0.99 (24/265) | 1.53 (79/611) | 1.41 (79/249) |
 
 The lower leaflet is enriched next to the protein in every frame (1.23-1.74) and the upper leaflet ranges from depleted
-(GPR139_Membrane3, 0.67) to enriched (KOR_Membrane3, 1.35). Figure 2 is drawn from the same centred slices as the table.
+(GPR139 (Run 3), 0.67) to enriched (κ-opioid receptor (Run 3), 1.35). Figure 2 is drawn from the same centred slices as the table.
 
 **Reading the minimized and trajectory .gro files.** The .gro format keeps 5 characters of a residue name (SAPI25 is
 written SAPI2) and the GM3 topology splits each molecule into four residues (CER160 BGLC BGAL ANE5AC, written CER16

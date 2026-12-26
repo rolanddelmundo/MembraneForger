@@ -92,7 +92,7 @@ python -m membraneforger --aa complex.pdb --orient-chain R --nterm-side out --ou
 usually needs `in`. [Your first build](membraneforger/docs/first_build.md) walks through this example from install to equilibration and shows how to read the result.
 
 To build the same protein in five different membranes, add `--runs 5` with `--cg 2`: one system per bundled kappa opioid receptor frame, in
-`my_build/KOR_Membrane1/`, `my_build/KOR_Membrane2/`, `my_build/KOR_Membrane3/`, `my_build/KOR_Membrane4/` and `my_build/KOR_Membrane5/` (see [Advanced options](membraneforger/docs/advanced.md#several-membranes-for-one-complex)).
+`my_build/KOR_Run1/`, `my_build/KOR_Run2/`, `my_build/KOR_Run3/`, `my_build/KOR_Run4/` and `my_build/KOR_Run5/` (see [Advanced options](membraneforger/docs/advanced.md#several-membranes-for-one-complex)).
 
 ## Inputs and outputs
 
@@ -100,7 +100,7 @@ You provide an all-atom structure (`--aa complex.pdb`: every chain you want simu
 no water, ions, crystallization additives or insertion codes; ligands need a topology in `membraneforger/forcefield/toppar/`;
 see [Preparing the input](membraneforger/docs/preparing_inputs.md) and [Ligands](membraneforger/docs/ligands.md)) and,
 optionally, a membrane: `--cg 1` (default, a random one of nine bundled GPR139 membranes, so two runs differ; name a frame for a repeatable build), `--cg 2` (a random kappa opioid receptor membrane), `--cg NAME`
-such as `KOR_Membrane5` (`--list-membranes` lists them), or `--cg FILE` for a Martini 3 frame of your own complex. The
+such as `KOR_Run5` (`--list-membranes` lists them), or `--cg FILE` for a Martini 3 frame of your own complex. The
 orientation options (`--orient-chain`, `--nterm-side`, `--orientation`) say which chain sits in the membrane. The bundled membranes are 18.3 x 18.3 nm patches around a GPCR and suit GPCR-sized proteins ([size limits](membraneforger/docs/preparing_inputs.md#size-and-the-bundled-membranes)). Every
 option is in the [command-line reference](membraneforger/docs/cli_reference.md).
 

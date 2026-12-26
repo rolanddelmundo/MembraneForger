@@ -40,8 +40,8 @@ complex by moving lipids; use a coarse-grained frame of the complex itself (`--c
 
 **Embedding site (`--embed-site`).** A bundled frame was equilibrated around a receptor, and where the receptor was
 it has a hole of the receptor's shape (empty acyl volume once the receptor is taken out). The default site, `hole`, puts the complex there, which suits another receptor of similar size. A much smaller
-complex cannot fill it: a single-pass protein (one transmembrane helix) left a pocket of 1.7-3.2 nm^3 in the receptor's hole of every bundled 50 us frame (3.18 nm^3 in GPR139_Membrane3, 2.53 nm^3 in
-KOR_Membrane1, 1.68 nm^3 in KOR_Membrane5) even after the push, and the empty-pocket gate stops the build with a message naming the other site.
+complex cannot fill it: a single-pass protein (one transmembrane helix) left a pocket of 1.7-3.2 nm^3 in the receptor's hole of every bundled 50 us frame (3.18 nm^3 in GPR139 (Run 3), 2.53 nm^3 in
+κ-opioid receptor (Run 1), 1.68 nm^3 in κ-opioid receptor (Run 5)) even after the push, and the empty-pocket gate stops the build with a message naming the other site.
 With `--embed-site free` the complex goes on unbroken membrane instead, and the push makes room for it. The site is
 chosen for the membrane that will be cut around the complex, not for its helix alone: the slice window (the
 complex's x/y extent plus `--xy-buffer`, or `--box`, plus the 0.5 nm crop offset the slicer may take;
@@ -61,9 +61,9 @@ measure of packing: the frame's footprint is tessellated with the coarse-grained
 membrane's with the complex's heavy atoms, which are far denser generators. On the matched GCGR frame the same lipids
 give a lower-leaflet APL of 57.3 A^2 with the CG protein and 48.3 A^2 with the fitted all-atom complex.
 
-![KOR_Membrane1 before and after embedding: the bundled 50 us frame with KOR, the same membrane with the GCGR complex in place of KOR, and the slice around the complex](../figures/KOR_Membrane1_before_after.png)
+![κ-opioid receptor (Run 1) before and after embedding: the bundled 50 us frame with KOR, the same membrane with the GCGR complex in place of KOR, and the slice around the complex](../figures/KOR_Membrane1_before_after.png)
 
-*Figure 1. The bundled membrane KOR_Membrane1 as the GCGR complex is placed in it, at the three coarse-grained stages: the 50 us frame with the kappa opioid receptor (KOR) it was simulated with, the same membrane after KOR is taken out and the GCGR complex is embedded in its place, and the slice cut around the GCGR complex (1302, 1279 and 513
+*Figure 1. The bundled membrane κ-opioid receptor (Run 1) as the GCGR complex is placed in it, at the three coarse-grained stages: the 50 us frame with the kappa opioid receptor (KOR) it was simulated with, the same membrane after KOR is taken out and the GCGR complex is embedded in its place, and the slice cut around the GCGR complex (1302, 1279 and 513
 lipids). Top-down view of each leaflet and side view (x-z), coloured by the Voronoi area per lipid. "After" means after
 embedding and slicing: the build does not equilibrate the coarse-grained membrane.*
 
@@ -93,18 +93,18 @@ the cell is not cut. The cut is made lipid by lipid:
    up to 0.5 nm (never past the 0.5 nm minimum margin) in steps of 0.1 nm, to the offset whose lipid counts best match the
    reference leaflet density and composition. Centred is the default because on the 18 bundled 50 us frames (GCGR complex)
    the construction deviation of section 4 is smaller with the centred window (median 0.94 %, 95th percentile 2.71 %,
-   largest 3.58 %) than with the search (1.27, 3.71, 4.13 % on the 17 frames it completes; on GPR139_Membrane5 it
+   largest 3.58 %) than with the search (1.27, 3.71, 4.13 % on the 17 frames it completes; on GPR139 (Run 5) it
    reaches +5.5 % in the lower leaflet and the build stops), and the search narrows the spread of the whole-cell
    deviation only in the upper leaflet (standard deviation 1.5 against 2.5 %; 2.8 % in the lower leaflet either way). The
    trade-off is in the report: the centred slices of eight frames sit 6-17 % below the whole embedded cell in the lower
    leaflet (PASS WITH WARNINGS on representativeness), where the search gave construction warnings above 3 % on five
-   frames (GPR139_Membrane7, GPR139_Membrane9, KOR_Membrane3, KOR_Membrane4, KOR_Membrane7; 3.5-4.1 %);
+   frames (GPR139 (Run 7), GPR139 (Run 9), κ-opioid receptor (Run 3), κ-opioid receptor (Run 4), κ-opioid receptor (Run 7); 3.5-4.1 %);
 6. the new periodic seam is relaxed in place at the coarse-grained level: a short steepest descent pushes apart
    beads of different lipids that only the cut brought within 0.30 nm of each other, with the complex as a fixed
    repulsive wall, every bead held near its position and every lipid held in shape by intramolecular distance
    restraints. Pairs that were already that close in the source frame are data and are left alone. Only a lipid
    still in a hard-core overlap (< 0.15 nm) afterwards is removed; on the 18 bundled 50 us frames none was (the seam removed 0 lipids on all of them). The
-   relaxation moves 42-56 % of the lipids by 0.016-0.028 nm on average and 0.39 nm at most; 13 frames reach the 400-step cap, the five that converge (GPR139_Membrane4, GPR139_Membrane9, KOR_Membrane3, KOR_Membrane5, KOR_Membrane7) take 122-396 steps.
+   relaxation moves 42-56 % of the lipids by 0.016-0.028 nm on average and 0.39 nm at most; 13 frames reach the 400-step cap, the five that converge (GPR139 (Run 4), GPR139 (Run 9), κ-opioid receptor (Run 3), κ-opioid receptor (Run 5), κ-opioid receptor (Run 7)) take 122-396 steps.
 
 ### Why whole-lipid anchoring
 
