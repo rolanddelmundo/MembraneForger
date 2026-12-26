@@ -21,6 +21,9 @@
   keeps `membrane.pdb` at the top level; `solvate` is the `--membrane` entry by name; `check` is `--check`; `equilibration` runs
   `membraneforger.equilibration`. A command line without a command word is a `build`, so earlier command lines still work. `--help`
   names the program `membraneforger` (it said `membraneforger.py`) and `--version` prints the version.
+- **`CYSM`, the methyl ester of the S-geranylgeranyl cysteine, is a supported residue.** It is the processed C terminus of Ggamma. The
+  E/Z check already knew the name, but the force field had no entry for it and the input check stopped. The entry is `CYSG` with the
+  CHARMM36 methylated C terminus (`PRES CT1`): no new parameters, net charge 0. A chain ending in `CYSM` takes the `None` C terminus.
 - **`--membrane` (solvate) judges its input as a backmapped membrane is judged.** It stopped on any membrane contact inside the
   LJ limit, while a build lets such contacts go into minimization unless `membrane_overlap_before_em` is `stop` (the check after
   EM decides); the `membrane.pdb` of a `backmap` command therefore could not be solvated (a GCGR test: ARG13 against a cholesterol

@@ -67,6 +67,6 @@ their CHARMM names, and anything else without a topology.
 ## Covalently attached groups
 
 A group bonded to the protein (a prenyl, palmitoyl or myristoyl chain, a lipidated lysine) is not a ligand but a
-modified residue, which `pdb2gmx` must know. The bundled ones are `CYSG`, `CYSP`, `GLYP`, `KTZ`, `KRT` and `KSM`
+modified residue, which `pdb2gmx` must know. The bundled ones are `CYSG`, `CYSM`, `CYSP`, `GLYP`, `KTZ`, `KRT` and `KSM`
 ([Advanced options](advanced.md#lipidated-residues)). Another modified residue needs an RTP entry in `charmm36.ff/merged.rtp`
 and hydrogens in `merged.hdb`; see `topology.add_lipidated_residue` for how the bundled ones are added.
