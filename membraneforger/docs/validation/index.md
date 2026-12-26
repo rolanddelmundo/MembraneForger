@@ -30,7 +30,7 @@ log.
 
 The final system has 197,829 atoms: 44,798 waters, 271 Na<sup>+</sup> and 122 Cl<sup>-</sup>, net charge 0. Leaflet
 areas per lipid stay within 0.2 &Aring;<sup>2</sup> from the slice to the minimized system (45.4 / 41.0 &Aring;<sup>2</sup>
-after slicing, 45.3 / 40.8 &Aring;<sup>2</sup> after minimization), and the receptor tilt moves from 65.29&deg; to 64.80&deg;.
+after slicing, 45.3 / 40.8 &Aring;<sup>2</sup> after minimization).
 The audit reports three warnings worth reading: a few sugar and inositol ring chairs outside their restraints (GM3 4 of
 45, PIP2 1 of 24) and three backbone residues that moved more than 60&deg; (no backbone restraints were used).
 

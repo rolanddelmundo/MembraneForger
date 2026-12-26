@@ -13,7 +13,7 @@ run after backmapping and minimization.
 
 The backmapped membrane (`membrane.pdb`) and the minimized system (`em.gro`) are measured with the atomistic
 anchors: leaflet lipid counts and Voronoi APL (reported against the embedded reference, not graded across
-resolutions), thickness (PASS within 10 %, WARNING to 15 %), tilt (2 / 5 degrees) and depth (1 / 2.5 A), tail
+resolutions), thickness (PASS within 10 %, WARNING to 15 %), TM helix tilt (change of 2 / 5 degrees) and depth (1 / 2.5 A), tail
 interdigitation (the overlap of the two leaflets' tail z-density profiles; the minimized value is graded against the
 backmapped one, 10 / 20 %), and on `em.gro` the Z-density profiles and the core hydration: water oxygens within
 0.8 nm of the midplane that are not within 0.5 nm of a protein heavy atom, as a percentage of the bulk water density
@@ -103,7 +103,7 @@ python -m membraneforger.equilibration --out BUILD_DIR --energy ener.xvg --frame
 ```
 
 Convergence (gate 3): box area and volume come from the energy file; APL per leaflet, thickness, core hydration,
-protein tilt and depth from the frames. A series passes when its drift over the final window (the last half of the run)
+TM helix tilt and depth from the frames. A series passes when its drift over the final window (the last half of the run)
 is below 1 % of the window mean and the first-half / second-half means of the whole series differ by less than 2 % of
 its mean (definitions in 5.13); WARNING to 3 / 5 %; FAIL beyond or when the block means are monotonic with more than 1 % drift; block standard
 errors are reported. Core hydration is the exception: its counts are too small for a drift fit, so it is graded by occupancy (the mean
@@ -189,8 +189,9 @@ protein [rdf]              protein heavy atom within 0.6 nm of the leaflet's med
                            at headgroup depth); A(<R) and A_open are areas on a 0.05 nm grid, A_open the part farther
                            than 0.3 nm from that cross-section (not the Voronoi A_acc). First-shell value: R = 1.0 nm
 thickness                  D_HH = median z(upper anchors) - median z(lower anchors), non-sterol lipids
-protein tilt               theta = arccos |e_z|, e = leading eigenvector of the covariance of the protein atoms within
-                           1.5 nm of the midplane
+TM helix tilt              theta = arccos e_z, e = normalized mean of the unit axes (pointing up, e_z >= 0) of the transmembrane
+                           helices; a helix axis is the leading eigenvector of the covariance of its C-alpha atoms; the
+                           helices are chosen once, in the reference structure (5.6)
 core water                 C = 100 * [N_free / (2 h A_xy)] / rho_bulk,  h = half-height of the core, N_free = core waters
                            not associated with the protein, rho_bulk = bulk water number density
 core water [trajectory]    level = mean of C over the frames, graded like one frame (PASS <= 1 %, WARNING <= 5 %, FAIL beyond);

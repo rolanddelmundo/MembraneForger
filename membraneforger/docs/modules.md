@@ -26,7 +26,7 @@ python -m membraneforger solvate --membrane aa.pdb ...     # from an assembled p
 | `slicing.py` | `BOX = auto`: PBC-aware, anchor-based, whole-lipid crop of the coarse-grained membrane to the complex plus a buffer (offset search, seam relaxation) before backmapping; also applies a `--box` x and y |
 | `packing.py` | periodic Voronoi area per lipid, global and species APL, composition, equal-window distributions |
 | `rdf.py` | lateral headgroup RDFs per leaflet and their comparison |
-| `structure_metrics.py` | bilayer thickness, protein tilt and depth, Z-density profiles, core hydration, tail interdigitation |
+| `structure_metrics.py` | bilayer thickness, TM helix tilt and depth, Z-density profiles, core hydration, tail interdigitation |
 | `trajectory.py` | convergence, S_CD order parameters, MSD and diffusion, K_A, leaflet tension (gates 3 and 4) |
 | `qc.py` | the metric record and the PASS / WARNING / FAIL / INSUFFICIENT SAMPLING classification |
 | `contacts.py` | force-field-aware contact validator and bond-crossing detector (gate 2 and the build's contact gates) |

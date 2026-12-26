@@ -19,7 +19,7 @@ complex, so the same code measures the coarse-grained and the atomistic stages. 
 | Composition / leaflet asymmetry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Z-density / core hydration | | | | | ✓ | ✓ | ✓ |
 | Tail interdigitation | | | | ✓ | ✓ | ✓ | ✓ |
-| Protein tilt / insertion depth | ✓ | ✓ | ✓ (diagnostic) | ✓ | ✓ | ✓ | ✓ |
+| TM helix tilt / insertion depth | ✓ | ✓ | ✓ (diagnostic) | ✓ | ✓ | ✓ | ✓ |
 | Tail order S_CD | | | | | | ✓ | ✓ |
 | Area / volume convergence | | | | | | ✓ | ✓ |
 | Lateral diffusion, K_A, leaflet tension | | | | | | | ✓ |
@@ -168,12 +168,27 @@ Per-lipid areas are written to `membrane_validation_lipids.tsv`.
 ## 5.6 Bilayer thickness and protein orientation
 
 Thickness is the distance between the median anchor z of the two leaflets (non-sterol lipids), plus a 1 nm local
-map whose spread is reported. Protein orientation is the tilt of the principal axis of the complex's heavy atoms
-within 1.5 nm of the midplane, its insertion depth (mean z of those atoms relative to the midplane) and an inversion
-flag. Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
+map whose spread is reported. Protein orientation is the TM helix tilt, the insertion depth (mean z of the heavy atoms
+within 1.5 nm of the midplane, relative to the midplane) and an inversion flag. The TM helix tilt is the angle from z of the
+mean axis of the transmembrane helices. Helices are found from the C-alpha trace alone (no chain labels, no database): a
+run of regular helical residues (C-alpha i to i+3 within 0.45-0.55 nm and i to i+4 within 0.54-0.66 nm; runs up to 8 residues
+apart that point within 37 degrees of each other are joined, so a proline-kinked helix stays one helix), cut to the part within
+2.0 nm of the midplane, with at least 10 residues spanning at least 1.2 nm along z. A G protein or a peptide on the membrane
+surface has no such helix and is left out without being named. Each helix axis is the leading eigenvector of the covariance
+of its C-alpha atoms, pointed up; the unit axes are averaged and the angle of the mean to z is the tilt (antiparallel
+helices therefore add up instead of cancelling). The helices are chosen once, in the embedded structure, and the same
+residues are measured at every later stage, so a change between stages is movement of the protein and never a different
+selection; if a later stage has different residues the tilt is not measured (INSUFFICIENT SAMPLING, with the reason). A
+protein without a helix of that kind (a beta barrel, a surface protein) has no tilt and says so; a single-pass protein
+has the tilt of its one helix, with N = 1 helix in the record. The coarse-grained frame has no all-atom C-alpha trace, so
+its protein tilt is not measured. The three incretin builds of 26 December 2026 read 9.1 / 6.3 / 7.4 degrees at the embedded stage (GLP1R_MGLP,
+GCGR_MGCG, GIPR_MGIP; seven helices each, one structure each); a fit over the GPCRdb helix boundaries instead gives
+11.9 / 7.9 / 11.1, because a kinked, outward-swung TM6 contributes only its intracellular half to the first. Treat the
+absolute value as good to a few degrees; stage-to-stage changes cancel most of that, since the same residues are used.
+Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
 rounding; they are reported at the slice stage as diagnostics (NOT RUN, deviation 0.0) and graded where they can change,
-across backmapping and minimization (tilt 2 / 5 degrees, depth 1 / 2.5 A). In the 50 us KOR example embedding changes thickness by 0.1 %
+across backmapping and minimization (TM helix tilt 2 / 5 degrees, depth 1 / 2.5 A; on the three incretin builds backmapping does not move the protein and minimization changes the tilt by 0.00-0.17 degrees: 0.00-0.02 in a rebuild of all three, up to 0.17 recalculated on the earlier outputs). In the 50 us KOR example embedding changes thickness by 0.1 %
 (42.58 to 42.61 A) and slicing by -2.0 % (41.74 A, PASS; -1.7 % with the offset search). An earlier version of the report dropped this
 slice-stage thickness record: its merge with the gate's own records compared metric names across all stages, so the
 `bilayer thickness` of the CG frame and of the embedded membrane hid the slice's. It is now compared with the gate's records only.

@@ -785,7 +785,7 @@ def write_markdown(record: dict) -> str:
              "cross-resolution APL and RDF are reported in the stage table, not graded.\n",
              "## 3. Equilibration convergence (gate 3)\n",
              "Not part of the build: run `python -m membraneforger.equilibration` on the equilibration trajectory (box series, frames) to "
-             "grade area/volume/APL/thickness convergence, core hydration, protein tilt and depth, and tail order; the results are "
+             "grade area/volume/APL/thickness convergence, core hydration, TM helix tilt and depth, and tail order; the results are "
              "appended here.\n",
              "## 4. Equilibrium physical validation (gate 4)\n",
              "Lateral diffusion, area compressibility K_A and leaflet tension need a restraint-free production window; same tool, "

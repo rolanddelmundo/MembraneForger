@@ -14,7 +14,7 @@ A build runs nine steps. Four of them are checks (gold) that stop the build with
 |---|---|---|
 | Frame check (gate 0) | the coarse-grained membrane on its own: periodicity, area per lipid, composition, thickness, packing | `membrane_validation.md` |
 | Embedding | that the protein's pocket in the membrane is empty after lipids are pushed aside | `membranebuilder.log` |
-| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness, protein tilt | `membrane_validation.md` |
+| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness, TM helix tilt | `membrane_validation.md` |
 | All-atom check (gate 2) | the backmapped membrane and then the minimized system: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log`, `audit.json` |
 
 `em.gro` is written only when every check passes. After equilibration, `python -m membraneforger.equilibration` grades
