@@ -15,7 +15,7 @@ within 90 degrees of 0. Neither can change in a classical MD run, so one frame d
 Every trans bond is also placed in one of three bands, reported per bond: trans (|dihedral| >= 150), twisted (between 30 and
 150) and cis (<= 30). A bond is refused below 90 degrees (cis, or twisted past half-way); the 90-150 band is reported, not
 refused, because a backmapped membrane starts a few tenths of a percent of its GM3 and PSM amides there. The GLPA amide
-C2S-NF-C1F-C2F has a CHARMM36 torsion of zero force constant, so only its DIHRES row (6 4 56 58) holds it trans in emres.
+C2S-NF-C1F-C2F has a CHARMM36 torsion of zero force constant, so only its DIHRES row (6 4 56 58) holds it trans in emres and em.
 
 Coordinates in a .gro or a PDB with a CRYST1 record may be wrapped into the cell atom by atom (mdrun's wrapping differs
 between builds), so every molecule is first made whole: each atom is moved to the periodic image nearest the previous

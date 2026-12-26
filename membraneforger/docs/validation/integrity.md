@@ -22,7 +22,7 @@ structure cannot tell a transient from a persistent path; the record says so.
 
 The build's own audit of `em.gro` was extended as well. Its dihedral-restraint check reads the DIHRES rows of the
 lipid topologies, and for GM3 (GLPA) those 24 rows cover only the ceramide C2/C3 centres, the C4=C5 bond, the ceramide
-amide C2S-NF-C1F-C2F (held trans during `emres`; its CHARMM36 torsion has no force constant), the three
+amide C2S-NF-C1F-C2F (held trans during `emres` and `em`; its CHARMM36 torsion has no force constant), the three
 ring chairs and sialic acid C7/C8; a sugar carbon with an inverted configuration can sit in a correct chair and pass
 them. The audit therefore also tests, geometrically, all 16 sugar stereocentres (glucose C1-C5, galactose C1-C5,
 sialic acid C2 and C4-C8) and the two ceramide trans bonds of every GM3 with the chirality definitions of
