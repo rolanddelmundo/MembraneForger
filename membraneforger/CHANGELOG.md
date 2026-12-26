@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-- **Restrained minimization stops at Fmax < 1000** (`EMRES_FMAX_TARGET`); the unrestrained `em` that is validated and published
+- **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`, at a force constant of 250 instead of 1000**
+  (`DIHRES_FINAL_EM_FC`). Without them GM3 and PIP2 rings that `emres` had put in the chair could leave it again: on Gemini, 5 of 69
+  rings were out of chair after `em` in one GC8N build and 1 of 97 in another (0 after `emres`). Six other builds, among them
+  GLP1R_MGLP, GCGR_MGCG and GIPR_MGIP, had none out of chair even without the restraints. With them, at 250 or at 1000, no ring was
+  out of chair in any of the 8 builds, wrong configurations and wrong double bonds stayed at 0, and `em` reached Fmax < 500. In
+  these reruns the six clean builds took 9 to 14 `em` steps at 250 and 757 to 3573 at 1000; a later full GCGR_MGCG build at 250 took
+  5754, so a short `em` is usual, not certain. The EM-only backbone restraints share `DIHRES_FC`, so they are at 250 in the final
+  `em` as well, and the Fmax that is validated includes the restraint forces.
+
+- **Restrained minimization stops at Fmax < 1000** (`EMRES_FMAX_TARGET`); the final `em` that is validated and published
   still has to reach Fmax < 500 (`FMAX_TARGET`), and every gate after it is unchanged. On GCGR this cuts `emres` from about 3000 to
   about 1950 steps (about 60 s per build) with all lipid dihedral restraints (inositol and sugar chairs, ceramide amide,
   cis/trans bonds) in range after `em`.
