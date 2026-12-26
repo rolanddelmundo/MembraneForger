@@ -12,7 +12,7 @@ orientation.
 | Tool | Used for |
 |---|---|
 | [Martini 3](https://cgmartini.nl/) | the coarse-grained plasma membranes |
-| [mstool](https://github.com/ksy141/mstool) | backmapping the membrane to all atoms |
+| [mstool](https://github.com/ksy141/mstool) | backmapping the membrane to all atoms; S. Kim, J. Phys. Chem. B 127, 10488 (2023), [doi:10.1021/acs.jpcb.3c05593](https://doi.org/10.1021/acs.jpcb.3c05593) |
 | [CHARMM36 and CHARMM-GUI](https://www.charmm-gui.org/) | the force field and the `--short` equilibration schedule |
 | [CGenFF](https://cgenff.com/) | ligand parameters |
 | [GROMACS](https://www.gromacs.org/) | topology checks, solvation and minimization |

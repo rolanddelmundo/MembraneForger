@@ -12,6 +12,18 @@ references:
   - type: software
     title: "mstool"
     url: "https://github.com/ksy141/mstool"
+  - type: article
+    authors:
+      - family-names: "Kim"
+        given-names: "Siyoung"
+    title: "Backmapping with Mapping and Isomeric Information"
+    journal: "The Journal of Physical Chemistry B"
+    volume: 127
+    issue: 49
+    start: 10488
+    end: 10497
+    year: 2023
+    doi: "10.1021/acs.jpcb.3c05593"
   - type: software
     title: "GROMACS"
     url: "https://www.gromacs.org"
