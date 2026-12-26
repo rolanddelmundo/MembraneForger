@@ -139,8 +139,8 @@
 
     <div class="mf-note">
       <strong>What you get, and what comes next.</strong> MembraneForger stops after <em>energy minimization</em>: atoms are
-      moved to remove clashes, but nothing has moved at temperature yet. Run the included <em>restrained equilibration</em>
-      (six steps, 1.875&nbsp;ns) and then <em>production MD</em> in GROMACS.
+      moved to remove clashes, but nothing has moved at temperature yet. Run the included <em>equilibration</em>
+      (eight steps, 78&nbsp;ns, the last 50&nbsp;ns without restraints) and then <em>production MD</em> in GROMACS.
     </div>
 
     <h2>Why use it</h2>
@@ -217,7 +217,7 @@ membraneforger --check --aa complex.pdb --orient-chain R --nterm-side out --out 
 
     <h2>Good to know</h2>
     <ul class="mf-check mf-limits">
-      <li><b>Minimized is not equilibrated.</b> Run the <a href="equilibration/">restrained equilibration</a> before production MD.</li>
+      <li><b>Minimized is not equilibrated.</b> Run the <a href="equilibration/">equilibration</a> before production MD.</li>
       <li><b>Ligand parameters are your responsibility.</b> MembraneForger uses the topology you provide. Check CGenFF penalty scores before trusting a ligand.</li>
       <li><b>Passing checks is not proof of biology.</b> The checks catch clashes, broken lipids and badly packed membranes. They cannot tell whether the protein model, its protonation states or the ligand pose are right.</li>
     </ul>
