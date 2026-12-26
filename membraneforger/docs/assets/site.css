@@ -39,7 +39,7 @@
                             background: var(--mf-tint); font-weight: 600; font-size: .74rem; color: var(--mf-ink); transition: background .2s; }
 .md-typeset .mf-flow-step:hover { background: #e2f0f4; }
 .mf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--mf-rule); border: 1px solid var(--mf-rule); border-radius: .4rem; overflow: hidden; margin: 1rem 0; }
-.mf-stats > div { background: #fff; padding: .8rem .8rem; }
+.mf-stats > div { background: var(--mf-surface, #fff); padding: .8rem .8rem; }
 .mf-stats p { margin: 0; }
 .mf-stats b { display: block; font-size: 1.15rem; color: var(--mf-accent); line-height: 1.2; }
 .mf-stats span { display: block; font-size: .7rem; color: var(--mf-muted); margin-top: .2rem; line-height: 1.35; }

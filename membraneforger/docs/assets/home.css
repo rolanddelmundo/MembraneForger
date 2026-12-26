@@ -1,4 +1,4 @@
-/* Landing page (overrides/home.html) and the colours every page shares. Light mode only.
+/* Landing page (overrides/home.html) and the colours every page shares. Light and dark (Material's default and slate schemes).
    The landing page spans the whole window: text sits in a centred column (.mf-wrap), and every render breaks out to the
    full width (.mf-bleed), so the membrane systems are shown as large as the screen allows. */
 
@@ -45,7 +45,8 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-home .md-button--primary { background: var(--mf-accent); border-color: var(--mf-accent); color: var(--mf-on-accent); }
 .mf-home .md-button:not(.md-button--primary) { color: var(--mf-accent); border-color: var(--mf-accent); }
 .md-typeset .mf-hero-cmd { margin: 1.4rem 0 0; }
-.md-typeset .mf-hero-cmd code { font-size: .66rem; white-space: pre-wrap; word-break: break-word; }
+.md-typeset .mf-hero-cmd code { font-size: .66rem; white-space: pre-wrap; word-break: normal; overflow-wrap: normal; }
+.mf-nb { white-space: nowrap; }  /* the command wraps between options, never inside one */
 
 .mf-intro h2 { margin-top: 2.4rem; }
 
@@ -185,3 +186,32 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-home .mf-movie--wide .mf-movie-frame img { max-height: calc(100vh - 11rem); }
 .md-typeset .mf-stack figcaption { max-width: var(--mf-col); margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .md-typeset .mf-movie figure { width: 100%; max-width: none; }
+
+/* Dark mode (Material "slate"). Colour tokens are redefined; the renders are opaque white-background JPEGs, so each sits on
+   a deliberate white panel until transparent versions replace them. */
+[data-md-color-scheme="slate"] {
+  --md-hue: 210;
+  --md-primary-fg-color: #16191c; --md-primary-bg-color: #e6e9ec; --md-primary-bg-color--light: #aab1b8;
+  --md-default-bg-color: #16191c; --md-default-fg-color: #e6e9ec; --md-default-fg-color--light: #aab1b8;
+  --md-typeset-color: #d4d9de; --md-typeset-a-color: #6cc3dc;
+  --mf-accent: #5bbcd6; --mf-accent-2: #4ab0c8; --mf-band: #20252a; --mf-rule: #343b42; --mf-muted: #9aa4ad;
+  --mf-ink: #f1f3f5; --mf-text2: #d0d6db; --mf-tint: #1d2a30; --mf-surface: #1b1f23; --mf-on-accent: #0c1215;
+  color-scheme: dark;
+}
+[data-md-color-scheme="slate"] .md-header, [data-md-color-scheme="slate"] .md-tabs { background-color: var(--md-default-bg-color); }
+[data-md-color-scheme="slate"] .md-typeset .mf-pipe li a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-flow-step:hover { background: #24363d; }
+[data-md-color-scheme="slate"] .md-typeset .mf-reqs a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-next a:hover { box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+[data-md-color-scheme="slate"] .mf-home img, [data-md-color-scheme="slate"] .md-typeset p > img:only-child { background: #fff; border-radius: .4rem; }
+[data-md-color-scheme="slate"] .mf-home .mf-hero-media img, [data-md-color-scheme="slate"] .mf-home .mf-movie-frame img { padding: .4rem; box-sizing: border-box; }
+[data-md-color-scheme="slate"] .md-typeset pre > code { background: #1d2227; }
+[data-md-color-scheme="slate"] .md-typeset :not(pre) > code { background: #262c32; }
+[data-md-color-scheme="slate"] .md-typeset .mf-chips span { border-color: #2f4750; }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th { background: var(--mf-band); }
+[data-md-color-scheme="slate"] .mf-lightbox { background: rgba(14,17,20,.97); }
+[data-md-color-scheme="slate"] .mf-lightbox::backdrop { background: rgba(14,17,20,.9); }
+[data-md-color-scheme="slate"] .mf-lightbox img { background: #fff; border-radius: .4rem; }
+[data-md-color-scheme="slate"] .mf-home .md-button--primary { color: var(--mf-on-accent); }
+/* The movie text sits on the (white) frame beside the system, so it keeps dark ink while the frame is an opaque panel. */
+@media screen and (min-width: 60.01em) {
+  [data-md-color-scheme="slate"] .mf-movie:not(.mf-movie--wide) .mf-movie-text { --mf-ink: #1a1a1a; --mf-text2: #333; --mf-muted: #5c6670; color: #333; }
+}

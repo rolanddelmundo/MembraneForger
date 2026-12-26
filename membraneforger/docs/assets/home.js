@@ -96,6 +96,7 @@
         frames = []; shown = 0;
         for (var i = 0; i < count; i++) {
           var im = new Image(), u = safeImage(dirs[k] + name(i));
+          im.onload = onScroll;
           if (u) im.src = u;
           frames.push(im);
         }
@@ -110,23 +111,48 @@
     } else { tryDir(0); }
   }
 
-  var ticking = false;
+  /* Scroll handling reads no layout per frame: the page height and the movie's position are measured on load and resize
+     (and when the page height changes), so a scroll event only reads window.scrollY and writes the progress bar and
+     the movie frame. */
+  var ticking = false, vh = 0, maxScroll = 0, movieTop = 0, movieH = 0;
+  function measure() {
+    vh = window.innerHeight;
+    maxScroll = Math.max(root.scrollHeight - vh, 0);
+    if (movie) {
+      var r = movie.getBoundingClientRect();
+      movieTop = r.top + window.scrollY;
+      movieH = r.height;
+    }
+  }
+  /* The frame to show: the wanted one if it has loaded, otherwise the nearest loaded one (a fast jump down the page
+     must not leave a stale frame on screen). */
+  function pick(k) {
+    for (var d = 0; d < frames.length; d++) {
+      var lo = k - d, hi = k + d;
+      if (lo >= 0 && frames[lo].complete && frames[lo].naturalWidth) return lo;
+      if (hi < frames.length && frames[hi].complete && frames[hi].naturalWidth) return hi;
+    }
+    return -1;
+  }
   function update() {
     ticking = false;
-    var vh = window.innerHeight, max = root.scrollHeight - vh;
-    bar.style.transform = "scaleX(" + (max > 0 ? clamp(window.scrollY / max) : 0) + ")";
+    var y = window.scrollY;
+    bar.style.transform = "scaleX(" + (maxScroll > 0 ? clamp(y / maxScroll) : 0) + ")";
     if (movie && movieImg) {
-      var m = movie.getBoundingClientRect();
-      var mp = clamp(-m.top / Math.max(m.height - vh, 1));
-      movie.style.setProperty("--mf-mp", mp.toFixed(4));
+      var mp = clamp((y - movieTop) / Math.max(movieH - vh, 1));
+      movie.style.setProperty("--mf-mp", mp.toFixed(3));
       if (frames.length) {
-        var k = Math.min(frames.length - 1, Math.round(mp * (frames.length - 1)));
-        if (k !== shown && frames[k].complete && frames[k].naturalWidth) { movieImg.src = frames[k].src; shown = k; }
+        var k = pick(Math.min(frames.length - 1, Math.round(mp * (frames.length - 1))));
+        if (k >= 0 && k !== shown) { movieImg.src = frames[k].src; shown = k; }
       }
     }
   }
   function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
+  function remeasure() { measure(); onScroll(); }
+  window.addEventListener("resize", remeasure);
+  window.addEventListener("load", remeasure);
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(root);
+  measure();
   update();
 })();
