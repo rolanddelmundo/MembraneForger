@@ -51,7 +51,7 @@ orientation the membrane normal is +z, the bilayer midplane is at z = 0 and the 
 
 - **`--orientation none`.** The input is used as given and must already have its membrane normal along z (as from
   OPM or CHARMM-GUI). The bilayer centre is found by a hydrophobic-belt search over the whole protein, which a domain
-  with a hydrophobic surface can pull off the helix; `--bilayer-z` sets it explicitly. `--orient-residues` then names
+  with a hydrophobic surface can pull off the helix; `--bilayer-z-nm` sets it explicitly. `--orient-residues` then names
   the embedded segment instead (no PPM, no `--nterm-side`): the bilayer centre is the midpoint of that segment's CA z
   range, and protein CA outside it within 15 Å of that centre are listed (`WARN`). `--nterm-side`, when given, is
   checked on the anchor chain's own N terminus relative to that centre; the wrong side stops the build.
@@ -152,7 +152,7 @@ periodic image of its anchor falls in the window. The window may shift by up to 
 preserves the source's lipid density and composition when `--slice-offset-search` is given (the default window is centred on the complex), and the new periodic seam
 is relaxed in place at the coarse-grained level instead of deleting lipids.
 
-`--box-nm X Y Z` (nm) sets the box instead. x and y may only be smaller than the membrane patch; z must leave the default
+`--box-nm X Y Z` (nm) sets the box instead. x and y may be at most the membrane patch (an axis as wide as the patch is kept whole); z must be at least the automatic height, that is leave the default
 water padding (2.25 nm above the highest and below the lowest atom). A z too short for the complex is refused before backmapping.
 
 The automatic z is the full extent of the complex and membrane plus the padding at both ends, so a receptor that reaches
@@ -254,7 +254,7 @@ contact. The exclusions appear in the build log and in `run_manifest.json` (`exc
 ## Using MembraneForger from Python
 
 `membraneforger/examples/build_from_python.py` shows how to call the build from Python, and
-[modules.md](modules.md) maps each module to its role.
+[modules.md](modules.md) maps each module to its role. A `Session` built in Python orients nothing by default (its `orientation` is `OrientationRequest(mode="none")`: the input must already have its membrane normal along z); pass `orientation=` to orient as the command line does.
 
 ## Ligands during minimization
 

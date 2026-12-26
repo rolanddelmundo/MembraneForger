@@ -39,8 +39,8 @@ at Fmax 20878 kJ/mol/nm on a DOPC carbon 2.4 A from a POPC carbon, unchanged thr
 the start-contact check only look at lipids against the solute, so the build also tests the structure the way
 GROMACS sees it (`membraneforger/contacts.py`): every non-bonded pair (different molecules, or the same molecule more
 than `nrexcl` bonds apart) against `contact_rmin_fraction` (0.6) of its own Lennard-Jones Rmin, taken from the NBFIX
-table or the combination rule, hydrogens included, under periodic boundaries; and every pair of bonds of two molecules
-for a crossing (closest approach below `bond_crossing_nm`, 0.12, inside both bonds). At 0.6 Rmin the repulsion of a
+table or the combination rule (2 or 3; a topology with combination rule 1 is refused), hydrogens included, under periodic boundaries; and every pair of bonds of two molecules
+for a crossing (closest approach below `bond_crossing_nm`, 0.12, at points at least 0.1 of a bond length from either atom of both bonds: closer to an atom it is a contact, not a crossing). At 0.6 Rmin the repulsion of a
 heavy-atom pair is thousands of kJ/mol/nm, while hydrogen bonds and packed tails stay above about 0.7 Rmin. Pairs of
 two solvent molecules are not judged: `gmx genion` puts an ion on a water's site, whose neighbours then sit at
 water-water distances (0.6-0.7 of the chloride-oxygen Rmin), and a free water or ion relaxes in the first EM steps; a
@@ -50,7 +50,7 @@ start has 20 to 600 membrane pairs below 0.6 Rmin and up to 30 crossings at this
 them; `membrane_overlap_before_em = "stop"` refuses
 the seed and finally the build instead), the water and ion placement (a
 water is dropped, an ion placement retried, when any of its atoms is inside the limit of a protein, ligand or lipid
-atom), `solv_ions.gro` before EM (a solvent finding stops the build; a membrane finding or crossing only when `membrane_overlap_before_em` is `stop`), and `em.unverified.gro`
+atom; a water inside the bilayer core, other than a cavity water, is also dropped, and an ion that lands in the bilayer is placed again), `solv_ions.gro` before EM (a solvent finding stops the build; a membrane finding or crossing only when `membrane_overlap_before_em` is `stop`), and `em.unverified.gro`
 after EM (nothing may remain). Every gate's findings are written to `contacts.json`,
 by stage, and an Fmax failure names the culprit's element, its force-field overlaps before and after EM and the stage a
 lipid first clashed in (`em_clash_trace.json`).
@@ -112,21 +112,21 @@ per frame; with less, a passing level is INSUFFICIENT SAMPLING. S_CD profiles pe
 REFERENCE NEEDED unless a matched profile is supplied (then RMSE 0.03 / 0.05).
 
 Gate 4 uses the production fraction only: lateral diffusion from the drift-corrected x, y MSD of the anchors
-(reported only when alpha, the log-log slope of MSD against lag, is in 0.9-1.1 and the linear fit of MSD against lag has R^2 >= 0.98, both over lags between 20 % and 50 % of the longest lag; WARNING for alpha in 0.8-0.9 or 1.1-1.2;
-otherwise "not in a diffusive regime"), K_A from the equilibrium area fluctuations with a block-bootstrap
+(PASS when alpha, the log-log slope of MSD against lag, is in [0.9, 1.1] and the linear fit of MSD against lag has R^2 >= 0.98, both over lags between 20 % and 50 % of the longest lag; WARNING for alpha in [0.8, 0.9) or (1.1, 1.2], whatever R^2;
+otherwise INSUFFICIENT SAMPLING, "not in a diffusive regime", never FAIL), K_A from the equilibrium area fluctuations with a block-bootstrap
 uncertainty (relative uncertainty above 40 % is INSUFFICIENT SAMPLING), and the leaflet tensions from a lateral
 pressure profile (`gamma = 0.1 * sum (P_N - P_L) dz` in mN/m for each side of the midplane; the difference passes within 5 mN/m,
 warns to 10, fails beyond when the uncertainty supports it; a single leaflet above 10 mN/m is flagged). Without a
-matched reference D and K_A are REFERENCE NEEDED: a universal target is not enforced. All these thresholds live in
+matched reference D and K_A are REFERENCE NEEDED once their own sampling grade passes (a poorly sampled one keeps its WARNING or INSUFFICIENT SAMPLING): a universal target is not enforced. All these thresholds live in
 `membraneforger/trajectory.py` (`TENSION_THRESHOLDS_MN_PER_M`) and `membraneforger/membrane_report.py` so they can
 be revised as reference systems accumulate.
 
 ## 5.10 Overall status
 
-PASS when every graded record passes; PASS WITH WARNINGS when nothing fails but something warns, is poorly sampled
-by design (rare species) or lacks a reference; FAIL when any record fails (a broken or
+PASS when every graded record passes; PASS WITH WARNINGS when nothing fails but something warns
+or lacks a reference (species with too few molecules are not graded and are marked "few"); FAIL when any record fails (a broken or
 duplicated lipid, a water column through the core, a clearly non-converged series, ...); INSUFFICIENT SAMPLING when
-nothing is wrong but a required equilibrium quantity could not be classified. A build stops at the slice gate when
+nothing fails but a record is INSUFFICIENT SAMPLING or a required quantity is missing or could not be classified. A build stops at the slice gate when
 the composition, the RDF or the integrity of the slice fails and `--apl-validate yes` (the default); a leaflet area per lipid outside its range
 is flagged as an outlier and does not stop it.
 
@@ -135,7 +135,7 @@ is flagged as an outlier and does not stop it.
 `membrane_validation_apl.png` (global APL by leaflet and stage, with the old rule's estimate as a dashed line),
 `membrane_validation_species.png` (median and interquartile range of the per-lipid areas per species, leaflet and
 stage, N on every bar), `membrane_validation_rdf.png` (embedded against sliced headgroup g(r), all-atom curves
-dashed), `membrane_validation_composition.png` (counts and mole percent per species and leaflet). Areas are in A^2,
+dashed), `membrane_validation_composition.png` (counts and mole percent per species and leaflet) and `membrane_validation_protein_density.png` (lipid density near the protein). Areas are in A^2,
 distances in A.
 
 ## 5.12 Lateral RDF

@@ -7,7 +7,7 @@ How the complex goes into the coarse-grained frame, and how the membrane is cut 
 With a bundled membrane (or `--embed`) the oriented complex is placed where the frame's own receptor was (or, with
 `--embed-site free`, on the unbroken bilayer away from it; see below), its
 bilayer centre on the midplane found between the two PO4 planes (an oriented complex has it at z = 0; with
-`--orientation none` it is `--bilayer-z`, else the midpoint of the CA z range of the segment `--orient-residues`
+`--orientation none` it is `--bilayer-z-nm`, else the midpoint of the CA z range of the segment `--orient-residues`
 names, else the hydrophobic-belt search), and room is made for it (`embed_complex`). With
 your own frame of the same complex the all-atom structure is fitted onto the frame's coarse-grained protein instead
 and nothing is removed.
@@ -95,9 +95,9 @@ the cell is not cut. The cut is made lipid by lipid:
    trade-off is in the report: the centred slices of eight frames sit 11.4-16.9 % below the whole embedded cell in the lower
    leaflet (PASS WITH WARNINGS on representativeness), where the search leaves eight of 36 leaflets with a construction deviation above 3 %, against six for the centred window;
 6. the new periodic seam is relaxed in place at the coarse-grained level: a short steepest descent pushes apart
-   beads of different lipids that only the cut brought within 0.30 nm of each other, with the complex as a fixed
+   beads of different lipids that only the cut brought within 0.40 nm of each other (until none is closer than 0.30 nm), with the complex as a fixed
    repulsive wall, every bead held near its position and every lipid held in shape by intramolecular distance
-   restraints. Pairs that were already that close in the source frame are data and are left alone. Only a lipid
+   restraints. Pairs that were already within 0.40 nm in the source frame are data and are left alone. Only a lipid
    still in a hard-core overlap (< 0.15 nm) afterwards is removed; on the 18 bundled 50 us frames none was (the seam removed 0 lipids on all of them). The
    relaxation moves 51-60 % of the lipids by 0.017-0.031 nm on average and 0.45 nm at most; 10 frames reach the 400-step cap, the eight that converge (GPR139 (Run 4), GPR139 (Run 6), GPR139 (Run 9), κ-opioid receptor (Run 1), κ-opioid receptor (Run 2), κ-opioid receptor (Run 5), κ-opioid receptor (Run 8), κ-opioid receptor (Run 9)) take 116-356 steps.
 

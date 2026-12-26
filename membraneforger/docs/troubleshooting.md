@@ -1,6 +1,6 @@
 # Troubleshooting
 
-When a build stops, `membranebuilder.log` holds an `ERROR:` line, and the first one names the stage that failed.
+When a build stops, `membranebuilder.log` holds an `ERROR:` line, and the first one that stopped the build names the stage that failed.
 Read the `WARN:` lines just before it too. Nothing is deleted on failure: the intermediates are in `<out>/int/` and
 the stage is recorded in `run_manifest.json` (`error.stage`).
 
@@ -11,8 +11,9 @@ the stage is recorded in `run_manifest.json` (`error.stage`).
 | `CHECK:` | a stage starts and its checks run |
 | `PASS:` | a check succeeded |
 | `WARN:` | something to review; the build continues |
-| `ERROR:` | a check failed; the build stopped |
+| `ERROR:` | a check failed; the build stopped (the one exception: a slice leaflet area change above 10 %, logged as `OUTLIER` at `ERROR` while the build continues) |
 | `INFO:` | a measurement or a count |
+| `DEBUG:` | detail written to the log file only, not printed |
 
 Running `membraneforger --check` with the same options before a build catches most of the failures below in seconds.
 
@@ -48,10 +49,15 @@ Running `membraneforger --check` with the same options before a build catches mo
 | `inputs` | the input file named in the message |
 | `orient` | `orientation_report.json`, the chains of your input, and the PPM transcript in the log |
 | `slice`, `slice_check`, `membrane_check` | `membrane_validation.md`, `membrane_validation.json`, the slice report in `run_manifest.json` |
+| `cg_check` | `membrane_validation.md` and `membrane_validation.json` (CG frame records); `--cg-validate no` only reports them |
+| `classify`, `mapping` | the residue and bead names of the coarse-grained input listed in the message; `aa_cg_mapping.tsv` if written |
 | `mstool`, `backmap` | the mstool transcript at the end of the log and `int/work/mstool/` |
-| `topology` | the `pdb2gmx` transcript in the log |
+| `assemble`, `structure` | `int/work/membrane_aa.tsv`, `int/membrane.pdb` |
+| `topology`, `box`, `index` | the `pdb2gmx` transcript in the log and `int/work/topology_*/`; `int/prot-memb.pdb`; `topol.top` |
+| `rings`, `contacts` | `ring_piercing.json`; `contacts.json` (every force-field contact and bond crossing, by stage) |
 | `solvate`, `ions` | `int/boxed.gro` or `int/solv.gro`, and the GROMACS transcript in the log |
-| `minimize`, `validate` | `int/em.log`, `int/em.unverified.gro`, `em_clash_trace.json` |
+| `minimize`, `validate`, `publish` | `int/em.log`, `int/em.unverified.gro`, `em_clash_trace.json` |
+| `backbone` | `backbone_check.json` and `int/em.unverified.gro` |
 | `audit` | `audit.json` |
 
 ## Checking a finished build

@@ -156,7 +156,7 @@ so a difference of a few percent in their mean carries no weight.
 
 The species table (and `membrane_validation_species.png`) lists, per stage, leaflet and species: N, mean, median,
 SD and head-plane area of the per-lipid Voronoi cells, the mole fraction, and the change against the reference.
-In the KOR build the well-sampled species (N >= 30) change by -15.2 to +3.2 % between the embedded membrane and
+In the KOR build the well-sampled species (here N >= 30; the code marks "few" only below 10) change by -15.2 to +3.2 % between the embedded membrane and
 the slice (largest: lower CHOL -15.2 %, N = 50; upper DOPC +3.2 %, N = 45), a wider spread than the global check; upper DOPE, with 7
 molecules, moves by +1.0 % and is marked. Cholesterol's cell (38.5 A^2 in the upper leaflet, 33.2 in the lower) is at the low end
 of a phospholipid's (38-61 A^2 for N >= 10) because its anchor shares the plane with the phosphates it sits between;
