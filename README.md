@@ -128,11 +128,12 @@ backmapping and minimization, and the thresholds, are described in the
 
 ## After the build: equilibration
 
-`em.gro` is minimized, not equilibrated. `membraneforger/mdp/` holds the six restrained equilibration steps and a
-production template that set every restraint switch the topology expects, and a script that runs them:
+`em.gro` is minimized, not equilibrated. `membraneforger/mdp/` holds the equilibration steps and a production template
+that set every restraint switch the topology expects, and a script that runs them:
 
 ```bash
-bash membraneforger/mdp/run_equilibration.sh my_build        # 1.875 ns in six steps, then step7_production.tpr
+bash membraneforger/mdp/run_equilibration.sh my_build          # 78 ns Nose-Hoover protocol, then md200.tpr
+bash membraneforger/mdp/run_equilibration.sh --short my_build  # 1.875 ns in six steps, then step7_production.tpr
 ```
 
 [Equilibration](membraneforger/docs/equilibration.md) explains the schedule and the restraint macros. Afterwards,

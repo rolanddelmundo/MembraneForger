@@ -103,6 +103,6 @@ MF="$(python -c 'import membraneforger, os; print(os.path.dirname(membraneforger
 bash "$MF/mdp/run_equilibration.sh" build
 ```
 
-This runs six restrained steps (1.875 ns) and writes the production input. After a production run,
+This runs the 78 ns Nose-Hoover protocol (`--short` before the build directory: six steps, 1.875 ns) and writes the production input, `md200.tpr`. After a production run,
 `membraneforger equilibration` grades box convergence, area per lipid, thickness and hydration. See
 [Equilibration](equilibration.md).

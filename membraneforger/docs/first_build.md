@@ -96,7 +96,7 @@ sit in the receptor's binding site as in the input, and there should be no water
 
 ## 4. Equilibrate
 
-`em.gro` is minimized, not equilibrated. To run the six restrained steps (1.875 ns):
+`em.gro` is minimized, not equilibrated. To run the default 78 ns Nose-Hoover protocol (add `--short` before the build directory for the 1.875 ns schedule):
 
 ```bash
 MF="$(python -c 'import membraneforger, os; print(os.path.dirname(membraneforger.__file__))')"

@@ -13,7 +13,7 @@ orientation.
 |---|---|
 | [Martini 3](https://cgmartini.nl/) | the coarse-grained plasma membranes |
 | [mstool](https://github.com/ksy141/mstool) | backmapping the membrane to all atoms |
-| [CHARMM36 and CHARMM-GUI](https://www.charmm-gui.org/) | the force field and the equilibration schedule |
+| [CHARMM36 and CHARMM-GUI](https://www.charmm-gui.org/) | the force field and the `--short` equilibration schedule |
 | [CGenFF](https://cgenff.com/) | ligand parameters |
 | [GROMACS](https://www.gromacs.org/) | topology checks, solvation and minimization |
 | [OPM and PPM 3.0](https://opm.phar.umich.edu/) | membrane orientation |

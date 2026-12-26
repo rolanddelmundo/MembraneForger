@@ -13,7 +13,7 @@ most of it.
 
 ## Is the output ready for production MD?
 
-No. `em.gro` is energy-minimized, not equilibrated. Run the six restrained steps first (1.875 ns, templates included),
+No. `em.gro` is energy-minimized, not equilibrated. Run the equilibration first (the 78 ns Nose-Hoover protocol, or `--short` for 1.875 ns; scripts and templates included),
 then production. See [Equilibration](equilibration.md).
 
 ## Does MembraneForger parameterize my ligand?

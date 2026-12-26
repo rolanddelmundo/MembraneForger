@@ -72,10 +72,18 @@
   directory, each as an OK, WARN, FAIL or INFO line; exit 1 when anything failed, and nothing is written. The Slurm template did part
   of this in shell; the command line now does it for every way of running.
 - **Equilibration templates.** `membraneforger/mdp/` holds `step6.1` to `step6.6_equilibration.mdp` and `step7_production.mdp` (the
-  CHARMM-GUI membrane schedule, 1.875 ns, 310 K, v-rescale/C-rescale, Nose-Hoover/Parrinello-Rahman in production) with the
+  CHARMM-GUI membrane schedule, 1.875 ns, 310 K, v-rescale/C-rescale, Nose-Hoover/Parrinello-Rahman in production; the `--short`
+  option) and the 78 ns Nose-Hoover protocol in `nose_hoover/` (see the next entry), with the
   `define` lines the topology expects (`POSRES_FC_BB/SC/LIPID`, `DIHRES`; never `BBDIHRES`) and the `Protein_LIG MEMB SOL_ION`
-  coupling groups of `index_ini.ndx`, and `run_equilibration.sh BUILD_DIR [GMX] [NTOMP]` runs the six steps restrained to `em.gro`
-  and writes the production tpr. `docs/equilibration.md` explains the schedule and every restraint macro.
+  coupling groups of `index_ini.ndx`, and `run_equilibration.sh [--short] BUILD_DIR [GMX] [NTOMP]` runs them and writes the production tpr. `docs/equilibration.md` explains the schedule and every restraint macro.
+- **Default equilibration is the 78 ns Nose-Hoover protocol.** `run_equilibration.sh BUILD_DIR [GMX] [NTOMP]` now runs the protocol of
+  `mdp/nose_hoover/` at 310 K: a restrained minimization, NVT 0.5 ns with V-rescale, NPT 2.5 ns at 1 fs, then Nose-Hoover and
+  Parrinello-Rahman NPT at 2 fs with position restraints of 5000, 4000, 3000, 2000 and 1000 kJ/mol/nm^2 (5 ns each) and 50 ns without
+  restraints (78 ns in all, 28 ns of it restrained). The files are those of the 65 incretin runs with only no-effect settings and stale
+  comments removed (identical processed topologies); grompp and about 10 ps of every step were tested on a GLP1R_MGLP build, the full
+  78 ns was not run with these files. The six-step 1.875 ns schedule remains as `--short`. The environment variable `MDRUN_FLAGS` passes
+  extra options (for example GPU flags) to every `mdrun`, and finished steps are skipped on a restart. The production input is `md200.tpr`
+  (`md200_nh.mdp`, 200 ns, 2 fs) for the default and `step7_production.tpr` for `--short`; `docs/equilibration.md` describes both.
 - **New documentation for first-time users:** `docs/preparing_inputs.md` (what the all-atom PDB must contain: termini with `OXT` or a
   cap, histidine naming, disulfides, hydrogens and missing atoms, orientation inputs, size against the bundled membranes) and
   `docs/ligands.md` (how to add a topology for a ligand, ion or cofactor; how the ligand is matched to it by bond graph; restraints).
