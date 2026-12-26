@@ -100,6 +100,14 @@
       var sets = smallFirst(split(movie.getAttribute("data-frame-dirs-" + scheme()))).map(function (d) { return { dir: d, ext: ext, opaque: false }; });
       return sets.concat(smallFirst(split(movie.getAttribute("data-frame-dirs"))).map(function (d) { return { dir: d, ext: fext, opaque: true }; }));
     };
+    /* The page ships the light frame 0; in dark mode put the dark one there before the section is reached, so no opaque
+       white frame is ever shown on the dark page. */
+    (function () {
+      var list = split(movie.getAttribute("data-frame-dirs-" + scheme()));
+      var d = list.filter(function (x) { return /960/.test(x); })[0] || list[0];
+      var u = d ? safeImage(d + frameName(0, movie.getAttribute("data-frame-ext") || "webp")) : null;
+      if (u) movieImg.src = u;
+    })();
     var token = 0;
     movieStart = function () {
       var mine = ++token, sets = movieSets();
@@ -110,15 +118,32 @@
         var probe = new Image();
         probe.onload = function () {
           if (mine !== token) return;
+          /* A large set on a slow connection: from how long the first frame took, estimate the whole set, and when it
+             would take over 20 s (or the visitor asked to save data) use the next, smaller set instead. */
+          if (k < sets.length - 1 && !set.checked) {
+            var t = performance.getEntriesByName(probe.src)[0];
+            var slow = false;
+            if (t && t.encodedBodySize && t.duration > 0) slow = count * t.encodedBodySize / (t.encodedBodySize / t.duration) > 20000;
+            var nc = navigator.connection;
+            if (nc && (nc.saveData || /(^|-)2g$|^3g$/.test(nc.effectiveType || ""))) slow = true;
+            if (slow && /1920|3840|wide/.test(set.dir)) { sets[k].checked = true; tryDir(k + 1); return; }
+          }
           movie.classList.toggle("mf-movie--opaque", set.opaque);
           movieImg.src = probe.src;
           frames = []; shown = 0;
-          for (var i = 0; i < count; i++) {
-            var im = new Image(), u = safeImage(set.dir + frameName(i, set.ext));
+          for (var j = 0; j < count; j++) frames.push(new Image());
+          /* Coarse to fine: every 12th frame first, then every 6th, 3rd and the rest. The browser queues the requests in
+             this order, so whenever the visitor scrolls the nearest loaded frame is never far from the wanted one. */
+          var order = [], seen = {};
+          [12, 6, 3, 1].forEach(function (step) {
+            for (var f = 0; f < count; f += step) if (!seen[f]) { seen[f] = 1; order.push(f); }
+          });
+          if (count && !seen[count - 1]) order.splice(2, 0, count - 1);
+          order.forEach(function (f) {
+            var im = frames[f], u = safeImage(set.dir + frameName(f, set.ext));
             im.onload = onScroll;
             if (u) im.src = u;
-            frames.push(im);
-          }
+          });
           update();
         };
         probe.onerror = function () { tryDir(k + 1); };

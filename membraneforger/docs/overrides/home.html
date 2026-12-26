@@ -14,10 +14,6 @@
     still a single light JPEG set, so the wide layout has no dark versions. -#}
 {% set wide = false %}
 {% set wide_large = [("2400", 2400), ("3600", 3600)] %}
-{#- Movie frames. false: the old JPEG frames of the previous worked example (data-frame-dirs below) are used for both colour
-    schemes. true: the WebP sets of the GLP1R_MGLP build, one per colour scheme and size, are used first and the JPEG
-    directories only as a fallback. Set it to true in the commit that adds assets/movie/glp1r_mglp_*/. -#}
-{% set movie_frames = false %}
 {% macro render(name, w, h, alt, sizes="100vw") -%}
 {%- set wd = ("_wide" in name) -%}
 {%- set extra = wide_large if wd else large.get(name, []) -%}
@@ -166,14 +162,13 @@
   </section>
 
   {#- Frames: assets/movie/glp1r_mglp_<light|dark>_<1920|960>/frame_NN.webp (RGBA in dark). data-frame-dirs-<scheme> lists the
-      sets for that colour scheme, home.js loads only the current scheme's (the 960 px set first on phones) and reloads on the
-      toggle. data-frame-dirs (JPEG, opaque white) is the fallback and is also what is used while movie_frames is false. -#}
-  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}{% if not movie_frames %} mf-movie--opaque{% endif %}" data-mf-movie data-frame-count="48"
-           {%- if movie_frames %} data-frame-ext="webp" data-frame-dirs-light="assets/movie/glp1r_mglp_light_1920/ assets/movie/glp1r_mglp_light_960/" data-frame-dirs-dark="assets/movie/glp1r_mglp_dark_1920/ assets/movie/glp1r_mglp_dark_960/" data-frame-fallback-ext="jpg"{% endif %}
-           data-frame-dirs="{% if wide %}assets/movie/gpr139_dyna8_wide/ {% endif %}assets/movie/gpr139_dyna8_1920/ assets/movie/gpr139_dyna8/ assets/movie/gpr139_jnj/">
+      sets for that colour scheme; home.js loads only the current scheme's (the 960 px set first on phones, and on a slow or
+      data-saving connection) and reloads on the toggle. -#}
+  <section class="mf-movie mf-bleed{% if wide %} mf-movie--wide{% endif %}" data-mf-movie data-frame-count="48" data-frame-ext="webp"
+           data-frame-dirs-light="assets/movie/glp1r_mglp_light_1920/ assets/movie/glp1r_mglp_light_960/" data-frame-dirs-dark="assets/movie/glp1r_mglp_dark_1920/ assets/movie/glp1r_mglp_dark_960/">
     <div class="mf-movie-pin">
       <figure>
-        <div class="mf-movie-frame"><img src="{% if movie_frames %}assets/movie/glp1r_mglp_light_960/frame_00.webp{% else %}assets/movie/{% if wide %}gpr139_dyna8_wide{% else %}gpr139_dyna8_1920{% endif %}/frame_00.jpg{% endif %}"{% if not movie_frames %} onerror="this.onerror=null;this.src='assets/movie/gpr139_dyna8/frame_00.jpg'"{% endif %} width="1920" height="1080" alt="The GLP-1 receptor, GLP-1(7&ndash;36) and Gs system in its membrane, turning about the membrane normal" loading="lazy"></div>
+        <div class="mf-movie-frame"><img src="assets/movie/glp1r_mglp_light_960/frame_00.webp" width="1920" height="1080" alt="The GLP-1 receptor, GLP-1(7&ndash;36) and Gs system in its membrane, turning about the membrane normal" loading="lazy"></div>
         <div class="mf-movie-bar" aria-hidden="true"><span></span></div>
       </figure>
       <div class="mf-movie-text">
