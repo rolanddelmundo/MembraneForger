@@ -199,7 +199,7 @@ class Topology(unittest.TestCase):
             self.assertIn("-DBBDIHRES", defines["emres"])
             self.assertIn("-DBBDIHRES", defines["em"])
             self.assertIn("-DDIHRES_FC=", defines["em"])
-            self.assertNotIn("-DDIHRES ", defines["em"] + " ")
+            self.assertIn("-DDIHRES ", defines["em"] + " ")  # the lipid restraints stay on in the final em (ring chairs)
 
 
 class CommandLine(unittest.TestCase):

@@ -5,7 +5,7 @@
 """Run steepest-descent minimization into em.unverified.gro and validate the result before it may be published.
 
 When the lipid topologies carry CHARMM-GUI dihedral restraints, a restrained minimization (emres) runs first and the
-validated, unrestrained EM starts from its result."""
+validated EM starts from its result and keeps the same lipid restraints, so the ring chairs it reached are not lost."""
 import json
 import math
 import re
@@ -62,13 +62,16 @@ def run_em(out: Path, topology: dict, gmx: str, ntomp: int, nsteps: int) -> None
     freeze = freeze_text(topology)
     coulomb = "PME" if abs(topology["charge"]) < 1e-3 else "Cut-off"
     start = "solv_ions.gro"
-    # the EM-only protein backbone phi/psi restraints (BBDIHRES, --backbone-restraints) stay on in both stages; the lipid ones (DIHRES)
-    # only in emres. Both use DIHRES_FC.
+    # the EM-only protein backbone phi/psi restraints (BBDIHRES, --backbone-restraints) and the lipid ones (DIHRES) stay on in both
+    # stages, all with DIHRES_FC. An unrestrained final em let GM3 and PIP2 rings leave the chair that emres had reached (GC8N, Gemini
+    # Dec 2026: 5 of 69 rings out of chair after em, 0 with DIHRES kept; GC8N_KOR_Membrane3 1 of 97 against 0).
     backbone = " -DBBDIHRES" if has_backbone_dihres(out) else ""
-    if has_dihedral_restraints(out):
-        _minimize(out, gmx, "emres", start, coulomb, ntomp, nsteps, f"-DDIHRES -DDIHRES_FC={DIHRES_EM_FC:g}" + backbone, freeze)
+    restrained = has_dihedral_restraints(out)
+    define = f"-DDIHRES -DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if restrained else (f"-DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if backbone else "")
+    if restrained:
+        _minimize(out, gmx, "emres", start, coulomb, ntomp, nsteps, define, freeze)
         start = "emres.gro"
-    _minimize(out, gmx, "em", start, coulomb, ntomp, nsteps, f"-DDIHRES_FC={DIHRES_EM_FC:g}{backbone}" if backbone else "", freeze)
+    _minimize(out, gmx, "em", start, coulomb, ntomp, nsteps, define, freeze)
 
 
 def _minimize(out: Path, gmx: str, name: str, structure: str, coulomb: str, ntomp: int, nsteps: int, define: str = "", freeze: str = "") -> None:
