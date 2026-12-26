@@ -59,6 +59,7 @@ class FrozenInMinimization(unittest.TestCase):
             self.assertIn("freezegrps      = LIG\n", mdp)
             self.assertIn("freezedim       = Y Y Y\n", mdp)
         self.assertIn("define          = -DDIHRES", (out / "emres.mdp").read_text())
+        self.assertIn("define          = -DDIHRES", (out / "em.mdp").read_text())  # the final em keeps the lipid restraints
 
     def test_only_the_restrained_stage_stops_at_the_looser_target(self):
         out = self.run_em(topology(), True)
