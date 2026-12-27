@@ -34,7 +34,7 @@ What the checks assume, what they cannot catch, and where the defaults live.
 
 ## 8. Settings
 
-`membraneforger/config.py` carries the defaults, each with the reasoning: `box_xy_buffer_nm` (1.2), the slice
+`membraneforger/config.py` carries the defaults, each with the reasoning: `box_xy_buffer_nm` (1.2), the centred slice window and
 the opt-in offset search (`slice_optimize_offset` False, `slice_offset_search_nm` 0.5, `slice_offset_step_nm` 0.1), the ion mode (`counterion_mode` additive), the seam
 (`seam_min_bead_nm` 0.30, `seam_hard_core_nm` 0.15, `seam_relax_steps` 400), the force-field contact gate
 (`contact_rmin_fraction` 0.6, `bond_crossing_nm` 0.12), the gate (`APL_VALIDATE`,
