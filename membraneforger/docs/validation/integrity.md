@@ -110,7 +110,7 @@ is below 3 % of the window mean and the first-half / second-half means differ by
 its mean (definitions in 5.13); WARNING to 6 / 5 %; FAIL beyond or when the block means are monotonic with more than 3 % drift (reported as a WARNING,
 see thresholds.md); block standard
 errors are reported. Tilt and depth are graded by their absolute drift over that window (3 / 7 degrees, 1 / 2 A); the tilt only with at least
-3 transmembrane helices, below that it is shown and not graded, and a protein with no membrane-spanning part has neither. These limits come
+3 transmembrane helices (below that it is shown with the status NOT RUN, so it does not hold up gate 3), and a protein with no membrane-spanning part has neither. These limits come
 from 65 all-atom equilibrations (see thresholds.md) and are starting points for other proteins. Core hydration is the exception: its counts are too small for a drift fit, so it is graded by occupancy (the mean
 percent of bulk water with the single-frame limits, 1 / 5 %) and a trend is tested only with at least 20 frames and at least 10 free waters
 per frame; with less, a passing level is INSUFFICIENT SAMPLING. S_CD profiles per species and chain are computed from the last frame and reported as
@@ -130,7 +130,7 @@ be revised as reference systems accumulate.
 
 PASS when every graded record passes; PASS WITH WARNINGS when nothing fails but something warns
 or lacks a reference (species with too few molecules are not graded and are marked "few"); FAIL when any record fails (a broken or
-duplicated lipid, a water column through the core, a clearly non-converged series, ...); INSUFFICIENT SAMPLING when
+duplicated lipid, a water column through the core, ...; the convergence and orientation checks only warn); INSUFFICIENT SAMPLING when
 nothing fails but a record is INSUFFICIENT SAMPLING or a required quantity is missing or could not be classified. A build stops at the slice gate when
 the composition, the RDF or the integrity of the slice fails and `--apl-validate yes` (the default); a leaflet area per lipid outside its range
 is flagged as an outlier and does not stop it.

@@ -135,8 +135,9 @@ def block_sem(series: np.ndarray, blocks: int = 5) -> float:
 
 
 # Limits on the statistics convergence() grades, measured on 65 all-atom equilibrations (13 class B1 systems x 5 runs, 310 K, 50 ns
-# unrestrained NPT, Nose-Hoover and Parrinello-Rahman): over the last 25 ns, 90 % of the runs have a slope drift within 3 % and a
-# half difference within 2 %. PASS therefore means "typical of those runs", not "equilibrated". The WARNING limits are judgements.
+# unrestrained NPT, Nose-Hoover and Parrinello-Rahman): over the last 25 ns, the upper 95 % bootstrap bound of the 90th percentile of the
+# runs is about 3 % for the slope drift and 2 % for the half difference. PASS therefore means "typical of those runs", not
+# "equilibrated". The WARNING limits are judgements.
 DRIFT_LIMITS = (3.0, 6.0)              # (PASS, WARNING) of the drift, % of the window mean
 HALF_DIFFERENCE_LIMITS = (2.0, 5.0)    # (PASS, WARNING) of second half minus first half, % of the mean
 GRADING_WINDOW_PS = 25000.0            # the window the limits were measured on

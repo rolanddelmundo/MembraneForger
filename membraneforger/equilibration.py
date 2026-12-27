@@ -216,8 +216,10 @@ def convergence_gate(energy: dict | None, frames: dict | None, frame_time_ps: np
             result = window_convergence(frame_time_ps, values)
             counts = frames.get("n_helices")
             if key == "helix_tilt_deg" and counts is not None and len(counts) and min(counts) < MIN_TILT_HELICES:
-                result = dict(result, status="INSUFFICIENT SAMPLING",
-                              reason=f"{int(min(counts))} transmembrane helices, fewer than {MIN_TILT_HELICES}: the tilt is shown, not graded")
+                records.append(metric(SERIES_NAMES[key], "equilibrated", result["mean"], units, uncertainty=result["sem"], n=result["n"],
+                                      status="NOT RUN", reason=f"{int(min(counts))} transmembrane helices, fewer than {MIN_TILT_HELICES}: "
+                                      "the tilt is shown, not graded"))
+                continue
             if key in ORIENTATION_DRIFT:
                 records.append(absolute_drift_record(SERIES_NAMES[key], "equilibrated", result, units, ORIENTATION_DRIFT[key]))
             else:

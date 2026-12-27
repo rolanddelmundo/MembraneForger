@@ -25,7 +25,8 @@ STATUSES = ("PASS", "WARNING", "FAIL", "INSUFFICIENT SAMPLING", "REFERENCE NEEDE
 RANK = {"PASS": 0, "NOT RUN": 0, "REFERENCE NEEDED": 1, "WARNING": 2, "INSUFFICIENT SAMPLING": 3, "FAIL": 4}
 
 
-# Checks whose PASS / WARNING limits have no published source and no measured basis (hand-set values, tested on synthetic data only).
+# Checks whose PASS / WARNING limits have no published source: hand-set values, or (box, APL, thickness, tilt and depth drifts in an
+# equilibration) measured only on 65 class B1 equilibrations at 310 K.
 # They are reported and flagged, never a failure: a value beyond the FAIL limit is recorded as a WARNING. Matched by the start of
 # the metric name; the convergence names only at the "equilibrated" stage (the same names are other tests at other stages).
 PROVISIONAL_METRICS = ("S_CD", "core water", "final core water", "tail interdigitation", "area compressibility K_A", "TM helix tilt",
@@ -123,7 +124,7 @@ def records_table(records: list[dict]) -> str:
     show = lambda r, key: f"{r[key]:.0f}" if r["metric"] == "TM helix tilt" and isinstance(r[key], float) else cell(r[key], 4)
     rows = [f"| {r['metric']} | {r['stage']} | {r['leaflet'] or '-'} | {show(r, 'value')} | {r['units']} | {show(r, 'reference')} | "
             f"{cell(r['uncertainty'])} | {cell(r['n'])} | {cell(r['deviation'])} | {r['status']} | {r['reason']} |" for r in records]
-    note = (f"\nRows marked \"{PROVISIONAL_NOTE}\" have PASS and WARNING limits without a published source or a measured basis; "
+    note = (f"\nRows marked \"{PROVISIONAL_NOTE}\" have PASS and WARNING limits that are hand-set or measured only on 65 class B1 equilibrations; "
             "a value beyond the FAIL limit is reported as a WARNING and never stops or fails a build.\n"
             if any(r.get("provisional") for r in records) else "")
     return head + "\n".join(rows) + "\n" + note

@@ -129,7 +129,8 @@ class OrientationDriftAndWaterPath(unittest.TestCase):
                   "water_path": [None] * n, "image_clearance_nm": [], "anchors": [], "interdigitation": []}
         records = equilibration.convergence_gate(None, frames, time, mf.Settings())
         by = {r["metric"]: r for r in records}
-        self.assertEqual(by["TM helix tilt"]["status"], "INSUFFICIENT SAMPLING")
+        self.assertEqual(by["TM helix tilt"]["status"], "NOT RUN")
+        self.assertIsNotNone(by["TM helix tilt"]["value"])
         self.assertIn("fewer than 3", by["TM helix tilt"]["reason"])
         self.assertEqual(by["protein insertion depth"]["status"], "PASS")
 

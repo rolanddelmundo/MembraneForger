@@ -4,8 +4,9 @@ Every validation test in one table, with the stage it is best read at and its PA
 
 
 **Provisional limits.** The PASS and WARNING limits of tail order (S_CD), core water, tail interdigitation, area compressibility K_A,
-protein tilt and depth change, leaflet tension and the lateral diffusion exponent, are hand-set values. No published source and no measured distribution stands behind them (the equilibrium tests
-have only been run on synthetic data and files), so they are provisional and not calibrated. A value beyond the FAIL limit is reported
+protein tilt and depth change (against a reference), leaflet tension and the lateral diffusion exponent, are hand-set values. No published source and no measured distribution stands behind them (those tests
+have only been run on synthetic data and files), so they are provisional and not calibrated. The drift limits of the box, area per lipid, thickness, tilt and depth in an equilibration
+were measured on 65 class B1 equilibrations (below) and are provisional for other systems. A value beyond the FAIL limit is reported
 as a WARNING, marked "provisional band, not calibrated" in the report, and never gives a FAIL verdict or stops a build. The comparison of thickness with a matched
 reference keeps its limits; the diffusion record holds the exponent and the factor against a reference
 together, so it is provisional as a whole. The limits of the
@@ -40,7 +41,7 @@ times that). The limits are calibration on the bundled frames, not literature va
 **Where the convergence limits come from.** The drift limits of the box area and volume, area per lipid and thickness (3 / 6 %), the half-window
 differences (2 / 5 %) and the tilt and depth drift (3 / 7 degrees, 1 / 2 A) were checked on 65 all-atom equilibrations: 13 class B1 GPCR-peptide
 systems (GLP1R, GCGR, GIPR), five runs each, 310 K, 50 ns unrestrained NPT with Nose-Hoover and Parrinello-Rahman coupling, limits read on the last 25 ns.
-A PASS limit is the upper 95 % bound of the 90th percentile of the runs (a bootstrap over systems, then runs), so a PASS means "typical of
+A PASS limit is the upper 95 % bootstrap bound of the 90th percentile of the runs (a bootstrap over systems, then runs), so a PASS means "typical of
 these 65 runs", not "equilibrated"; the WARNING limits are judgements, not coverage values. They are tested only on this class of system,
 temperature and protocol. Treat them as starting points for another protein or protocol, and check that independent runs agree with each other
 rather than relying on one run passing. The limits belong to the 25 ns window: on the whole 50 ns the early area compaction makes the same
