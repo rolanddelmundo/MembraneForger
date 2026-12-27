@@ -1,8 +1,7 @@
 cff-version: 1.2.0
 message: "If you use MembraneForger, please cite this repository, together with Martini 3, mstool, CHARMM36, CHARMM-GUI, CGenFF, GROMACS, and PPM 3.0 or OPM when you use them for orientation."
 title: "MembraneForger"
-version: "1.1.0"
-date-released: "2026-10-18"
+version: "1.2.0"
 authors:
   - given-names: "Roland"
     family-names: "Del Mundo"
@@ -13,6 +12,18 @@ references:
   - type: software
     title: "mstool"
     url: "https://github.com/ksy141/mstool"
+  - type: article
+    authors:
+      - family-names: "Kim"
+        given-names: "Siyoung"
+    title: "Backmapping with Mapping and Isomeric Information"
+    journal: "The Journal of Physical Chemistry B"
+    volume: 127
+    issue: 49
+    start: 10488
+    end: 10497
+    year: 2023
+    doi: "10.1021/acs.jpcb.3c05593"
   - type: software
     title: "GROMACS"
     url: "https://www.gromacs.org"

@@ -123,7 +123,7 @@ class AnchorSelection(unittest.TestCase):
 
     def test_protein_chains_of_the_example(self):
         self.assertEqual(list(self.chains), ["R", "P", "A", "B", "C"])
-        self.assertEqual(len(self.chains["R"]), 401)
+        self.assertEqual(len(self.chains["R"]), 394)
 
     def test_explicit_chain_and_chains(self):
         self.assertEqual(mf.select_anchor_chains(self.chains, ("R",)), (["R"], "command line"))
@@ -175,7 +175,7 @@ class EmbeddedSegmentWithoutOrientation(unittest.TestCase):
         z = [a["z"] for a in Fixtures.complex() if a["chain"] == "R" and 349 <= a["resid"] <= 376 and a["atom"] == "CA"]
         report = result["report"]
         self.assertFalse(report["enabled"])
-        self.assertAlmostEqual(report["segment_bilayer_centre_A"], 0.5 * (min(z) + max(z)), places=3)
+        self.assertAlmostEqual(report["segment_bilayer_centre_A"], 0.5 * (min(z) + max(z)), delta=6e-4)  # the report rounds to 0.001 A
         self.assertEqual(report["anchor_chains"], ["R"])
         self.assertEqual(report["segment"]["segment_ca_atoms"], 28)
         centre = report["segment_bilayer_centre_A"]
@@ -185,10 +185,10 @@ class EmbeddedSegmentWithoutOrientation(unittest.TestCase):
         self.assertIn("embedded segment 349-376 of chain(s) R", (out / mf.LOG_NAME).read_text())
 
     def test_nterm_side_is_checked_on_the_chain_n_terminus(self):
-        # the example receptor's N terminus (Ser25, in the extracellular domain) is out
+        # the example receptor's N terminus (Ala26, in the extracellular domain) is out
         report = self.run_none(chains=("R",), residues=((349, 376),), nterm_side="out")[0]["report"]
         self.assertEqual(report["nterm_check"]["status"], "PASS")
-        self.assertEqual(report["nterm_check"]["first_residue"], "SER25")
+        self.assertEqual(report["nterm_check"]["first_residue"], "ALA26")
         self.assertEqual(self.run_none(chains=("R",), residues=((349, 376),))[0]["report"]["nterm_check"]["status"], "not requested")
         with self.assertRaises(mf.OrientationFailure) as caught:
             self.run_none(chains=("R",), residues=((349, 376),), nterm_side="in")
@@ -323,7 +323,7 @@ class LocalPPMProvider(unittest.TestCase):
         self.assertEqual({a["chain"] for a in submitted}, {"A"})  # relabelled; the relabel map is recorded
         self.assertEqual(result["chain_relabel"], {"R": "A"})
         self.assertEqual(len(submitted), sum(a["chain"] == "R" and a["resname"] in mf.AMINO for a in self.aa))
-        self.assertEqual(result["residues_submitted"], 401)
+        self.assertEqual(result["residues_submitted"], 394)
         self.assertEqual(result["half_thickness_a"], 15.7)
         self.assertEqual((result["hydrophobic_thickness_a"], result["tilt_deg"], result["transfer_energy_kcal_mol"]), (31.4, 9.0, -45.6))
         self.assertGreater(result["dummy_atoms_ignored"], 0)
@@ -460,10 +460,10 @@ class LocalPPMProvider(unittest.TestCase):
         message = failure(mf.orient_complex, self.aa, AA_PDB, mf.OrientationRequest(mode="opm", nterm_side="out", **base),
                           mf.Settings(), self.out, self.work)
         self.assertIn("does not apply to --orientation opm", message)
-        short = dict(base, residues=((1, 30),))  # chain R starts at residue 25
+        short = dict(base, residues=((1, 30),))  # chain R starts at residue 26
         message = failure(mf.orient_complex, self.aa, AA_PDB, mf.OrientationRequest(mode="ppm", nterm_side="out", **short),
                           mf.Settings(), self.out, self.work)
-        self.assertIn("selects too few residues of anchor chain(s) R (6; residues 25-425 are present)", message)
+        self.assertIn("selects too few residues of anchor chain(s) R (5; residues 26-419 are present)", message)
         self.assertFalse((self.work / "ppm").exists())  # nothing expensive ran
 
     def test_residue_selection_ignores_a_pdb_id(self):
@@ -497,8 +497,8 @@ class RigidTransformOfTheWholeComplex(unittest.TestCase):
     def test_atoms_names_residues_chains_and_order_are_preserved(self):
         keys = lambda atoms: [(a["atom"], a["resname"], a["resid"], a["chain"], a["segid"], a["elem"]) for a in atoms]
         self.assertEqual(keys(self.result["oriented"]), keys(self.aa))
-        self.assertEqual(len(self.result["oriented"]), 10987)
-        self.assertTrue(any(a["resname"] == "GDP" for a in self.result["oriented"]))  # ligands rode along
+        self.assertEqual(len(self.result["oriented"]), 9893)
+        self.assertEqual({a["chain"] for a in self.result["oriented"]}, set("RPABC"))  # the peptide and the G protein rode along (no HETATM ligands)
 
     def test_pairwise_distances_are_invariant(self):
         X, Y = mf.xyz_nm(self.aa), mf.xyz_nm(self.result["oriented"])
@@ -509,14 +509,14 @@ class RigidTransformOfTheWholeComplex(unittest.TestCase):
     def test_every_chain_received_the_same_transform(self):
         R, t = self.result["R"], self.result["t"]
         self.assertAlmostEqual(np.linalg.det(R), 1.0, places=9)
-        for label in "RPABCL":
+        for label in "RPABC":
             idx = [k for k, a in enumerate(self.aa) if a["chain"] == label]
             P, Q = mf.xyz_nm([self.aa[k] for k in idx]), mf.xyz_nm([self.result["oriented"][k] for k in idx])
             self.assertLess(np.abs(P @ R.T + t - Q).max(), 1e-9, label)
             own = mf.rigid_fit(P, Q)  # the chain's own best fit is the global transform
             self.assertTrue(np.allclose(own["R"], R, atol=1e-6) and np.allclose(own["t"], t, atol=1e-6), label)
         chains = self.result["report"]["validation"]["chains"]
-        self.assertEqual(set(chains), set("RPABCL"))
+        self.assertEqual(set(chains), set("RPABC"))
         self.assertTrue(all(c["rmsd_to_global_transform_A"] < 1e-9 for c in chains.values()))
 
     def test_anchor_matches_its_ppm_target(self):

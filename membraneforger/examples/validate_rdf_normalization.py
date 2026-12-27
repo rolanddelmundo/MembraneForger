@@ -1,7 +1,7 @@
 """Compare the existing headgroup g(r) with the accessible-shell-area normalization on the embedded and sliced bundled membranes.
 
     python membraneforger/examples/validate_rdf_normalization.py --repo . --out rdf_shell_out
-        [--frames KOR_Membrane1 KOR_Membrane5] [--centred|--search]
+        [--frames KOR_Membrane1 KOR_Membrane5] [--search]
 
 For every frame the oriented GCGR complex is embedded and the membrane sliced (the CG stages only, as in
 measure_tutorial_numbers.py). Per leaflet it reports
@@ -49,7 +49,7 @@ def rms_difference(a, b, band=(0.3, 2.0)):
 def stages_for(mf, repo, frame, out, search, gmx):
     """Embed GCGR in the frame and slice it; returns the MembraneValidation holding the embed and slice stages."""
     forcefield = repo / "membraneforger/forcefield"
-    aa = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb"
+    aa = repo / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb"
     opm = repo / "membraneforger/tests/data/6whc_opm_chainR.pdb"
     out.mkdir(parents=True, exist_ok=True)
     (out / "work").mkdir(exist_ok=True)

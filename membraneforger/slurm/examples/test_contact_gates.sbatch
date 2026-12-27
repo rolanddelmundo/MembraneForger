@@ -5,7 +5,7 @@
 #SBATCH -c 8                          # cores for backmapping (OpenMM) and gmx
 #SBATCH -N 1
 #SBATCH -p fast,all                   # partition(s): change to yours
-#SBATCH --mem=16G                     # peak RSS of a 270k-atom build is about 1.5 GB (was 70G)
+#SBATCH --mem=16G                     # peak RSS of a 270k-atom build is about 1.5 GB
 #SBATCH --time=06:00:00
 #SBATCH --output=%x_%j.log            # written in the folder you submit from
 #
@@ -21,12 +21,11 @@
 set -uo pipefail
 # ---------------------------------------------------------------- USER-DEFINED
 REPO="${MFORGER_REPO:-$HOME/MembraneForger}" # the cloned repository (where membraneforger/slurm/setup.sh built env/)
-BRANCH="fix/contact-gates"                  # the branch to test
+BRANCH="main"                  # the branch to test
 PREVIOUS="${SLURM_SUBMIT_DIR:-$PWD}/test_out"   # the failed build: its run_manifest.json gives the command to repeat
 OUT="${PREVIOUS}_gates"                     # where the repeated build goes (removed first if it exists)
 GMX_MODULE=""                               # "" = $REPO/env/bin/gmx from setup.sh (works in a batch script anywhere); a module name
-                                            # only if it puts a real gmx executable on PATH: on Gemini "Gromacs/2026.3-Container"
-                                            # defines gmx as a shell alias, which a batch script cannot see
+                                            # to use a cluster's GROMACS instead: on Gemini "Gromacs/2026.3-Container", as gemini_GCGR.sbatch does
 RUN_UNIT_TESTS=1                            # 1 = run the unit tests first (about 5 minutes), 0 = skip
 # ----------------------------------------------------------------------------
 die() { echo "ERROR: $*"; exit 1; }

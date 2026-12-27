@@ -16,7 +16,7 @@ returns a solvated, energy-minimized CHARMM36 system (`em.gro`) that has passed 
 6. **Build** the CHARMM36 topology, add water and 0.15 M NaCl, and minimize.
 7. **Audit** the result. `em.gro` is written only when every check passes.
 
-The output is minimized, not equilibrated. Run restrained equilibration before production. Ligands (every non-protein
+The output is minimized, not equilibrated. Run the equilibration before production. Ligands (every non-protein
 residue of the input, such as GDP or Mg2+) are frozen in minimization, so they keep the coordinates you gave and the
 protein, lipids and solvent relax around them; hydrogens of a ligand stay free. Protein side chains are not repacked or
 replaced: the build only minimizes them where they are.
@@ -25,11 +25,11 @@ replaced: the build only minimizes them where they are.
 
 - Linux or macOS with Python 3.10 or later. The Python packages (numpy, scipy, networkx, pandas < 3, openmm and
   mstool 0.3.9 or 0.3.10) are installed by `pip install .` below; matplotlib is optional and draws the validation figures.
-- GROMACS (tested with 2023.3 and 2025.3). If it is not on your `PATH` as `gmx`, pass it with `--gmx`.
+- GROMACS (tested with 2026.3 by running full builds; the CI installs the Ubuntu `gromacs` package and runs the unit tests with it). If it is not on your `PATH` as `gmx`, pass it with `--gmx`.
 - PPM 3.0, only if your structure is not already oriented and has no matching OPM entry
   (see [Advanced options](membraneforger/docs/advanced.md#ppm-30)). The default orientation mode downloads the OPM
   entry of a deposited structure, so it needs network access or `--opm-file`.
-- A build of a GPCR complex takes about 15 to 30 minutes on 8 cores and about 1.5 GB of memory. `--ntomp` sets the
+- A build of a GPCR complex takes about 10 to 12 minutes on 8 cores and about 1.3 GB of memory at most (five GCGR_MGCG builds of 257,000 to 259,000 atoms); larger systems and slower nodes take longer. `--ntomp` sets the
   threads (default: every core of the machine).
 
 Python can only run a real `gmx` executable. A shell alias or function is invisible to it, so put the executable
@@ -57,7 +57,7 @@ After this `membraneforger` and `python -m membraneforger` are the same command 
 installation and the inputs of a build before starting one:
 
 ```bash
-membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --orientation none --out example_out
+membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb --orientation none --out example_out
 ```
 
 It reports GROMACS, mstool and PPM, what the build will do with each chain of the structure, and the output directory,
@@ -71,13 +71,13 @@ this run) are all that needs filling in for any cluster. See [membraneforger/slu
 
 ## Quick start
 
-This builds the bundled example, a glucagon receptor–tirzepatide–Gs complex, in its own coarse-grained membrane.
+This builds the bundled example, a glucagon receptor–glucagon–Gs complex (GCGR_MGCG), in its own coarse-grained membrane (the frame it was built from, simulated with GIP bound).
 The structure is already oriented, so PPM is not needed.
 
 ```bash
 python -m membraneforger \
-    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb \
-    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro \
+    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro \
     --orientation none \
     --out example_out
 ```
@@ -88,11 +88,13 @@ For your own protein in a bundled membrane, name the membrane-spanning chain and
 python -m membraneforger --aa complex.pdb --orient-chain R --nterm-side out --out my_build
 ```
 
-`--nterm-side` refers to residue 1 as it appears in your file. A receptor that still carries its signal peptide
-usually needs `in`. [Your first build](membraneforger/docs/first_build.md) walks through this example from install to equilibration and shows how to read the result.
+Without `--cg` a random GPR139 frame is used, so two runs differ; name a frame (for example `--cg KOR_Run1`) for a repeatable build. The default `--orientation auto` uses the OPM entry of a deposited structure (network access) or runs PPM 3.0.
 
-To build the same protein in five different membranes, add `--runs 5` with `--cg 2`: one system per bundled kappa opioid receptor frame, in
-`my_build/KOR_Membrane1/`, `my_build/KOR_Membrane2/`, `my_build/KOR_Membrane3/`, `my_build/KOR_Membrane4/` and `my_build/KOR_Membrane5/` (see [Advanced options](membraneforger/docs/advanced.md#several-membranes-for-one-complex)).
+`--nterm-side` refers to residue 1 as it appears in your file. A receptor that still carries its signal peptide
+usually needs `in`. [Your first build](membraneforger/docs/first_build.md) walks through the GLP1R_MGLP example, from install to equilibration, and shows how to read the result.
+
+To build the same protein in five different membranes, add `--runs 5` with `--cg 2` (`--cg 1` is the GPR139 series, `--cg 2` the kappa opioid receptor series): one system per bundled kappa opioid receptor frame, in
+`my_build/KOR_Run1/`, `my_build/KOR_Run2/`, `my_build/KOR_Run3/`, `my_build/KOR_Run4/` and `my_build/KOR_Run5/` (see [Advanced options](membraneforger/docs/advanced.md#several-membranes-for-one-complex)).
 
 ## Inputs and outputs
 
@@ -100,7 +102,7 @@ You provide an all-atom structure (`--aa complex.pdb`: every chain you want simu
 no water, ions, crystallization additives or insertion codes; ligands need a topology in `membraneforger/forcefield/toppar/`;
 see [Preparing the input](membraneforger/docs/preparing_inputs.md) and [Ligands](membraneforger/docs/ligands.md)) and,
 optionally, a membrane: `--cg 1` (default, a random one of nine bundled GPR139 membranes, so two runs differ; name a frame for a repeatable build), `--cg 2` (a random kappa opioid receptor membrane), `--cg NAME`
-such as `KOR_Membrane5` (`--list-membranes` lists them), or `--cg FILE` for a Martini 3 frame of your own complex. The
+such as `KOR_Run5` (`--list-membranes` lists them), or `--cg FILE` for a Martini 3 frame of your own complex. The
 orientation options (`--orient-chain`, `--nterm-side`, `--orientation`) say which chain sits in the membrane. The bundled membranes are 18.3 x 18.3 nm patches around a GPCR and suit GPCR-sized proteins ([size limits](membraneforger/docs/preparing_inputs.md#size-and-the-bundled-membranes)). Every
 option is in the [command-line reference](membraneforger/docs/cli_reference.md).
 
@@ -128,11 +130,12 @@ backmapping and minimization, and the thresholds, are described in the
 
 ## After the build: equilibration
 
-`em.gro` is minimized, not equilibrated. `membraneforger/mdp/` holds the six restrained equilibration steps and a
-production template that set every restraint switch the topology expects, and a script that runs them:
+`em.gro` is minimized, not equilibrated. `membraneforger/mdp/` holds the equilibration steps and a production template
+that set every restraint switch the topology expects, and a script that runs them:
 
 ```bash
-bash membraneforger/mdp/run_equilibration.sh my_build        # 1.875 ns in six steps, then step7_production.tpr
+bash membraneforger/mdp/run_equilibration.sh my_build          # 78 ns Nose-Hoover protocol, then md200.tpr
+bash membraneforger/mdp/run_equilibration.sh --short my_build  # 1.875 ns in six steps, then step7_production.tpr
 ```
 
 [Equilibration](membraneforger/docs/equilibration.md) explains the schedule and the restraint macros. Afterwards,

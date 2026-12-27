@@ -8,6 +8,7 @@ Two families of questions, both answered from numpy arrays so that every estimat
 the readers (GROMACS .xvg, .gro frames, an MDAnalysis trajectory, a stress profile) are thin and separate.
 
     convergence             drift, half-difference, monotonic trend and block SEM of any scalar time series
+    window_convergence      the same on the last 25 ns, the window the limits were measured on; a shorter series is shown, not graded
     order_parameters        S_CD = <(3 cos^2 theta - 1) / 2> of C-H vectors relative to the bilayer normal (z)
     msd_xy / diffusion_fit  lateral MSD, its exponent alpha, and the 2D diffusion coefficient D = slope / 4
     area_compressibility    K_A = k_B T <A> / var(A) with a block-bootstrap uncertainty
@@ -30,7 +31,7 @@ from .structio import read_gro
 
 __all__ = ['TENSION_THRESHOLDS_MN_PER_M', 'CHARMM36_CHAINS', 'KB_J_PER_K', 'NM2_PER_PS_TO_UM2_PER_S', 'BAR_NM_TO_MN_PER_M',
            'read_xvg', 'box_series_from_xvg', 'read_gro_frames', 'trajectory_frames', 'read_stress_profile',
-           'block_sem', 'convergence', 'convergence_record',
+           'block_sem', 'convergence', 'window_convergence', 'convergence_record', 'DRIFT_LIMITS', 'HALF_DIFFERENCE_LIMITS', 'GRADING_WINDOW_PS',
            'order_parameters', 'scd_profile_from_residues', 'scd_profile_rmse',
            'unwrap_xy', 'msd_xy', 'diffusion_fit', 'diffusion_vs_reference',
            'area_compressibility', 'ka_vs_reference', 'leaflet_tension']
@@ -133,14 +134,25 @@ def block_sem(series: np.ndarray, blocks: int = 5) -> float:
     return float(means.std(ddof=1) / np.sqrt(blocks))
 
 
+# Limits on the statistics convergence() grades, measured on 65 all-atom equilibrations (13 class B1 systems x 5 runs, 310 K, 50 ns
+# unrestrained NPT, Nose-Hoover and Parrinello-Rahman): over the last 25 ns, the upper 95 % bootstrap bound of the 90th percentile of the
+# runs is about 3 % for the slope drift and 2 % for the half difference. PASS therefore means "typical of those runs", not
+# "equilibrated". The WARNING limits are judgements.
+DRIFT_LIMITS = (3.0, 6.0)              # (PASS, WARNING) of the drift, % of the window mean
+HALF_DIFFERENCE_LIMITS = (2.0, 5.0)    # (PASS, WARNING) of second half minus first half, % of the mean
+GRADING_WINDOW_PS = 25000.0            # the window the limits were measured on
+
+
 def convergence(time_ps: np.ndarray, series: np.ndarray, final_fraction: float = 0.5, blocks: int = 5) -> dict:
     """Is a scalar time series (area, volume, APL, thickness, hydration, tilt, depth) stationary over its final window?
 
     Drift: a linear fit over the last `final_fraction` of the run, slope * window length as percent of the window
     mean. Half difference: second-half minus first-half mean as percent of the overall mean. Monotonic: the
     `blocks` consecutive block means of the whole series rise or fall strictly. SEM: block SEM over the window.
-    Status: the worse of drift (PASS <= 1 %, WARNING <= 3 %) and half difference (PASS <= 2 %, WARNING <= 5 %),
-    FAIL also when the trend is monotonic and the drift exceeds 1 %.
+    Status: the worse of drift (PASS <= DRIFT_LIMITS[0], WARNING <= DRIFT_LIMITS[1]) and half difference (PASS <= 2 %,
+    WARNING <= 5 %), FAIL also when the trend is monotonic and the drift exceeds the drift PASS limit. The limits were
+    measured on the last GRADING_WINDOW_PS of unrestrained all-atom equilibrations (see window_convergence); use that
+    function, not this one, to grade a series of unknown length.
     """
     t, s = np.asarray(time_ps, dtype=float), np.asarray(series, dtype=float)
     keep = np.isfinite(t) & np.isfinite(s)
@@ -163,17 +175,37 @@ def convergence(time_ps: np.ndarray, series: np.ndarray, final_fraction: float =
     steps = np.diff(block_means)
     monotonic = bool(np.all(steps > 0) or np.all(steps < 0))
     sem = block_sem(sw, blocks) if len(sw) >= 2 * blocks else block_sem(s, blocks)
-    status = qc.worst([qc.classify(drift, 1.0, 3.0), qc.classify(half, 2.0, 5.0)])
+    status = qc.worst([qc.classify(drift, *DRIFT_LIMITS), qc.classify(half, *HALF_DIFFERENCE_LIMITS)])
     reasons = [f"drift {drift:+.2f} % of the mean over the final {int(round(100 * final_fraction))} %",
                f"second half - first half {half:+.2f} %"]
-    if monotonic and abs(drift) > 1.0:
+    if monotonic and abs(drift) > DRIFT_LIMITS[0]:
         status = "FAIL"
         reasons.append(f"block means strictly monotonic over {blocks} blocks")
     elif monotonic:
-        reasons.append("block means monotonic but the drift is within 1 %")
+        reasons.append(f"block means monotonic but the drift is within {DRIFT_LIMITS[0]:g} %")
     return {"n": int(n), "mean": mean_w, "sem": sem, "drift_percent": float(drift), "half_difference_percent": float(half),
             "monotonic": monotonic, "slope_per_ps": slope, "window_ps": length, "block_means": block_means.tolist(),
             "status": status, "reason": "; ".join(reasons)}
+
+
+def window_convergence(time_ps: np.ndarray, series: np.ndarray, window_ps: float = GRADING_WINDOW_PS) -> dict:
+    """convergence() of the last `window_ps` of a series; a series shorter than that is shown but not graded."""
+    t, s = np.asarray(time_ps, dtype=float), np.asarray(series, dtype=float)
+    keep = np.isfinite(t) & np.isfinite(s)
+    t, s = t[keep], s[keep]
+    if len(t) < 2 or t[-1] <= t[0]:
+        return convergence(t, s)
+    span = float(t[-1] - t[0])
+    if span < 0.999 * window_ps:
+        result = convergence(t, s)
+        result["reason"] = (f"the series spans {span / 1000.0:.1f} ns and the limits were measured on the last {window_ps / 1000.0:g} ns; "
+                            f"value shown, not graded ({result['reason']})")
+        result["status"] = "INSUFFICIENT SAMPLING"
+        return result
+    last = t >= t[-1] - window_ps - 1e-6
+    result = convergence(t[last], s[last])
+    result["window_start_ps"] = float(t[last][0])
+    return result
 
 
 def convergence_record(name: str, stage: str, result: dict, units: str, leaflet: str | None = None) -> dict:

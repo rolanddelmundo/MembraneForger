@@ -10,11 +10,10 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 import membraneforger as mf  # noqa: E402
 
-first = lambda *paths: next((REPO / p for p in paths if (REPO / p).exists()), REPO / paths[0])
-FORCEFIELD = first("membraneforger/forcefield", "modified_pipeline")
-DATA = first("membraneforger/backmap_data", "Incretin_backmap")
-AA_PDB = first("membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb", "tests/glpa_sapi_6WHC_MTZP_run1/prot-lig.pdb")
-CG_GRO = first("membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro", "final_gro_10us/6WHC_MTZP_run1.gro")
+FORCEFIELD = REPO / "membraneforger/forcefield"
+DATA = REPO / "membraneforger/backmap_data"
+AA_PDB = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb"
+CG_GRO = REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro"
 MAPPING = json.loads((Path(__file__).parent / "data/mapping_residues.json").read_text())
 POPC = MAPPING["POPC"]["beads"]
 CHOL3 = list(mf.MARTINI3_MEMBRANE["CHOL"]["beads"])

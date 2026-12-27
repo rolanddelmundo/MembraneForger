@@ -177,8 +177,8 @@ class RestartSafety(unittest.TestCase):
         self.assertEqual((self.out / "em.gro").read_text(), "x")
 
     def test_runs_check_every_folder_before_the_first_build(self):
-        (self.out / "KOR_Membrane2").mkdir()
-        (self.out / "KOR_Membrane2" / "em.gro").write_text("x")
+        (self.out / "KOR_Run2").mkdir()
+        (self.out / "KOR_Run2" / "em.gro").write_text("x")
         session = mf.Session(out=self.out, name="t", gmx="gmx", forcefield=FORCEFIELD, data=None, python=sys.executable, ntomp=1, nsteps=1)
         frames = [Path("/x/KOR_Membrane1_cg_cellmem.gro"), Path("/x/KOR_Membrane2_cg_cellmem.gro")]
         with mock.patch.object(mf.cli, "build", return_value=0) as built:

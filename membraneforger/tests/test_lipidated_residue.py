@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from .common import AA_PDB, FORCEFIELD, mf
+from .common import FORCEFIELD, mf
+
+KTZ_PDB = Path(__file__).parent / "data" / "KTZ_residue.pdb"
 
 
 class PrivateForceField(unittest.TestCase):
@@ -11,7 +13,7 @@ class PrivateForceField(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.work = Path(self.tmp.name)
-        self.body = mf.read_pdb(AA_PDB)[0]                                   # the bundled GCGR complex carries a KTZ at the peptide
+        self.body = mf.read_pdb(KTZ_PDB)[0]                                  # a KTZ ligand fixture; the bundled complex has none
         mf.setup_forcefield(self.work, {"CYSG", "KTZ"}, FORCEFIELD)
         self.ff = self.work / "charmm36.ff"
 

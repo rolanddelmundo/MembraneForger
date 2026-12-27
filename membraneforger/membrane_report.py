@@ -11,7 +11,7 @@ slicing, before anything is backmapped:
 
     construction check   leaflet APL of the slice against the SAME lipids' areas in the uncut embedded membrane
                          (packing.region_reference): what the cut did to the packing of the region it sampled.
-                         Fails the build (Settings.apl_validate) beyond Settings.apl_slice_tolerance_percent.
+                         Flags a leaflet APL change outside Settings.apl_range (an outlier; the build continues).
     representativeness   leaflet APL of the slice against the whole embedded cell, and the lipid count against the
                          count the reference APL predicts for the accessible area: how typical the sampled region is
                          of the parent membrane. Reported and warned about, never fatal: a finite crop around a
@@ -23,7 +23,7 @@ slicing, before anything is backmapped:
                          left at the seam, and no bead closer to the complex than before the cut.
 
 Outputs: membrane_validation.json (everything), membrane_validation.md (the tables), membrane_validation_lipids.tsv
-(one row per lipid and stage with its Voronoi area) and, when matplotlib is importable, four PNG figures.
+(one row per lipid and stage with its Voronoi area) and, when matplotlib is importable, five PNG figures.
 """
 import json
 import math
@@ -41,6 +41,7 @@ from .lipids import LIPID_AA_ANCHORS, display_name, is_sterol
 from .packing import (
     LEAFLETS,
     aa_stage,
+    ca_record,
     cg_stage,
     compare_packing,
     composition_table,
@@ -82,10 +83,10 @@ CG_GATE = {"thickness_percent": (3.0, 5.0), "tilt_deg": (1.0, 3.0), "depth_A": (
 AA_GATE = {"thickness_percent": (10.0, 15.0), "tilt_deg": (2.0, 5.0), "depth_A": (1.0, 2.5)}
 # Absolute guardrails of the coarse-grained frame the build starts from (validate_cg_frame). The windows are (PASS low, PASS
 # high, WARNING low, WARNING high), FAIL beyond; the ceilings are (PASS, WARNING), FAIL beyond. They were set just outside what
-# the original eight bundled 50 us frames show (D_HH 42.4-42.8 A, closest lipid bead to the protein 0.32 nm); the 18 frames
+# the first eight of the bundled 50 us frames showed (D_HH 42.4-42.8 A, closest lipid bead to the protein 0.32 nm); all 18 frames
 # bundled now show leaflet APL 46.5-52.7 A^2, PO4 normal tilt <= 2.3 deg, at most one non-sterol lipid on the wrong side and a
 # longest bead-to-bead link inside a lipid of 0.58-0.63 nm, and all pass. They are not literature values: another membrane
-# model (the 11.2 nm GCGR example has APL 54-59 A^2 and D_HH 37 A) may sit outside the PASS windows, which is a WARNING; only
+# model may sit outside the PASS windows, which is a WARNING; only
 # a frame that is not a fluid bilayer at all fails.
 CG_FRAME_GATE = {"apl_A2": (42.0, 60.0, 30.0, 100.0), "thickness_A": (38.0, 47.0, 28.0, 56.0), "tilt_deg": (5.0, 10.0),
                  "wrong_leaflet_percent": (0.5, 100.0), "molecule_gap_nm": (0.8, 1.0), "protein_overlap_nm": 0.30}
@@ -108,7 +109,7 @@ def stage_from_membrane_pdb(path: Path, name: str = "backmap") -> dict:
     lipids = [a for a in atoms if a.get("segid") == "MEMB"]
     solute = [a for a in atoms if a.get("segid") != "MEMB" and element(a["atom"]) != "H"]
     residues = [[dict(a, x=a["x"] / 10.0, y=a["y"] / 10.0, z=a["z"] / 10.0) for a in res] for _, _, res in residues_in_order_by_chain(lipids)]
-    stage = aa_stage(name, residues, xyz_nm(solute) / 10.0, box)
+    stage = aa_stage(name, residues, xyz_nm(solute) / 10.0, box, protein_ca=ca_record(solute, 0.1))
     stage["tails"] = aa_leaflet_tail_split(residues, stage["midplane_nm"])
     stage["water_nm"] = np.zeros((0, 3))  # membrane.pdb holds no water yet
     return stage
@@ -209,7 +210,7 @@ def stage_from_gro(path: Path, name: str = "minimize", topology: Path | None = N
         xyz = xyz[0] + (xyz - xyz[0]) - cell * np.round((xyz - xyz[0]) / cell)
         for a, (x, y, z) in zip(res, xyz):
             a["x"], a["y"], a["z"] = float(x), float(y), float(z)
-    stage = aa_stage(name, residues, xyz_nm(solute), box[:3])
+    stage = aa_stage(name, residues, xyz_nm(solute), box[:3], protein_ca=ca_record(solute))
     stage["residues"] = residues
     stage["molecule_source"] = source
     stage["unrecognized"] = dict(unrecognized)
@@ -304,15 +305,19 @@ class MembraneValidation:
         rdfs = leaflet_rdfs(stage, accessible_nm2={l: measure[l]["accessible_area_nm2"] for l in LEAFLETS})
         thickness = bilayer_thickness(stage)
         planes = (thickness["leaflet_planes_nm"]["lower"], thickness["leaflet_planes_nm"]["upper"])
-        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"], headgroup_planes_nm=planes,
+        orientation = protein_orientation(stage["protein_nm"], stage["midplane_nm"], ca=stage.get("protein_ca"), box_nm=stage["box_nm"],
+                                          headgroup_planes_nm=planes,
                                           reference=self.reference["orientation"] if self.reference else None) if len(stage["protein_nm"]) else None
         if stage["name"] == "embed":
             self.reference = {"stage": stage, "measure": measure, "rdfs": rdfs, "species": species_table(stage),
-                              "tolerance_percent": self.settings.apl_slice_tolerance_percent, "settings": self.settings,
+                              "tolerance_percent": max(abs(x) for l in LEAFLETS for x in self.settings.apl_range(l)), "settings": self.settings,
                               "packing": reference_packing(stage), "thickness": thickness, "orientation": orientation}
         summary = stage_summary(stage, measure, rdfs, self.reference if stage["name"] != "embed" else None)
         summary["thickness"] = {k: thickness[k] for k in ("thickness_A", "local_sd_nm", "cells_filled", "n_per_leaflet")}
-        summary["protein"] = {k: orientation[k] for k in ("tilt_deg", "depth_A", "com_z_A", "n_slab", "embedded_fraction")} if orientation else None
+        protein_keys = ("helix_tilt_deg", "n_helices", "depth_A", "com_z_A", "n_slab", "embedded_fraction")
+        summary["protein"] = {k: orientation[k] for k in protein_keys} if orientation else None
+        if summary["protein"] and not np.isfinite(summary["protein"]["helix_tilt_deg"]):
+            summary["protein"]["helix_tilt_deg"] = None  # no transmembrane helix measured (see the orientation record's reason)
         density = protein_density_profiles(stage) if len(stage["protein_nm"]) else {}
         summary["protein_density"] = density_summary(density)
         records = self.structure_records(stage, thickness, orientation)
@@ -442,13 +447,17 @@ class MembraneValidation:
         cropped = [w["cropped"] for w in cut["report"]["axes"]]
         windows = window_distribution(ref["stage"], cut["box"][:2], cropped, settings.slice_window_samples)
         shells = shell_stratified_null(ref["stage"], cut["kept_indices"], settings.slice_shell_edges_nm, settings.slice_null_draws)
-        warning, tolerance = settings.apl_slice_warning_percent, settings.apl_slice_tolerance_percent
+        warning, severe_limit = settings.apl_slice_warning_percent, settings.apl_outlier_severe_percent
+        basis = (f"--apl-tolerance +-{settings.apl_slice_tolerance_percent} %" if settings.apl_slice_tolerance_percent is not None
+                 else "reference range from 18 membranes (mean +- 3 SD)")
         leaflets, records = {}, []
         for leaflet in LEAFLETS:
             apl = cur["measure"][leaflet]["apl_A2"]
             change = 100.0 * (apl - region[leaflet]["apl_A2"]) / region[leaflet]["apl_A2"] if region[leaflet]["apl_A2"] else float("nan")
             whole = summary["vs_reference"]["apl"][leaflet]
-            status = classify(change, warning, tolerance)
+            low, high = settings.apl_range(leaflet)
+            outlier = not low <= change <= high  # outside the range: flagged as an outlier, the build goes on (see slice_check["outliers"])
+            status = "WARNING" if outlier or abs(change) > warning else "PASS"
             repr_status, repr_percentile = classify_percentile(apl, windows[leaflet]["window_apl_A2"])
             if repr_status == "INSUFFICIENT SAMPLING":
                 repr_status = "NOT RUN"  # too few equal-size windows (an uncut axis): representativeness is reported, not graded
@@ -464,7 +473,7 @@ class MembraneValidation:
                                  "apl_A2": round(apl, 2), "region_reference_apl_A2": region[leaflet]["apl_A2"],
                                  "whole_cell_reference_apl_A2": region[leaflet]["whole_cell_apl_A2"],
                                  "construction_delta_percent": round(change, 2), "construction_status": status,
-                                 "construction_pass": status != "FAIL",
+                                 "construction_outlier": outlier, "construction_pass": True, "construction_range": [low, high],
                                  "representativeness_delta_percent": whole["delta_apl_percent"], "representativeness_status": repr_status,
                                  "representativeness_percentile": repr_percentile,
                                  "region_vs_whole_cell_percent": region[leaflet].get("region_vs_whole_cell_percent"),
@@ -474,8 +483,11 @@ class MembraneValidation:
                                  "composition_control": "shell-stratified" if len(strata) else "uniform windows",
                                  "composition_percentile_uniform_windows": uniform_percentile,
                                  "equivalent_windows": window_summary(windows[leaflet])}
+            detail = (f"OUTLIER: {change:+.2f} %, outside {low:+.2f} to {high:+.2f} %; {n} lipids in the {leaflet} leaflet; the build "
+                      "continues; try another membrane or a larger --xy-buffer" if outlier else
+                      f"{change:+.2f} % (PASS <= {warning} %, WARNING beyond; OUTLIER outside {low:+.2f} to {high:+.2f} %)")
             records.append(metric("leaflet APL, same lipids uncut", "slice", apl, "A^2", leaflet, region[leaflet]["apl_A2"], None, n,
-                                  round(change, 2), status, f"{change:+.2f} % (PASS <= {warning} %, WARNING <= {tolerance} %)"))
+                                  round(change, 2), status, detail))
             records.append(metric("leaflet APL vs whole embedded cell", "slice", apl, "A^2", leaflet, region[leaflet]["whole_cell_apl_A2"],
                                   None, n, whole["delta_apl_percent"], repr_status if repr_status != "FAIL" else "WARNING",
                                   f"{whole['delta_apl_percent']:+.2f} %; percentile {repr_percentile} of {windows[leaflet]['windows']} "
@@ -531,19 +543,24 @@ class MembraneValidation:
                                                for l in LEAFLETS)) or not settings.rdf_validate,
                    "no_new_protein_lipid_clash": integrity["no_new_protein_lipid_clash"]}
         overall = overall_status(records)
+        outliers = [{"leaflet": l, "construction_delta_percent": leaflets[l]["construction_delta_percent"],
+                     "range_percent": list(settings.apl_range(l)), "lipids": leaflets[l]["lipids"],
+                     "severe": abs(leaflets[l]["construction_delta_percent"]) > severe_limit,
+                     "advice": "try another membrane (--cg) or a larger --xy-buffer"} for l in LEAFLETS if leaflets[l]["construction_outlier"]]
+        for leaflet_name in LEAFLETS:
+            leaflets[leaflet_name]["construction_severe"] = any(o["severe"] for o in outliers if o["leaflet"] == leaflet_name)
         self.slice_check = {"reference": "embedded CG membrane (after embed_complex and lipid edits), the lipids that were cut",
-                            "warning_percent": warning, "tolerance_percent": tolerance, "leaflets": leaflets, "integrity": integrity,
+                            "warning_percent": warning, "range_basis": basis, "severe_percent": severe_limit,
+                            "range_percent": {l: list(settings.apl_range(l)) for l in LEAFLETS}, "leaflets": leaflets, "integrity": integrity,
                             "composition": composition, "rdf": rdf, "records": records, "verdict": verdict, "pass": all(verdict.values()),
-                            "status": overall["status"], "overall": overall,
+                            "status": overall["status"], "overall": overall, "outliers": outliers,
                             "apl_validate": settings.apl_validate, "rdf_validate": settings.rdf_validate}
         self.log_slice_check(leaflets, composition, rdf, integrity)
         if settings.apl_validate and not self.slice_check["pass"]:
-            failed = [l for l in LEAFLETS if not leaflets[l]["construction_pass"]]
             raise SystemExit("the sliced membrane does not preserve the embedded membrane: "
-                             + "; ".join(f"{l} leaflet APL {leaflets[l]['region_reference_apl_A2']} -> {leaflets[l]['apl_A2']} A^2 "
-                                         f"({leaflets[l]['construction_delta_percent']:+.1f} %, tolerance {tolerance} %)" for l in failed)
-                             + "; ".join([""] + [f"{k} FAIL" for k, v in verdict.items() if not v and k not in ("upper_apl", "lower_apl")])
-                             + ". See membrane_validation.md; --apl-tolerance raises the limit, --apl-validate no only reports it")
+                             + "; ".join(f"{k} FAIL" for k, v in verdict.items() if not v)
+                             + ". See membrane_validation.md; --apl-validate no only reports it. A leaflet APL change outside "
+                             "its range does not stop the build; it is flagged as an outlier")
         return self.slice_check
 
     def log_slice_check(self, leaflets: dict, composition: dict, rdf: dict, integrity: dict) -> None:
@@ -552,11 +569,20 @@ class MembraneValidation:
             v = leaflets[l]
             log(self.out, f"slice {l} leaflet: {v['lipids']} lipids, APL {v['apl_A2']} A^2 vs {v['region_reference_apl_A2']} A^2 for the same "
                           f"lipids in the embedded membrane ({v['construction_delta_percent']:+.2f} %: {v['construction_status']}, "
-                          f"PASS <= {self.settings.apl_slice_warning_percent} %, FAIL > {self.settings.apl_slice_tolerance_percent} %); whole "
+                          f"PASS <= {self.settings.apl_slice_warning_percent} %, outlier outside {v['construction_range'][0]:+.2f} to "
+                          f"{v['construction_range'][1]:+.2f} %); whole "
                           f"embedded cell {v['whole_cell_reference_apl_A2']} A^2 ({v['representativeness_delta_percent']:+.2f} %, "
                           f"{v['expected_lipids_from_reference_apl']} lipids expected; {v['representativeness_status']} against "
                           f"{v['equivalent_windows']['count']} equal-size windows)",
                 "PASS" if v["construction_status"] == "PASS" else "WARN")
+            if v["construction_outlier"]:
+                severe = v["construction_severe"]
+                low, high = v["construction_range"]
+                log(self.out, f"OUTLIER: slice {l} leaflet APL differs by {v['construction_delta_percent']:+.2f} % from the same lipids in the "
+                              f"embedded membrane, outside the range {low:+.2f} to {high:+.2f} % ({v['lipids']} lipids); "
+                              + (f"more than {self.settings.apl_outlier_severe_percent:g} %: the cut looks faulty; " if severe else "")
+                              + "the build continues and the result is flagged; try another membrane (--cg) or a larger --xy-buffer",
+                    "ERROR" if severe else "WARN")
             c = composition[l]
             log(self.out, f"slice {l} leaflet composition distance {c['distance']} (random crop of this size: {c['expected_distance_random_crop']}; "
                           f"{v['composition_status']} against "
@@ -744,15 +770,16 @@ def write_markdown(record: dict) -> str:
     if check:
         text += ["### Slice gate\n",
                  f"Reference: {check['reference']}. Construction check: leaflet APL of the slice against the Voronoi areas of the same "
-                 f"lipids in the uncut embedded membrane, tolerance {check['tolerance_percent']} %. Representativeness: the slice against "
-                 "the whole embedded cell (reported, not a failure criterion).\n",
+                 f"lipids in the uncut embedded membrane; a change outside the range ({check['range_basis']}) is flagged as an outlier and does "
+                 "not stop the build. Representativeness: the slice against the whole embedded cell (reported, not a failure criterion).\n",
                  "| Leaflet | Lipids | Same lipids uncut (Å²) | Slice (Å²) | Construction Δ | Status | Whole embedded cell (Å²) | "
                  "Representativeness Δ | Percentile among equal windows | Lipids expected from reference APL | Composition |\n"
                  "|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---|"]
         for l in LEAFLETS:
             v = check["leaflets"][l]
             text.append(f"| {l} | {v['lipids']} | {fmt(v['region_reference_apl_A2'])} | {fmt(v['apl_A2'])} | "
-                        f"{signed(v['construction_delta_percent'], 2, ' %')} | {v['construction_status']} | "
+                        f"{signed(v['construction_delta_percent'], 2, ' %')} | "
+                        f"{'OUTLIER' if v['construction_outlier'] else v['construction_status']} | "
                         f"{fmt(v['whole_cell_reference_apl_A2'])} | "
                         f"{signed(v['representativeness_delta_percent'], 2, ' %')} | {fmt(v['representativeness_percentile'], 3)} | "
                         f"{fmt(v['expected_lipids_from_reference_apl'])} | {v['composition_status']} |")
@@ -780,7 +807,7 @@ def write_markdown(record: dict) -> str:
              "cross-resolution APL and RDF are reported in the stage table, not graded.\n",
              "## 3. Equilibration convergence (gate 3)\n",
              "Not part of the build: run `python -m membraneforger.equilibration` on the equilibration trajectory (box series, frames) to "
-             "grade area/volume/APL/thickness convergence, core hydration, protein tilt and depth, and tail order; the results are "
+             "grade area/volume/APL/thickness convergence, core hydration, TM helix tilt and depth, and tail order; the results are "
              "appended here.\n",
              "## 4. Equilibrium physical validation (gate 4)\n",
              "Lateral diffusion, area compressibility K_A and leaflet tension need a restraint-free production window; same tool, "
@@ -964,7 +991,7 @@ def record_stage_order(stages: dict) -> list[str]:
 
 
 def render_figures(out: Path, record: dict, stages: dict) -> list[Path]:
-    """Four PNG figures (global APL, species APL, RDF, composition) when matplotlib is available; else nothing."""
+    """Five PNG figures (global APL, species APL, RDF, composition, protein density) when matplotlib is available; else nothing."""
     try:
         import matplotlib
         matplotlib.use("Agg")

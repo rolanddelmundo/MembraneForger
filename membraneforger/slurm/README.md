@@ -7,6 +7,7 @@
 | `membraneforger/slurm/examples/gemini_GCGR.sbatch` | The same script with the blocks filled in for the Gemini cluster (City of Hope): builds the bundled GCGR example in five membranes. A worked example and an installation check. | `sbatch` as is on Gemini; adapt on another cluster |
 | `membraneforger/slurm/examples/array_cases.sbatch` | An array job driven by a tab-separated case table (name, PDB, membrane, extra options); the older template, moved here from `membraneforger/cpu.submit`. | `sbatch --array=...` with `REPO`, `CASES` and `OUTROOT` set, as described in the script header |
 | `membraneforger/slurm/examples/test_contact_gates.sbatch` | Repeats a build that failed, with a branch checked out as a worktree beside the repository (fill in `REPO`, `BRANCH` and `PREVIOUS`; it uses the `gmx` that `setup.sh` built), after running the unit tests. The log ends with the new build's result and its `contacts.json` summary. | from the folder that holds the failed output folder |
+| `membraneforger/slurm/examples/gemini_tutorial_numbers.sbatch` | Re-measures the frame-dependent numbers of the docs on every bundled membrane (embedding, slicing and the slice gate only, no backmapping): an array of 18 tasks plus one that aggregates. | `sbatch --array=0-17` and then `--array=18` (header of the script) |
 
 ```bash
 git clone https://github.com/rolanddelmundo/MembraneForger.git ~/MembraneForger
@@ -29,7 +30,7 @@ block to fix.
 The script has three marked blocks at the top. Nothing below them needs editing.
 
 **Block 1, scheduler** (`#SBATCH` lines): what your cluster's queue needs. The resources are set for one build of a
-GPCR complex (8 cores, 16 GB, about 15 to 30 minutes per run). Measured on a 272k-atom system, peak memory was about
+GPCR complex (8 cores, 16 GB, about 10 to 12 minutes per run for 257,000 to 259,000 atoms; keep the margin when you set `--time`). Measured on a 272k-atom system, peak memory was about
 1.5 GB at every stage; 16 GB leaves room for larger systems, so raise `--mem` for systems of several hundred thousand
 atoms or more. Going from 8 to 16 cores shortened a build by about 13 % at 47 % CPU efficiency, so 8 is the default. Add a partition, account or QOS by uncommenting the last lines
 of the block if your cluster requires them. `--array=0-(number of NAMES - 1)` gives one task per structure; raise
@@ -69,12 +70,12 @@ Typical setups:
 | `NAMES` | the PDB files in the submit folder, without `.pdb`: `(receptor_A receptor_B)`. Keep `--array` in block 1 in step |
 | `ORIENT` | `"--orientation none"` for a structure already placed in a membrane (OPM, CHARMM-GUI). Otherwise the chain that crosses the membrane and the side of its N terminus, `"--orient-chain R --nterm-side out"` (GPCRs: out); this uses PPM |
 | `MEMBRANE` | `1` for a random GPR139 frame, `2` for a random KOR frame, or one frame by name (`python -m membraneforger --list-membranes` lists them) |
-| `RUNS` | build each structure this many times, once in each of the first `RUNS` frames of the series (`MEMBRANE=2`: `<name>/KOR_Membrane1/em.gro`, `KOR_Membrane2`, `KOR_Membrane3`, `KOR_Membrane4`, `KOR_Membrane5`; `MEMBRANE=1` takes GPR139_Membrane1, GPR139_Membrane2, ... the same way; at most nine). Sequential, about 15 to 30 minutes each |
+| `RUNS` | build each structure this many times, once in each of the first `RUNS` frames of the series (`MEMBRANE=2`: `<name>/KOR_Run1/em.gro`, `KOR_Run2`, `KOR_Run3`, `KOR_Run4`, `KOR_Run5`; `MEMBRANE=1` takes GPR139 (Run 1), GPR139 (Run 2), ... the same way; at most nine). Sequential, about 15 to 30 minutes each |
 | `EXTRA` | any other option from the [command-line reference](../docs/cli_reference.md), for example `"--xy-buffer 2.0"` for production box sizes; to rebuild into an existing work folder add `--overwrite` (checkpoints and trajectories also need `--overwrite-restart`), otherwise the build refuses |
 
 `RUNS=5` gives five replicate systems that differ in their lipid arrangement. To build them in parallel instead,
-give each array task its own frame by name (`MEMBRANE=KOR_Membrane1`, `KOR_Membrane2`, ...; `python -m membraneforger --list-membranes`
-lists the 8).
+give each array task its own frame by name (`MEMBRANE=KOR_Run1`, `KOR_Run2`, ...; `python -m membraneforger --list-membranes`
+lists the 18).
 
 ## PPM 3.0
 

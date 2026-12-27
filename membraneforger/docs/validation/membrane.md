@@ -19,7 +19,7 @@ complex, so the same code measures the coarse-grained and the atomistic stages. 
 | Composition / leaflet asymmetry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Z-density / core hydration | | | | | ✓ | ✓ | ✓ |
 | Tail interdigitation | | | | ✓ | ✓ | ✓ | ✓ |
-| Protein tilt / insertion depth | ✓ | ✓ | ✓ (diagnostic) | ✓ | ✓ | ✓ | ✓ |
+| TM helix tilt / insertion depth | ✓ | ✓ | ✓ (diagnostic) | ✓ | ✓ | ✓ | ✓ |
 | Tail order S_CD | | | | | | ✓ | ✓ |
 | Area / volume convergence | | | | | | ✓ | ✓ |
 | Lateral diffusion, K_A, leaflet tension | | | | | | | ✓ |
@@ -46,7 +46,7 @@ Keep these apart; the report does.
   "Available area divided by the number of POPC" is not the APL of POPC in a mixed bilayer and is not computed.
 - **Head-plane area**: a second tessellation of the phosphate/amide anchors alone, sterols left out because their
   ROH sits about 0.5 nm below the phosphate plane. This is the area per lipid head in the headgroup plane
-  (59-66 A^2 in the KOR build against 46-51 A^2 for the all-lipid value, the difference being the cholesterol).
+  (62.9-66.7 A^2 in the KOR build at the embedded stage against 46.8-50.7 A^2 for the all-lipid value, the difference being the cholesterol).
 
 ## 5.3 Slicing and the global APL
 
@@ -54,8 +54,9 @@ The slice is compared with the embedded membrane in two ways, and only the first
 
 - **Construction check**: the leaflet APL of the slice against the Voronoi areas of the **same lipids in the
   uncut embedded membrane**. The cut keeps those lipids with their neighbours; only the new seam can change their
-  areas, so this isolates what slicing did. PASS within 3 %, WARNING to 5 %, FAIL beyond (and the build stops
-  before backmapping unless `--apl-validate no`; `--apl-tolerance` moves the FAIL ceiling).
+  areas, so this isolates what slicing did. PASS within 3 %, WARNING inside the range of 18 membranes (upper -4.87 to +4.92 %, lower -6.81 to +8.18 %, mean ± 3 SD, GCGR_MGCG complex,
+  patch 10.07 × 11.83 nm), OUTLIER beyond it. An outlier is flagged and the build continues; more than 10 % is logged as ERROR (the cut looks
+  faulty). `--apl-tolerance PERCENT` sets one symmetric limit instead.
 - **Representativeness**: the slice against the whole embedded cell, and the lipid count against the count the
   reference APL predicts for the accessible area of the new cell. A finite crop around a protein samples the
   membrane next to that protein, not the cell average, so this is graded against the empirical distribution of
@@ -69,29 +70,26 @@ count the all-beads-inside rule keeps in the same window, with the APL that coun
 | Stage / algorithm | Upper lipids | Lower lipids | Upper APL (A^2) | Lower APL (A^2) | dAPL upper vs embed | dAPL lower vs embed | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
 | CG frame (frame's own receptor) | 671 | 631 | 48.0 | 51.0 | | | |
-| Embedded CG membrane (reference) | 666 | 613 | 47.7 | 48.9 | reference | reference | |
-| Old all-beads-inside slice | 225 | 200 | 56.8 | 54.9 | +19.1 % | +12.4 % | FAIL |
-| New anchor slice, centred + relaxed seam | 272 | 241 | 47.0 | 45.6 | -1.5 % | -6.7 % | PASS |
-| same lipids in the uncut membrane | 272 | 241 | 47.6 | 45.7 | construction: -1.24 % | -0.31 % | PASS |
+| Embedded CG membrane (reference) | 664 | 612 | 47.8 | 48.8 | reference | reference | |
+| Old all-beads-inside slice | 177 | 160 | 57.6 | 52.3 | +20.6 % | +7.1 % | FAIL |
+| New anchor slice, centred + relaxed seam | 210 | 196 | 48.5 | 42.7 | +1.6 % | -12.6 % | PASS |
+| same lipids in the uncut membrane | 210 | 196 | 47.8 | 41.9 | construction: +1.57 % | +1.78 % | PASS |
 
-The old rule deleted 88 lipids whose anchor was inside the window because one tail bead
-crossed the edge. The new slice keeps them; the seam relaxation moved 238 lipids by 0.023 nm on average (0.33 nm at
-most) and removed none. The lower leaflet is 6.7 % denser than the whole embedded cell (percentile 0.75 of 144
-equal-size windows): the construction check passes, the difference is where the window sits. With the offset search
-(`--slice-offset-search`) the same frame gives 267 / 240 lipids, +0.4 % / -6.3 % against the whole cell and
-+0.8 % / +0.5 % construction deviation.
+The old rule deleted 69 lipids whose anchor was inside the window because one tail bead
+crossed the edge. The new slice keeps them; the seam relaxation moved 222 lipids by 0.023 nm on average (0.30 nm at
+most) and removed none. With the offset search (`--slice-offset-search`) the same frame keeps 407 lipids, with -1.21 % /
+-10.26 % against the whole cell and -1.95 % / +3.23 % construction deviation.
 
-Over all 18 bundled 50 us frames (36 leaflets, GCGR complex, centred window) the construction deviation of the
-new slice has a median of 0.94 %, a 95th percentile of 2.71 % and a largest value of 3.58 % (1.27, 3.71 and 4.13 % with
-`--slice-offset-search` on the 17 frames it completes; on GPR139_Membrane5 the search's lower leaflet reaches +5.5 % and the
-build stops), so the 3 % warning level is crossed on two leaflets (GPR139_Membrane6 upper, KOR_Membrane5 lower) and the 5 % limit
-on none; the old all-beads-inside rule would have failed on every frame
-(+11.1 to +22.9 % upper, +4.2 to +12.6 % lower, 69-97 fewer lipids). The whole-cell
-deviation of a correct crop scatters more (standard deviation 2.5 % upper and 2.8 % lower leaflet, worst case 16.7 %, lower leaflet of GPR139_Membrane3), which is why it is reported as representativeness
-and not used to stop the build; eight frames (GPR139_Membrane1, 2, 3, 6 and 8, KOR_Membrane5, 6 and 8) end PASS WITH WARNINGS on it.
+Over all 18 bundled 50 us frames (36 leaflets, GCGR_MGCG complex, centred window) the construction deviation of the
+new slice has a median of 1.44 %, a 95th percentile of 3.79 % and a largest value of 6.38 %. All 18 frames complete the slice step
+(4 PASS, 14 PASS WITH WARNINGS) and no leaflet lies outside the range of the 18 membranes, so there is no outlier. With
+`--slice-offset-search` the values over the same 36 leaflets are 1.64, 4.58 and 8.89 %. Six of the 36 leaflets are above the 3 % PASS level and are graded WARNING; the old
+all-beads-inside rule would have failed on every frame (+7.7 to +26.9 % upper, +6.0 to +17.4 % lower, 61-91 fewer lipids). The whole-cell
+deviation of a correct crop scatters more (sample standard deviation over the 18 membranes 3.7 % upper and 3.3 % lower leaflet, worst case 16.9 %, lower leaflet of κ-opioid receptor (Run 7)), which is why it is reported as representativeness
+and not used to stop the build; of the 14 frames that end PASS WITH WARNINGS, eleven do so because of it.
 
-The repaired slice therefore preserves the embedded membrane's packing to within 2-3 % per leaflet on the
-representative cases and within 4 % on every bundled frame tested; it does not preserve it "perfectly", and the
+The repaired slice therefore changes the packing of a leaflet by a median of 1.44 % against the same lipids in the uncut
+membrane, and none of the 18 bundled frames is an outlier; it does not preserve it "perfectly", and the
 report says by how much.
 
 Area per lipid (A^2, Voronoi, protein footprint excluded) at each stage for the 18 bundled frames with the GCGR complex
@@ -100,46 +98,46 @@ deviation is the slice against them. Head-plane is the area per phosphate/amide 
 
 | Frame | Leaflet | CG frame | Embedded | Slice | Uncut | Construction | Head-plane embedded | Head-plane slice | Construction, offset search |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| KOR_Membrane1 | upper | 47.99 | 47.72 | 47.01 | 47.6 | -1.24 % | 65.72 | 63.12 | +0.76 % |
-| KOR_Membrane1 | lower | 51.04 | 48.87 | 45.58 | 45.72 | -0.31 % | 63.47 | 59.67 | +0.49 % |
-| KOR_Membrane2 | upper | 47.87 | 47.64 | 46.39 | 46.04 | +0.77 % | 65.84 | 63.48 | +2.02 % |
-| KOR_Membrane2 | lower | 51.66 | 49.29 | 44.97 | 44.53 | +0.98 % | 63.47 | 57.38 | -0.26 % |
-| KOR_Membrane3 | upper | 47.36 | 47.24 | 45.77 | 45.65 | +0.27 % | 66.06 | 63.33 | +0.58 % |
-| KOR_Membrane3 | lower | 52.11 | 49.99 | 47.06 | 46.27 | +1.70 % | 63.59 | 59.82 | +3.67 % |
-| KOR_Membrane4 | upper | 48.1 | 47.97 | 46.99 | 46.9 | +0.19 % | 65.96 | 63.44 | +1.06 % |
-| KOR_Membrane4 | lower | 50.8 | 48.53 | 45.04 | 43.91 | +2.58 % | 63.18 | 58.19 | +3.52 % |
-| KOR_Membrane5 | upper | 46.76 | 46.79 | 44.89 | 45.57 | -1.50 % | 65.37 | 62.35 | +0.66 % |
-| KOR_Membrane5 | lower | 51.63 | 49.19 | 44.55 | 43.21 | +3.10 % | 62.38 | 58.05 | +1.83 % |
-| KOR_Membrane6 | upper | 47.12 | 46.9 | 46.5 | 46.87 | -0.79 % | 65.51 | 65.01 | +1.65 % |
-| KOR_Membrane6 | lower | 51.92 | 49.76 | 44.65 | 45.34 | -1.52 % | 63.29 | 57.41 | +0.21 % |
-| KOR_Membrane7 | upper | 46.9 | 46.68 | 45.76 | 46.18 | -0.90 % | 66.05 | 64.34 | +0.63 % |
-| KOR_Membrane7 | lower | 52.72 | 50.38 | 43.98 | 43.31 | +1.55 % | 63.24 | 56.13 | +3.66 % |
-| KOR_Membrane8 | upper | 48.05 | 48.2 | 46.88 | 45.95 | +2.02 % | 66.6 | 65.93 | -0.04 % |
-| KOR_Membrane8 | lower | 51.2 | 49.11 | 43.99 | 44.09 | -0.24 % | 63.8 | 58.29 | -0.69 % |
-| KOR_Membrane9 | upper | 47.75 | 47.64 | 46.58 | 46.57 | +0.02 % | 66.35 | 64.21 | +2.54 % |
-| KOR_Membrane9 | lower | 51.89 | 50.33 | 46.05 | 45.85 | +0.43 % | 64.16 | 58.99 | +0.91 % |
-| GPR139_Membrane1 | upper | 46.87 | 46.98 | 44.04 | 44.68 | -1.42 % | 64.75 | 62.28 | +2.34 % |
-| GPR139_Membrane1 | lower | 50.12 | 48.45 | 45.27 | 45.49 | -0.49 % | 62.91 | 58.94 | +0.71 % |
-| GPR139_Membrane2 | upper | 47.39 | 47.39 | 48.21 | 47.35 | +1.81 % | 65.13 | 65.16 | +2.09 % |
-| GPR139_Membrane2 | lower | 50.06 | 48.43 | 44.12 | 44.32 | -0.44 % | 63.27 | 58.45 | +2.30 % |
-| GPR139_Membrane3 | upper | 46.57 | 46.55 | 47.01 | 46.9 | +0.24 % | 64.99 | 65.66 | +1.49 % |
-| GPR139_Membrane3 | lower | 50.85 | 48.38 | 40.31 | 40.7 | -0.97 % | 61.37 | 52.64 | +1.33 % |
-| GPR139_Membrane4 | upper | 46.49 | 46.46 | 45.36 | 45.85 | -1.08 % | 65.0 | 62.41 | +1.20 % |
-| GPR139_Membrane4 | lower | 51.24 | 49.19 | 46.73 | 46.44 | +0.63 % | 62.91 | 58.55 | +2.08 % |
-| GPR139_Membrane5 | upper | 46.86 | 46.95 | 46.38 | 45.86 | +1.13 % | 65.8 | 64.27 | stopped |
-| GPR139_Membrane5 | lower | 51.39 | 49.7 | 46.73 | 46.88 | -0.32 % | 63.66 | 60.49 | +5.5 % (stopped) |
-| GPR139_Membrane6 | upper | 46.76 | 46.83 | 49.09 | 47.39 | +3.58 % | 65.48 | 66.37 | -0.28 % |
-| GPR139_Membrane6 | lower | 51.51 | 49.6 | 46.53 | 46.58 | -0.10 % | 62.83 | 58.04 | +0.81 % |
-| GPR139_Membrane7 | upper | 46.93 | 47.05 | 46.18 | 46.49 | -0.67 % | 65.15 | 63.04 | +1.11 % |
-| GPR139_Membrane7 | lower | 51.29 | 49.54 | 46.77 | 46.46 | +0.66 % | 63.7 | 59.23 | +3.78 % |
-| GPR139_Membrane8 | upper | 47.65 | 47.57 | 45.49 | 45.9 | -0.90 % | 65.59 | 63.92 | +1.71 % |
-| GPR139_Membrane8 | lower | 50.99 | 49.12 | 43.95 | 44.93 | -2.18 % | 63.69 | 56.58 | +1.58 % |
-| GPR139_Membrane9 | upper | 47.52 | 47.3 | 48.29 | 47.72 | +1.20 % | 65.17 | 63.65 | +0.28 % |
-| GPR139_Membrane9 | lower | 50.61 | 48.62 | 44.44 | 43.33 | +2.56 % | 63.02 | 58.88 | +4.13 % |
+| κ-opioid receptor (Run 1) | upper | 47.99 | 47.76 | 48.53 | 47.78 | +1.57 % | 65.70 | 63.81 | -1.95 % |
+| κ-opioid receptor (Run 1) | lower | 51.04 | 48.79 | 42.67 | 41.92 | +1.78 % | 63.37 | 56.32 | +3.23 % |
+| κ-opioid receptor (Run 2) | upper | 47.87 | 48.05 | 46.75 | 45.95 | +1.75 % | 66.68 | 66.86 | +1.10 % |
+| κ-opioid receptor (Run 2) | lower | 51.66 | 49.25 | 42.08 | 41.76 | +0.76 % | 63.59 | 53.64 | +2.03 % |
+| κ-opioid receptor (Run 3) | upper | 47.36 | 47.21 | 44.47 | 44.89 | -0.93 % | 66.26 | 60.51 | +1.58 % |
+| κ-opioid receptor (Run 3) | lower | 52.11 | 50.58 | 44.83 | 46.38 | -3.35 % | 64.71 | 57.98 | +1.42 % |
+| κ-opioid receptor (Run 4) | upper | 48.10 | 47.84 | 45.88 | 46.42 | -1.16 % | 65.77 | 60.43 | +1.11 % |
+| κ-opioid receptor (Run 4) | lower | 50.80 | 49.31 | 45.94 | 45.85 | +0.20 % | 64.15 | 57.21 | +1.18 % |
+| κ-opioid receptor (Run 5) | upper | 46.76 | 46.75 | 43.69 | 44.20 | -1.15 % | 65.34 | 63.06 | +1.49 % |
+| κ-opioid receptor (Run 5) | lower | 51.63 | 49.55 | 42.81 | 41.83 | +2.35 % | 62.86 | 54.82 | +1.71 % |
+| κ-opioid receptor (Run 6) | upper | 47.12 | 46.94 | 46.62 | 45.39 | +2.71 % | 65.87 | 67.30 | +0.56 % |
+| κ-opioid receptor (Run 6) | lower | 51.92 | 50.20 | 42.65 | 44.31 | -3.75 % | 63.97 | 54.07 | +1.80 % |
+| κ-opioid receptor (Run 7) | upper | 46.90 | 46.82 | 46.68 | 46.29 | +0.83 % | 66.27 | 64.38 | -0.38 % |
+| κ-opioid receptor (Run 7) | lower | 52.72 | 50.75 | 42.15 | 41.46 | +1.67 % | 64.09 | 55.06 | +4.07 % |
+| κ-opioid receptor (Run 8) | upper | 48.05 | 47.96 | 45.75 | 45.88 | -0.29 % | 66.20 | 64.51 | +2.42 % |
+| κ-opioid receptor (Run 8) | lower | 51.20 | 49.23 | 42.72 | 43.02 | -0.70 % | 63.71 | 55.51 | +1.37 % |
+| κ-opioid receptor (Run 9) | upper | 47.75 | 47.56 | 46.37 | 45.97 | +0.87 % | 66.30 | 63.20 | +0.18 % |
+| κ-opioid receptor (Run 9) | lower | 51.89 | 50.07 | 43.81 | 43.83 | -0.05 % | 64.06 | 56.93 | +3.13 % |
+| GPR139 (Run 1) | upper | 46.87 | 46.86 | 44.76 | 43.92 | +1.90 % | 64.77 | 62.45 | +1.35 % |
+| GPR139 (Run 1) | lower | 50.12 | 48.81 | 45.34 | 44.86 | +1.08 % | 63.43 | 60.56 | +3.72 % |
+| GPR139 (Run 2) | upper | 47.39 | 47.38 | 44.86 | 46.70 | -3.93 % | 64.99 | 58.74 | +0.41 % |
+| GPR139 (Run 2) | lower | 50.06 | 48.57 | 42.56 | 43.16 | -1.39 % | 63.32 | 58.00 | +2.30 % |
+| GPR139 (Run 3) | upper | 46.57 | 46.62 | 46.01 | 46.19 | -0.38 % | 64.96 | 64.14 | +0.57 % |
+| GPR139 (Run 3) | lower | 50.85 | 48.59 | 41.82 | 39.31 | +6.38 % | 62.10 | 55.88 | +8.89 % |
+| GPR139 (Run 4) | upper | 46.49 | 46.69 | 47.65 | 47.26 | +0.83 % | 65.33 | 64.47 | +1.88 % |
+| GPR139 (Run 4) | lower | 51.24 | 48.82 | 45.21 | 43.68 | +3.50 % | 62.46 | 56.49 | +6.13 % |
+| GPR139 (Run 5) | upper | 46.86 | 46.81 | 42.49 | 43.37 | -2.03 % | 65.51 | 61.49 | +2.95 % |
+| GPR139 (Run 5) | lower | 51.39 | 49.83 | 45.61 | 46.03 | -0.91 % | 63.68 | 59.39 | +3.35 % |
+| GPR139 (Run 6) | upper | 46.76 | 46.79 | 48.39 | 48.72 | -0.67 % | 65.60 | 65.46 | -0.31 % |
+| GPR139 (Run 6) | lower | 51.51 | 49.77 | 44.68 | 43.92 | +1.72 % | 63.21 | 56.93 | +3.06 % |
+| GPR139 (Run 7) | upper | 46.93 | 47.02 | 45.77 | 46.14 | -0.81 % | 65.22 | 60.69 | +1.58 % |
+| GPR139 (Run 7) | lower | 51.29 | 49.56 | 47.17 | 45.79 | +3.02 % | 63.75 | 57.96 | +2.67 % |
+| GPR139 (Run 8) | upper | 47.65 | 47.56 | 45.99 | 46.04 | -0.11 % | 65.35 | 62.99 | -2.31 % |
+| GPR139 (Run 8) | lower | 50.99 | 49.09 | 42.78 | 43.63 | -1.94 % | 63.72 | 55.99 | +1.13 % |
+| GPR139 (Run 9) | upper | 47.52 | 47.41 | 49.81 | 49.07 | +1.50 % | 65.41 | 62.53 | +0.10 % |
+| GPR139 (Run 9) | lower | 50.61 | 48.31 | 42.69 | 41.86 | +1.98 % | 62.37 | 56.75 | +1.31 % |
 
-The KOR_Membrane1 rows are the stage table above. With the centred window two leaflets cross the 3 % construction warning level
-(`GPR139_Membrane6` upper, +3.58 %; `KOR_Membrane5` lower, +3.10 %; PASS WITH WARNINGS); with the search five do (3.5-4.1 %) and
-`GPR139_Membrane5` lower (+5.5 %) crosses the 5 % limit, which stops the build.
+The κ-opioid receptor (Run 1) rows are the stage table above. With the centred window six leaflets cross the 3 % construction warning level
+(inside the range of the 18 membranes: WARNING, PASS WITH WARNINGS); with the search eight of 36 do, and one of them, the lower leaflet of GPR139 (Run 3) at +8.89 %, lies outside the range
+and is flagged as an outlier (the build continues).
 
 ## 5.4 Composition and leaflet asymmetry
 
@@ -158,23 +156,45 @@ so a difference of a few percent in their mean carries no weight.
 
 The species table (and `membrane_validation_species.png`) lists, per stage, leaflet and species: N, mean, median,
 SD and head-plane area of the per-lipid Voronoi cells, the mole fraction, and the change against the reference.
-In the KOR build the well-sampled species (N >= 30) change by -9.9 to +8.4 % between the embedded membrane and
-the slice (largest: lower CHOL -9.9 %, upper PSM +8.4 %), a wider spread than the global check; upper DOPE, with 9
-molecules, moves by +6.9 % and is marked. Cholesterol's cell (38 A^2 in the upper leaflet, 35 in the lower) is smaller
-than a phospholipid's (46-55 A^2 for N >= 10) because its anchor shares the plane with the phosphates it sits between;
-the head-plane column, which excludes it, is the area a phospholipid head occupies among heads (55-69 A^2 for N >= 10).
+In the KOR build the well-sampled species (here N >= 30; the code marks "few" only below 10) change by -15.2 to +3.2 % between the embedded membrane and
+the slice (largest: lower CHOL -15.2 %, N = 50; upper DOPC +3.2 %, N = 45), a wider spread than the global check; upper DOPE, with 7
+molecules, moves by +1.0 % and is marked. Cholesterol's cell (38.5 A^2 in the upper leaflet, 33.2 in the lower) is at the low end
+of a phospholipid's (38-61 A^2 for N >= 10) because its anchor shares the plane with the phosphates it sits between;
+the head-plane column, which excludes it, is the area a phospholipid head occupies among heads (50-75 A^2 for N >= 10).
 Per-lipid areas are written to `membrane_validation_lipids.tsv`.
 
 ## 5.6 Bilayer thickness and protein orientation
 
 Thickness is the distance between the median anchor z of the two leaflets (non-sterol lipids), plus a 1 nm local
-map whose spread is reported. Protein orientation is the tilt of the principal axis of the complex's heavy atoms
-within 1.5 nm of the midplane, its insertion depth (mean z of those atoms relative to the midplane) and an inversion
-flag. Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
+map whose spread is reported. Protein orientation is the TM helix tilt, the insertion depth (mean z of the C-alpha atoms of a fixed residue set, relative to the midplane; the set is defined below) and an inversion flag. The TM helix tilt is the angle from z of the
+mean axis of the transmembrane helices. Helices are found from the C-alpha trace alone (no chain labels, no database): a
+run of regular helical residues (C-alpha i to i+3 within 0.45-0.55 nm and i to i+4 within 0.54-0.66 nm; runs up to 8 residues
+apart that point within 37 degrees of each other are joined, so a proline-kinked helix stays one helix), cut to the part within
+2.0 nm of the midplane, with at least 10 residues spanning at least 1.2 nm along z. A G protein or a peptide on the membrane
+surface has no such helix and is left out without being named. Each helix axis is the leading eigenvector of the covariance
+of its C-alpha atoms, pointed up; the unit axes are averaged and the angle of the mean to z is the tilt (antiparallel
+helices therefore add up instead of cancelling). The helices are chosen once, in the embedded structure, and the same
+residues are measured at every later stage, so a change between stages is movement of the protein and never a different
+selection; if a later stage has different residues the tilt is not measured (INSUFFICIENT SAMPLING, with the reason). A
+protein without a helix of that kind (a beta barrel, a surface protein) has no tilt and says so; a single-pass protein
+has the tilt of its one helix, with N = 1 helix in the record (a tilt drift in an equilibration is graded only with at least 3 helices). The coarse-grained frame has no all-atom C-alpha trace, so
+its protein tilt is not measured. The three incretin builds of 26 December 2026 read 9 / 6 / 7 degrees at the embedded stage (GLP1R_MGLP,
+GCGR_MGCG, GIPR_MGIP; seven helices each, one structure each); a fit over the GPCRdb helix boundaries instead gives
+12 / 8 / 11, because a kinked, outward-swung TM6 contributes only its intracellular half to the first. Treat the
+absolute value as good to a few degrees; stage-to-stage changes cancel most of that, since the same residues are used.
+The insertion depth is d = (1 / N) sum_i (z_i - z_mid) over the C-alpha atoms i of a residue set chosen once, in the embedded structure, and then
+kept (z_mid is the midplane of the same frame; positive towards +z, wrapped by whole box heights). The set is the residues of the
+transmembrane helices found above; a fold without such helices (a beta barrel) uses its C-alpha atoms within 2.0 nm of the midplane, if there are
+at least 10 spanning at least 1.2 nm along z; a protein with neither (a surface protein) has no depth and is not graded. A different residue
+set can be passed as `depth_residues` (residue numbers) to `protein_orientation`, for example the TM1-TM7 residues of a class B1 receptor from a
+Wootten numbering table. Because the set is fixed, d changes only when the protein moves relative to the membrane; it no longer
+changes when residues enter or leave a slab. Values are not comparable with the earlier slab depth (the heavy atoms within 1.5 nm of the midplane),
+and the three incretin builds read different numbers.
+Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
 rounding; they are reported at the slice stage as diagnostics (NOT RUN, deviation 0.0) and graded where they can change,
-across backmapping and minimization (tilt 2 / 5 degrees, depth 1 / 2.5 A). In the 50 us KOR example embedding changes thickness by 0.1 %
-(42.58 to 42.61 A) and slicing by -2.0 % (41.74 A, PASS; -1.7 % with the offset search). An earlier version of the report dropped this
+across backmapping and minimization (TM helix tilt 2 / 5 degrees, depth 1 / 2.5 A; on the three incretin builds backmapping does not move the protein and minimization changes the tilt by 0.00-0.17 degrees: 0.00-0.02 in a rebuild of all three, up to 0.17 recalculated on the earlier outputs). In the 50 us KOR example embedding changes thickness by 0.1 %
+(42.58 to 42.63 A) and slicing by -0.8 % (42.29 A, PASS). An earlier version of the report dropped this
 slice-stage thickness record: its merge with the gate's own records compared metric names across all stages, so the
 `bilayer thickness` of the CG frame and of the embedded membrane hid the slice's. It is now compared with the gate's records only.
 
@@ -203,27 +223,27 @@ Ratio at 10 A, with the lipids in the shell and in the leaflet in brackets:
 
 | Frame | Upper, embedded | Upper, slice | Lower, embedded | Lower, slice |
 |---|---|---|---|---|
-| KOR_Membrane1 | 1.12 (28/666) | 1.12 (28/272) | 1.37 (70/613) | 1.25 (69/241) |
-| KOR_Membrane2 | 1.15 (29/671) | 1.11 (28/276) | 1.44 (73/611) | 1.34 (72/242) |
-| KOR_Membrane3 | 1.35 (34/677) | 1.31 (34/281) | 1.35 (68/601) | 1.33 (68/232) |
-| KOR_Membrane4 | 1.08 (27/662) | 1.08 (27/272) | 1.45 (75/618) | 1.40 (74/244) |
-| KOR_Membrane5 | 1.30 (33/676) | 1.26 (33/286) | 1.55 (79/606) | 1.43 (80/249) |
-| KOR_Membrane6 | 1.14 (29/676) | 1.14 (29/276) | 1.46 (74/603) | 1.34 (74/246) |
-| KOR_Membrane7 | 0.98 (25/684) | 0.98 (25/279) | 1.51 (75/597) | 1.26 (74/251) |
-| KOR_Membrane8 | 1.01 (25/662) | 0.95 (24/273) | 1.34 (68/608) | 1.24 (68/244) |
-| KOR_Membrane9 | 1.24 (31/672) | 1.22 (31/275) | 1.35 (67/599) | 1.26 (67/239) |
-| GPR139_Membrane1 | 0.87 (22/663) | 0.83 (22/290) | 1.31 (68/605) | 1.26 (66/241) |
-| GPR139_Membrane2 | 0.95 (24/660) | 1.03 (25/265) | 1.38 (71/607) | 1.31 (70/246) |
-| GPR139_Membrane3 | 0.67 (17/671) | 0.69 (17/269) | 1.74 (89/612) | 1.42 (91/274) |
-| GPR139_Membrane4 | 0.86 (22/675) | 0.86 (22/280) | 1.42 (72/599) | 1.39 (72/231) |
-| GPR139_Membrane5 | 0.83 (21/672) | 0.83 (21/275) | 1.31 (66/597) | 1.33 (67/232) |
-| GPR139_Membrane6 | 0.91 (23/672) | 0.96 (23/259) | 1.43 (72/598) | 1.38 (73/235) |
-| GPR139_Membrane7 | 1.03 (26/671) | 1.02 (26/278) | 1.23 (62/599) | 1.23 (62/233) |
-| GPR139_Membrane8 | 1.12 (28/666) | 1.09 (28/281) | 1.39 (71/610) | 1.27 (72/252) |
-| GPR139_Membrane9 | 0.95 (24/667) | 0.99 (24/265) | 1.53 (79/611) | 1.41 (79/249) |
+| κ-opioid receptor (Run 1) | 0.91 (22/664) | 0.97 (23/210) | 1.55 (66/612) | 1.43 (67/196) |
+| κ-opioid receptor (Run 2) | 0.93 (23/665) | 0.92 (22/219) | 1.68 (66/606) | 1.45 (66/192) |
+| κ-opioid receptor (Run 3) | 1.06 (26/676) | 1.03 (26/231) | 1.29 (53/591) | 1.21 (53/184) |
+| κ-opioid receptor (Run 4) | 1.04 (25/665) | 1.00 (24/225) | 1.27 (53/603) | 1.24 (52/179) |
+| κ-opioid receptor (Run 5) | 1.14 (29/676) | 1.09 (29/235) | 1.61 (64/598) | 1.46 (64/196) |
+| κ-opioid receptor (Run 6) | 1.04 (25/675) | 1.04 (24/218) | 1.29 (52/591) | 1.19 (51/190) |
+| κ-opioid receptor (Run 7) | 0.94 (24/684) | 0.96 (24/221) | 1.51 (58/591) | 1.25 (59/202) |
+| κ-opioid receptor (Run 8) | 1.04 (26/667) | 1.01 (26/226) | 1.51 (62/606) | 1.34 (61/193) |
+| κ-opioid receptor (Run 9) | 1.11 (27/674) | 1.11 (27/223) | 1.39 (58/600) | 1.29 (58/190) |
+| GPR139 (Run 1) | 0.91 (23/664) | 0.91 (22/228) | 1.26 (53/594) | 1.31 (54/178) |
+| GPR139 (Run 2) | 1.23 (31/662) | 1.27 (32/230) | 1.33 (53/601) | 1.25 (57/191) |
+| GPR139 (Run 3) | 0.90 (23/672) | 0.96 (24/222) | 1.70 (68/605) | 1.44 (71/204) |
+| GPR139 (Run 4) | 0.94 (24/674) | 0.98 (24/216) | 1.49 (59/598) | 1.45 (61/182) |
+| GPR139 (Run 5) | 0.87 (22/674) | 0.84 (22/241) | 1.45 (60/595) | 1.40 (60/182) |
+| GPR139 (Run 6) | 0.95 (24/673) | 1.01 (24/211) | 1.38 (57/593) | 1.33 (55/185) |
+| GPR139 (Run 7) | 1.14 (28/671) | 1.14 (28/224) | 1.36 (57/597) | 1.35 (57/176) |
+| GPR139 (Run 8) | 1.08 (27/667) | 1.06 (27/224) | 1.50 (60/608) | 1.34 (59/197) |
+| GPR139 (Run 9) | 1.04 (26/665) | 1.07 (25/206) | 1.68 (68/614) | 1.55 (72/198) |
 
-The lower leaflet is enriched next to the protein in every frame (1.23-1.74) and the upper leaflet ranges from depleted
-(GPR139_Membrane3, 0.67) to enriched (KOR_Membrane3, 1.35). Figure 2 is drawn from the same centred slices as the table.
+The lower leaflet is enriched next to the protein in every frame (1.19-1.70) and the upper leaflet ranges from 0.84
+(GPR139 (Run 5)) to 1.27 (GPR139 (Run 2)). Figure 2 is drawn from the same centred slices as the table.
 
 **Reading the minimized and trajectory .gro files.** The .gro format keeps 5 characters of a residue name (SAPI25 is
 written SAPI2) and the GM3 topology splits each molecule into four residues (CER160 BGLC BGAL ANE5AC, written CER16

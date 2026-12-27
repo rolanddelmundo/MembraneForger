@@ -169,10 +169,10 @@ class LipidAnchoredComplex(unittest.TestCase):
         # Without the push the hard-core rule alone deletes lipids around the anchors and leaves a pocket.
         message = failure(mf.embed_complex, self.aa, self.cg["protein"], self.cg["membrane"], self.box, self.slab, relax_steps=0)
         self.assertIn("empty pocket", message)
-        self.assertIn("lower leaflet", message)
+        self.assertIn("upper leaflet", message)
 
 
-TM6 = range(349, 377)  # chain R of the example receptor: one helix crossing the bilayer, CA z from -18 to +15 A
+TM6 = range(349, 377)  # chain R of the example receptor: one helix crossing the bilayer, CA z from -16 to +19 A
 
 
 def single_helix(aa):
@@ -194,7 +194,7 @@ class SinglePassProteinAwayFromTheHole(unittest.TestCase):
     def test_the_helix_is_one_transmembrane_segment(self):
         ca = [a["z"] - self.centre_a for a in self.helix if a["atom"] == "CA"]
         self.assertEqual(len(ca), len(TM6))
-        self.assertLess(ca[0], -15.0)
+        self.assertLess(ca[0], -14.0)
         self.assertGreater(ca[-1], 10.0)
         self.assertGreater(np.corrcoef(np.arange(len(ca)), ca)[0, 1], 0.95)  # climbs through the bilayer once
 

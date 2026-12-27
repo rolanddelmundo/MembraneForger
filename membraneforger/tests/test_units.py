@@ -33,8 +33,8 @@ class MartiniClassification(unittest.TestCase):
     def test_real_system_composition_comes_from_the_file(self):
         atoms, _ = mf.read_cg(CG_GRO)
         cg = mf.classify_cg(atoms, MAPPING)
-        self.assertEqual(dict(cg["composition"]), {"CHOL": 99, "POPC": 49, "DOPC": 49, "POPE": 49, "DOPE": 49, "PSM": 30,
-                                                   "GM3": 20, "POPS": 15, "DOPS": 13, "SAP6": 19})
+        self.assertEqual(dict(cg["composition"]), {"CHOL": 102, "POPC": 51, "DOPC": 51, "POPE": 51, "DOPE": 51,
+                                                   "PSM": 30, "GM3": 20, "POPS": 16, "DOPS": 14, "SAP6": 20})
         self.assertEqual(cg["counts"]["glycolipid"], 20)
         self.assertTrue(all(len(m["beads"]) == 20 for m in cg["membrane"] if m["cg"] == "GM3"))
         self.assertEqual(cg["dropped"]["SAP6"], ["C4"])
@@ -834,7 +834,19 @@ class BundledMembranes(unittest.TestCase):
     def test_a_missing_frame_name_is_refused_by_name(self):
         message = failure(mf.bundled_membrane, "GPR139_Membrane12")
         self.assertIn("no bundled membrane named GPR139_Membrane12", message)
-        self.assertIn("KOR_Membrane5", message)  # the bundled names are listed, so a gap in the numbering is explained
+        self.assertIn("KOR_Run5", message)  # the bundled names are listed, so a gap in the numbering is explained
+
+    def test_run_names_pick_the_frame_of_that_run(self):
+        folder = REPO / "membraneforger" / "examples" / "preeq_cg_cellmem"
+        for spelling, frame in (("KOR_Run5", "KOR_Membrane5"), ("kor_run5", "KOR_Membrane5"), ("\u03ba-opioid receptor (Run 5)", "KOR_Membrane5"),
+                                ("kappa-opioid receptor (Run 5)", "KOR_Membrane5"),
+                                ("GPR139 (Run 9)", "GPR139_Membrane9"), ("GPR139_Run1", "GPR139_Membrane1"), ("gpr139 (run 2)", "GPR139_Membrane2")):
+            if frame:
+                self.assertEqual(mf.bundled_membrane(spelling), folder / f"{frame}_cg_cellmem.gro", spelling)
+        self.assertIsNone(mf.run_name_to_frame("membrane.gro"))
+        self.assertIn("KOR_Run1", failure(mf.bundled_membrane, "KOR_Run12"))
+        self.assertEqual(mf.frame_label("KOR_Membrane3"), ("\u03ba-opioid receptor (Run 3)", "KOR_Run3"))
+        self.assertEqual(mf.frame_label("GPR139_Membrane3"), ("GPR139 (Run 3)", "GPR139_Run3"))
 
     def test_listing_names_every_frame(self):
         text = mf.describe_bundled_membranes()

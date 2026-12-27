@@ -5,22 +5,22 @@ what is missing. Every option is in the [command-line reference](cli_reference.m
 
 ## The bundled example
 
-A glucagon receptor and G protein complex (GCGR-Gs) with its peptide agonist, GDP and Mg2+, already oriented, with a
-matching coarse-grained membrane. Run it from the repository folder.
+A glucagon receptor and G protein complex (GCGR_MGCG: receptor, glucagon and Gs), already oriented, built in its own
+coarse-grained membrane (the frame it was built from, simulated with GIP bound). Run it from the repository folder.
 
 ```bash
 membraneforger \
-    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb \
-    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_cg_cellmem.gro \
+    --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb \
+    --cg membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_cg_cellmem.gro \
     --orientation none --out example_out
 ```
 
-[Your first build](first_build.md) walks through the output.
+[Your first build](first_build.md) walks through the same steps with the GLP1R_MGLP example and shows how to read the output.
 
 ## Your protein in a bundled membrane
 
 Name the membrane-spanning chain and the side its N terminus is on. MembraneForger orients the complex (OPM entry or
-PPM 3.0) and places it in one of the bundled 18 x 18 nm plasma membranes.
+PPM 3.0) and places it in one of the bundled 18.3 x 18.3 nm plasma membranes.
 
 ```bash
 membraneforger --aa complex.pdb --orient-chain R --nterm-side out --out build
@@ -31,7 +31,7 @@ build repeatable, name the frame:
 
 ```bash
 membraneforger --list-membranes
-membraneforger --aa complex.pdb --cg KOR_Membrane3 --orient-chain R --nterm-side out --out build
+membraneforger --aa complex.pdb --cg KOR_Run3 --orient-chain R --nterm-side out --out build
 ```
 
 ## Several independent starting membranes
@@ -103,6 +103,6 @@ MF="$(python -c 'import membraneforger, os; print(os.path.dirname(membraneforger
 bash "$MF/mdp/run_equilibration.sh" build
 ```
 
-This runs six restrained steps (1.875 ns) and writes the production input. After a production run,
+This runs the 78 ns Nose-Hoover protocol (`--short` before the build directory: six steps, 1.875 ns) and writes the production input, `md200.tpr`. After a production run,
 `membraneforger equilibration` grades box convergence, area per lipid, thickness and hydration. See
 [Equilibration](equilibration.md).

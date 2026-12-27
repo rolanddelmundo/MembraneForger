@@ -83,8 +83,9 @@ Soluble partners such as a G protein or antibody fragment are fine; the box heig
 
 ## A worked example
 
-The bundled GCGR complex (`membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb`) is a prepared input:
-five chains (receptor R with ACE/CT3 caps, peptide P with a CT2 amide, Gs alpha A, beta B and gamma C), the ligands
-GDP and MG, four disulfides in R, a `CYSG` on the gamma C terminus, 28 histidines left as `HIS`, and no water or bulk
-ions. `membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb --orientation none --out x`
+The bundled GCGR complex (`membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb`) is a prepared input:
+five chains (receptor R, peptide P, Gs alpha A, beta B and gamma C), no `HETATM` records (no GDP or Mg), no water or
+bulk ions, the histidines named by their protonation state (17 `HSD`, 12 `HSE`, 1 `HSP`), a methylated geranylgeranyl
+cysteine (`CYSM`) at the gamma C terminus, a lipidated glycine and cysteine (`GLYP`, `CYSP`) at the Gs alpha N terminus, and a
+peptide that ends in a carboxylate (`OXT`). `membraneforger --check --aa membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb --orientation none --out x`
 shows how each is handled.

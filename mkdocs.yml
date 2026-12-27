@@ -5,6 +5,7 @@ repo_url: https://github.com/rolanddelmundo/MembraneForger
 repo_name: rolanddelmundo/MembraneForger
 edit_uri: edit/main/membraneforger/docs/
 docs_dir: membraneforger/docs   # the same Markdown files the README links to; nothing is copied
+exclude_docs: overrides/   # theme templates, not pages
 
 theme:
   name: material
@@ -24,9 +25,20 @@ theme:
     text: Open Sans
     code: Roboto Mono
   palette:
-    scheme: default
-    primary: white
-    accent: teal
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 
 nav:
   - Home: index.md

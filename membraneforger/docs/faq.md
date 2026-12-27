@@ -8,12 +8,12 @@ orientation, yes. Ligands need a CHARMM/CGenFF topology. Go through [Preparing t
 
 ## How long does a build take?
 
-About 15 to 30 minutes for a GPCR complex on 8 cores, with about 1.5 GB of memory. Backmapping and minimization take
+About 10 to 12 minutes for a GPCR complex of 257,000 to 259,000 atoms on 8 cores (five GCGR_MGCG builds), with at most 1.3 GB of memory; larger systems and slower nodes take longer. Backmapping and minimization take
 most of it.
 
 ## Is the output ready for production MD?
 
-No. `em.gro` is energy-minimized, not equilibrated. Run the six restrained steps first (1.875 ns, templates included),
+No. `em.gro` is energy-minimized, not equilibrated. Run the equilibration first (the 78 ns Nose-Hoover protocol, or `--short` for 1.875 ns; scripts and templates included),
 then production. See [Equilibration](equilibration.md).
 
 ## Does MembraneForger parameterize my ligand?
@@ -23,7 +23,7 @@ a ligand. See [Ligands](ligands.md).
 
 ## My protein is not a GPCR. Can I still use it?
 
-Yes. The bundled membranes are 18 x 18 nm and sized for a GPCR. Small and single-pass proteins can be placed on intact
+Yes. The bundled membranes are 18.3 x 18.3 nm and sized for a GPCR. Small and single-pass proteins can be placed on intact
 bilayer with `--embed-site free`, and any Martini 3 membrane frame of your own works with `--cg my_frame.gro`. See
 [Examples](examples.md).
 

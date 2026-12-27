@@ -30,7 +30,7 @@ from scipy.spatial import Voronoi
 from .lipids import anchor_bead, anchor_xyz, cg_name, is_sterol, leaflet_of
 from .structio import element, xyz_nm
 
-__all__ = ['LEAFLETS', 'cg_stage', 'aa_stage', 'lipid_midplane', 'periodic_voronoi_areas', 'leaflet_slab',
+__all__ = ['LEAFLETS', 'cg_stage', 'aa_stage', 'ca_record', 'lipid_midplane', 'periodic_voronoi_areas', 'leaflet_slab',
            'tessellate_leaflet', 'measure_packing', 'reference_packing', 'species_table', 'composition_table',
            'expected_composition_distance', 'compare_packing', 'per_lipid_rows', 'region_reference', 'window_distribution', 'shell_stratified_null']
 
@@ -58,10 +58,20 @@ def cg_stage(name: str, membrane: list[dict], placed: list[dict], box: list[floa
                        "z_range_nm": (float(xyz[:, 2].min()), float(xyz[:, 2].max()))})
     protein = xyz_nm([a for a in placed if element(a["atom"]) != "H"]) / 10.0 if placed else np.zeros((0, 3))
     return {"name": name, "resolution": "cg", "box_nm": [float(v) for v in box], "midplane_nm": float(midplane_nm),
-            "lipids": lipids, "protein_nm": protein}
+            "lipids": lipids, "protein_nm": protein, "protein_ca": ca_record(placed, 0.1) if placed else None}
 
 
-def aa_stage(name: str, residues: list[list[dict]], protein_nm: np.ndarray, box_nm: list[float], scale: float = 1.0) -> dict:
+def ca_record(atoms: list[dict], scale: float = 1.0) -> dict:
+    """C-alpha coordinates (nm) and residue numbers of the protein atoms, in file order, for the transmembrane-helix tilt."""
+    # The helix finder needs only the C-alpha trace; chain labels are not needed (bonded runs are found from residue
+    # numbers and distances). Calcium ions are named CA too, but they are not amino acids and are skipped by residue name.
+    ca = [a for a in atoms if a["atom"] == "CA" and a.get("resname", "") != "CA"]
+    resid = np.array([int(a.get("resid", k + 1)) for k, a in enumerate(ca)], dtype=int)
+    return {"xyz_nm": (xyz_nm(ca) * scale) if ca else np.zeros((0, 3)), "resid": resid}
+
+
+def aa_stage(name: str, residues: list[list[dict]], protein_nm: np.ndarray, box_nm: list[float], scale: float = 1.0,
+             protein_ca: dict | None = None) -> dict:
     """One analysis stage from all-atom lipid residues (atom dicts with x, y, z in units of 1/scale nm) and the protein."""
     # scale = 0.1 for PDB coordinates in A; protein_nm holds the heavy atoms of the complex (nm).
     rows = []
@@ -76,7 +86,7 @@ def aa_stage(name: str, residues: list[list[dict]], protein_nm: np.ndarray, box_
     for r in rows:
         r["leaflet"] = leaflet_of(r["z_nm"], midplane)
     return {"name": name, "resolution": "aa", "box_nm": [float(v) for v in box_nm], "midplane_nm": float(midplane),
-            "lipids": rows, "protein_nm": np.asarray(protein_nm, dtype=float).reshape(-1, 3)}
+            "lipids": rows, "protein_nm": np.asarray(protein_nm, dtype=float).reshape(-1, 3), "protein_ca": protein_ca}
 
 
 def periodic_voronoi_areas(points: np.ndarray, box_xy: np.ndarray, extra: np.ndarray | None = None) -> np.ndarray:

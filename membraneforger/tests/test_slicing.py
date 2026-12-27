@@ -217,6 +217,23 @@ class UserBox(unittest.TestCase):
         self.assertEqual(whole["box"], CELL)
 
 
+class WrapAnchors(unittest.TestCase):
+    def test_a_lipid_whose_anchor_left_the_cell_moves_back_whole(self):
+        mol = {"cg": "POPC", "beads": [{"atom": "PO4"}, {"atom": "C1A"}]}
+        size = np.array([10.0, 11.0])
+        inside = np.array([[1.0, 2.0, 0.0], [1.0, 2.0, -1.0]])
+        past = np.array([[10.2, 5.0, 0.5], [10.4, 5.1, -0.5]])
+        before = np.array([[-0.1, -0.2, 0.0], [0.2, -0.3, -1.0]])
+        kept = [(mol, inside, 0), (mol, past, 1), (mol, before, 2)]
+        out = mf.wrap_anchors_into_cell(kept, size, [True, True])
+        self.assertTrue(np.array_equal(out[0][1], inside))
+        self.assertTrue(np.allclose(out[1][1], past - [10.0, 0.0, 0.0]))        # one whole cell vector, the whole lipid
+        self.assertTrue(np.allclose(out[2][1], before + [10.0, 11.0, 0.0]))
+        self.assertTrue(np.allclose(out[1][1][1] - out[1][1][0], past[1] - past[0]))   # the lipid keeps its shape
+        none = mf.wrap_anchors_into_cell(kept, size, [False, False])
+        self.assertTrue(np.array_equal(none[1][1], past))                          # an uncropped axis is left alone
+
+
 class RealFrames(unittest.TestCase):
     """The real coarse-grained frames, cut but never backmapped."""
 
@@ -444,13 +461,13 @@ class Integration(unittest.TestCase):
         with self.assertRaises(mf.StageFailure) as caught:
             self.prepare(box_a=(300.0, 111.8, 250.0))
         self.assertEqual(caught.exception.stage, "slice")
-        self.assertIn("larger than the 11.180 nm", caught.exception.what)
+        self.assertIn("larger than the 11.174 nm", caught.exception.what)
 
     def test_xy_buffer_option_and_help(self):
         result = subprocess.run([sys.executable, "-m", "membraneforger", "--help"], cwd=REPO, text=True, capture_output=True)
         self.assertIn("--xy-buffer", result.stdout)
         result = subprocess.run([sys.executable, "-m", "membraneforger", "--all-atom", str(AA_PDB), "--coarse-grain", str(CG_GRO),
-                                 "--xy-buffer", "0"], cwd=REPO, text=True, capture_output=True)
+                                 "--gmx", sys.executable, "--orientation", "none", "--xy-buffer", "0"], cwd=REPO, text=True, capture_output=True)
         self.assertIn("--xy-buffer must be positive", result.stdout + result.stderr)
 
 

@@ -1,6 +1,7 @@
 """E/Z configuration of the S-geranylgeranyl cysteine: detection, the rigid conversion, the input policy and the audit check.
 
-The bundled GCGR-Gs input carries its Ggamma CYSG with all three CH=C(CH3) bonds in Z (dihedral 0 to 5 degrees), so it is the real test case."""
+The Z case is tests/data/CYSG_Z_residue.pdb: the Ggamma CYSG of the earlier GCGR-Gs input, all three CH=C(CH3) bonds in Z (dihedral 0 to 5 degrees).
+The bundled GCGR_MGCG input carries its Ggamma CYSM already all-E."""
 import copy
 import tempfile
 import unittest
@@ -12,6 +13,8 @@ from membraneforger.audit import check_prenyl_configuration
 from membraneforger.config import Settings
 
 from .common import AA_PDB, failure, mf
+
+Z_PDB = Path(__file__).parent / "data" / "CYSG_Z_residue.pdb"
 
 
 def cysg(atoms):
@@ -36,12 +39,17 @@ def bond_lengths(c):
 class Prenyl(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.atoms = mf.read_pdb(AA_PDB)[0]
+        cls.atoms = mf.read_pdb(Z_PDB)[0]
 
     def setUp(self):
         self.atoms = copy.deepcopy(self.__class__.atoms)
 
-    def test_the_bundled_input_is_all_z(self):
+    def test_the_bundled_input_is_all_e(self):
+        (record,) = mf.review_prenyl(mf.read_pdb(AA_PDB)[0])
+        self.assertEqual((record["residue"], record["z_bonds"], record["missing"]), ("C:CYSM68", [], []))
+        self.assertTrue(all(abs(d) > 170 for d in record["dihedral_deg"]), record["dihedral_deg"])
+
+    def test_the_z_fixture_is_all_z(self):
         (record,) = mf.review_prenyl(self.atoms)
         self.assertEqual(record["z_bonds"], ["C2=C3", "C7=C8", "C12=C13"])
         self.assertEqual(record["missing"], [])
@@ -119,7 +127,7 @@ class AuditPrenyl(unittest.TestCase):
             fh.write("   10.00000   10.00000   10.00000\n")
 
     def test_enforced_modes_fail_on_z_and_pass_on_e(self):
-        atoms = mf.read_pdb(AA_PDB)[0]
+        atoms = mf.read_pdb(Z_PDB)[0]
         with tempfile.TemporaryDirectory() as tmp:
             self.gro(tmp, atoms)
             report, fails = check_prenyl_configuration(Path(tmp), "em.gro", Settings(prenyl_configuration="yes"))

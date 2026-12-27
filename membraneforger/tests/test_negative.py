@@ -108,7 +108,7 @@ class InvalidAllAtomInput(unittest.TestCase):
         self.assertIn("malformed", self.read("b.pdb", AA_LINES[:5] + [AA_LINES[5][:30] + "   abc  " + AA_LINES[5][38:]]))
 
     def test_no_protein(self):
-        self.assertIn("no protein residues", self.read("l.pdb", [l for l in AA_LINES if l[17:20] == "GDP"]))
+        self.assertIn("no protein residues", self.read("l.pdb", ["HETATM    1  C1  ZZZ X   1       0.000   0.000   0.000  1.00  0.00"]))
 
     def test_duplicate_atoms(self):
         self.assertIn("duplicate atoms", self.read("d.pdb", AA_LINES[:50] + AA_LINES[:1]))
@@ -222,7 +222,7 @@ class CommandLineRefusals(unittest.TestCase):
         self.assertRegex(output, r"KOR_Membrane[0-9]+_cg_cellmem\.gro")
         code, output = self.run_cli("--aa", AA_PDB, "--cg", f"custom={CG_GRO}", "--out", out, "--gmx", self.gmx,
                                     "--mstool-python", self.no_mstool, "--overwrite")
-        self.assertIn("GCGR_MTZP_cg_cellmem.gro", output)
+        self.assertIn(CG_GRO.name, output)
 
     @skip_if(gmx_skip_reason)
     def test_a_bundled_frame_can_be_named(self):
@@ -244,12 +244,13 @@ class CommandLineRefusals(unittest.TestCase):
         code, output = self.run_cli("--aa", AA_PDB, "--cg", "2", "--runs", "3", "--out", out, "--gmx", self.gmx,
                                     "--mstool-python", self.no_mstool)
         self.assertEqual(code, 1)  # every run stopped at the mstool stage, after embedding into its own frame
-        tags = [p.name[:-len("_cg_cellmem.gro")] for p in mf.bundled_series("2")]  # the numbering may have gaps
-        for i, tag in enumerate(tags[:3], 1):
-            self.assertIn(f"run {i} of 3: membrane {tag}_cg_cellmem.gro", output)
+        frames = [p.name[:-len("_cg_cellmem.gro")] for p in mf.bundled_series("2")]  # the numbering may have gaps
+        tags = [mf.frame_label(frame)[1] for frame in frames]  # KOR_Run1, ...: the output folders
+        for i, (frame, tag) in enumerate(zip(frames[:3], tags[:3]), 1):
+            self.assertIn(f"run {i} of 3: membrane {mf.frame_label(frame)[0]} ({frame}_cg_cellmem.gro)", output)
             self.assertTrue((out / tag / "membranebuilder.log").is_file())
             self.assertTrue((out / tag / "run_manifest.json").is_file())
-        self.assertNotIn(f"{tags[3]}_cg_cellmem.gro", output)
+        self.assertNotIn(f"{frames[3]}_cg_cellmem.gro", output)
         self.assertEqual(output.count("ERROR: mstool:"), 3)
         self.assertIn(f"0 of 3 runs passed; failed: {', '.join(tags[:3])}", output)
         too_many = str(len(tags) + 1)

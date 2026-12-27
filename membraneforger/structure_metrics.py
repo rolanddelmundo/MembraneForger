@@ -1,6 +1,6 @@
 #//=============================================================
 #// MembraneForger - (c) 2026 Roland Del Mundo
-#// Structural metrics of one membrane stage: thickness, protein tilt and depth, z profiles, hydration, interdigitation.
+#// Structural metrics of one membrane stage: thickness, transmembrane-helix tilt and depth, z profiles, hydration, interdigitation.
 #//=============================================================
 """Does a stage of the build still look like the membrane it was cut from, and is the protein still where it was?
 
@@ -10,8 +10,9 @@ and on heavy-atom coordinates:
 
     thickness          median anchor z of the upper leaflet minus that of the lower leaflet (sterols left out), and a
                        periodic XY map of the same difference per cell
-    protein tilt       angle between z and the principal axis of the atoms within a slab around the midplane
-    insertion depth    mean z of those transmembrane atoms relative to the midplane (and the centre-of-mass z)
+    TM helix tilt      angle between z and the mean axis of the transmembrane helices (axis of each helix: best-fit line
+                       through its C-alpha atoms), the helices chosen once from the reference structure
+    insertion depth    mean z of the C-alpha atoms of a fixed residue set (TM helices, else residues inside the membrane), minus the midplane
     z profiles         number density of water, headgroups, tails, sterol, protein and ions along z
     core hydration     water number density in the hydrophobic core relative to bulk water, and whether a connected
                        column of water crosses the core (a transmembrane water path)
@@ -47,6 +48,14 @@ MIN_HEADS_PER_LEAFLET = 5   # fewer non-sterol anchors than this and the thickne
 WATER_LINK_NM = 0.35        # hydrogen-bond distance between water oxygens: links a connected water column
 PATH_BIN_NM = 0.2
 NM_TO_A = 10.0
+CA_BOND_NM = 0.45           # largest step between consecutive C-alpha atoms still counted as bonded
+HELIX_D3_NM = (0.45, 0.55)  # C-alpha i to i+3 distance of a regular helix (alpha helix 0.50 nm)
+HELIX_D4_NM = (0.54, 0.66)  # C-alpha i to i+4 distance (alpha helix 0.62 nm)
+HELIX_GAP = 8               # helical runs this close (residues) are joined into one kinked helix when they point the same way
+HELIX_JOIN_COS = 0.8        # ... i.e. their axes, both read from first to last residue, are within 37 degrees
+MIN_TM_RESIDUES = 10        # fewest residues of a transmembrane helix inside the membrane
+TM_MIN_SPAN_NM = 1.2        # fewest nm along z those residues span
+TM_HALF_NM = 2.0            # the membrane is taken as this far above and below the midplane
 
 
 def _xyz(a) -> np.ndarray:
@@ -117,29 +126,175 @@ def thickness_change(reference: dict, sample: dict, pass_percent: float, warning
             "status": status, "records": records}
 
 
-def protein_orientation(protein_heavy_nm, midplane_nm: float, ca_mask=None, slab_half_nm: float = 1.5,
-                        headgroup_planes_nm: tuple[float, float] | None = None, reference: dict | None = None) -> dict:
-    """Tilt (deg) of the protein's transmembrane principal axis from z, its insertion depth (nm) and inversion vs a reference."""
-    # The axis is the leading eigenvector of the covariance of the atoms within slab_half_nm of the midplane: only
-    # the membrane-spanning part decides, so a G protein or an antibody hanging off one side does not tilt the
-    # answer. An eigenvector has no sign; it is pointed towards the side the rest of the protein lies on (the
-    # extramembrane mass tells top from bottom), so that an upside-down protein flips the sign relative to the
-    # reference while tilt alone (arccos |axis_z|) cannot see the inversion.
-    xyz = _xyz(protein_heavy_nm)
-    sites = xyz[np.asarray(ca_mask, dtype=bool)] if ca_mask is not None else xyz
-    dz = sites[:, 2] - midplane_nm
-    slab = sites[np.abs(dz) < slab_half_nm]
-    com_z = float(xyz[:, 2].mean() - midplane_nm) if len(xyz) else float("nan")
-    if len(slab) < 3:
-        axis, tilt, depth = None, float("nan"), float("nan")
-    else:
-        values, vectors = np.linalg.eigh(np.cov(slab.T))
-        axis = vectors[:, int(np.argmax(values))]
+def _ca_segments(ca: dict, box_nm=None) -> list[tuple[int, int, np.ndarray]]:
+    """Runs of bonded consecutive C-alpha atoms as (first, last + 1, unwrapped coordinates)."""
+    # A bond is a step of one residue number and at most CA_BOND_NM after the periodic minimum image; the run is
+    # unwrapped along its own bonds so that a helix split by the cell edge is whole again.
+    xyz, resid = _xyz(ca["xyz_nm"]), np.asarray(ca["resid"], dtype=int)
+    box = None if box_nm is None else np.asarray(box_nm, dtype=float)[:3]
+    segments, first = [], 0
+    if not len(xyz):
+        return segments
+    coords = [xyz[0]]
+    for k in range(1, len(xyz)):
+        step = xyz[k] - xyz[k - 1]
+        if box is not None:
+            step = step - box * np.round(step / box)
+        if resid[k] - resid[k - 1] == 1 and np.linalg.norm(step) <= CA_BOND_NM:
+            coords.append(coords[-1] + step)
+        else:
+            segments.append((first, k, np.array(coords)))
+            first, coords = k, [xyz[k]]
+    segments.append((first, len(xyz), np.array(coords)))
+    return segments
+
+
+def _line_axis(points: np.ndarray) -> np.ndarray:
+    """Unit direction of the best-fit line through the points, pointing from the first towards the last atom."""
+    axis = np.linalg.svd(points - points.mean(0), full_matrices=False)[2][0]
+    return axis if float(axis @ (points[-1] - points[0])) >= 0 else -axis
+
+
+def _helical_runs(points: np.ndarray) -> list[tuple[int, int]]:
+    """Index ranges (first, last + 1) of residues in regular helix, from C-alpha i to i+3 and i to i+4 distances."""
+    n = len(points)
+    flag = np.zeros(n, dtype=bool)
+    for i in range(n - 4):
+        d3 = np.linalg.norm(points[i] - points[i + 3])
+        d4 = np.linalg.norm(points[i] - points[i + 4])
+        if HELIX_D3_NM[0] <= d3 <= HELIX_D3_NM[1] and HELIX_D4_NM[0] <= d4 <= HELIX_D4_NM[1]:
+            flag[i:i + 5] = True
+    runs, i = [], 0
+    while i < n:
+        if flag[i]:
+            j = i
+            while j < n and flag[j]:
+                j += 1
+            runs.append((i, j))
+            i = j
+        else:
+            i += 1
+    return runs
+
+
+def transmembrane_helices(ca: dict, midplane_nm: float, box_nm=None) -> list[tuple[int, int]]:
+    """Transmembrane helices of a protein as index ranges (first, last + 1) into its C-alpha list, chosen from one structure."""
+    # A helix is a run of regular helical residues (runs separated by up to HELIX_GAP residues are joined when they
+    # point the same way, so that a proline-kinked helix stays one helix). Only its part inside the membrane, within
+    # TM_HALF_NM of the midplane, is kept, so that a helix continuing into a loop or a stalk is measured where it spans
+    # the bilayer. It is transmembrane when that part has at least MIN_TM_RESIDUES residues and spans TM_MIN_SPAN_NM
+    # along z. A G protein or a peptide lying on the membrane surface has no such helix, so it is left out without
+    # being named; chains are not needed.
+    found = []
+    for first, _, points in _ca_segments(ca, box_nm):
+        merged = []
+        for run in _helical_runs(points):
+            if merged and run[0] - merged[-1][1] <= HELIX_GAP and merged[-1][1] - merged[-1][0] >= 6 and run[1] - run[0] >= 6:
+                if float(_line_axis(points[merged[-1][0]:merged[-1][1]]) @ _line_axis(points[run[0]:run[1]])) > HELIX_JOIN_COS:
+                    merged[-1] = (merged[-1][0], run[1])
+                    continue
+            merged.append(run)
+        for a, b in merged:
+            inside = np.flatnonzero(np.abs(points[a:b, 2] - midplane_nm) <= TM_HALF_NM)
+            if not len(inside):
+                continue
+            lo, hi = a + int(inside[0]), a + int(inside[-1]) + 1
+            span = float(points[lo:hi, 2].max() - points[lo:hi, 2].min())
+            if hi - lo >= MIN_TM_RESIDUES and span >= TM_MIN_SPAN_NM:
+                found.append((first + lo, first + hi))
+    return found
+
+
+def helix_axis_tilt(ca: dict, helices: list[tuple[int, int]], box_nm=None) -> dict:
+    """Tilt from z of the mean axis of the given helices, and each helix's own tilt (deg), from the same C-alpha atoms."""
+    # Each helix axis is the best-fit line through its C-alpha atoms, taken pointing up (+z). The bundle axis is the
+    # normalized mean of those unit vectors, so antiparallel helices (a seven-helix receptor) add up instead of cancelling.
+    # The angle is taken to z, which is the membrane normal of every build and every stage.
+    point_sets = {}
+    for first, last, points in _ca_segments(ca, box_nm):
+        for a, b in helices:
+            if first <= a and b <= last:
+                point_sets[(a, b)] = points[a - first:b - first]
+    axes, tilts = [], []
+    for key in helices:
+        axis = _line_axis(point_sets[key]) if key in point_sets else None
+        if axis is None:
+            continue
         axis = axis if axis[2] >= 0 else -axis
-        tilt = math.degrees(math.acos(min(1.0, abs(float(axis[2])))))
-        depth = float(slab[:, 2].mean() - midplane_nm)
-    polarity = 0 if not len(slab) or not np.isfinite(com_z) else int(np.sign(com_z - depth)) if abs(com_z - depth) > 1e-6 else 0
-    signed_axis = None if axis is None else (axis * (polarity if polarity else 1)).tolist()
+        axes.append(axis)
+        tilts.append(math.degrees(math.acos(min(1.0, float(axis[2])))))
+    if not axes or len(axes) != len(helices):
+        return {"tilt_deg": float("nan"), "axis": None, "helix_tilts_deg": [], "n_helices": 0}
+    mean = np.mean(axes, axis=0)
+    mean /= np.linalg.norm(mean)
+    return {"tilt_deg": math.degrees(math.acos(min(1.0, float(mean[2])))), "axis": mean.tolist(), "helix_tilts_deg": tilts, "n_helices": len(axes)}
+
+
+def protein_orientation(protein_heavy_nm, midplane_nm: float, ca: dict | None = None, box_nm=None, slab_half_nm: float = 1.5,
+                        headgroup_planes_nm: tuple[float, float] | None = None, reference: dict | None = None,
+                        depth_residues=None) -> dict:
+    """Helix tilt (deg) of the protein's transmembrane helices from z, its insertion depth (nm) and inversion vs a reference."""
+    # helix_tilt_deg: angle from z of the mean axis of the transmembrane helices (transmembrane_helices, helix_axis_tilt).
+    # The helices are chosen once, in the reference structure, and the same residues are measured at every later stage,
+    # so a change between stages is movement of the protein and not a different selection; with no reference the
+    # helices are chosen from this structure. It is NaN, with the reason in "helix_note", when the C-alpha atoms are not
+    # given, the residues differ from the reference's, or no helix crosses the membrane (a beta barrel, a surface protein).
+    #
+    # depth_nm: the mean z of the C-alpha atoms of a fixed residue set, minus the midplane, positive towards +z, so that it
+    # does not change when residues enter or leave a slab. The set is chosen once, in the reference structure: the residues
+    # of its transmembrane helices, or, for a fold without helices (a beta barrel), its C-alpha atoms within TM_HALF_NM of
+    # the midplane when there are at least MIN_TM_RESIDUES of them spanning TM_MIN_SPAN_NM along z. With neither (a surface
+    # protein) depth is NaN and is not graded. A residue list given as `depth_residues` (residue numbers) replaces the choice.
+    # Inversion and the mismatch fraction still use the atoms within slab_half_nm of the midplane: an eigenvector has no
+    # sign, so the axis is pointed towards the side the rest of the protein lies on (the extramembrane mass tells top
+    # from bottom), so that an upside-down protein flips the sign relative to the reference.
+    xyz = _xyz(protein_heavy_nm)
+    dz = xyz[:, 2] - midplane_nm
+    slab = xyz[np.abs(dz) < slab_half_nm]
+    com_z = float(xyz[:, 2].mean() - midplane_nm) if len(xyz) else float("nan")
+    depth = float("nan")
+    helices, note, result = None, "", {"tilt_deg": float("nan"), "axis": None, "helix_tilts_deg": [], "n_helices": 0}
+    if ca is None or not len(_xyz(ca["xyz_nm"])):
+        note = "no C-alpha atoms in this stage"
+    elif reference is not None and reference.get("ca_resid") is not None:
+        if list(np.asarray(ca["resid"], dtype=int)) != list(reference["ca_resid"]):
+            note = "the C-alpha residues differ from the reference stage, so its helices cannot be matched"
+        else:
+            helices = [tuple(h) for h in reference["helices"]]
+    else:
+        helices = transmembrane_helices(ca, midplane_nm, box_nm)
+    if helices is not None:
+        if helices:
+            result = helix_axis_tilt(ca, helices, box_nm)
+        else:
+            note = "no helix with at least %d residues inside the membrane (not a helical transmembrane protein)" % MIN_TM_RESIDUES
+    axis, tilt = result["axis"], result["tilt_deg"]
+    depth_set, depth_source = None, ""
+    if ca is not None and len(_xyz(ca["xyz_nm"])):
+        cz = _xyz(ca["xyz_nm"])[:, 2] - midplane_nm
+        if box_nm is not None:
+            cz = cz - float(box_nm[2]) * np.round(cz / float(box_nm[2]))
+        resid = np.asarray(ca["resid"], dtype=int)
+        if depth_residues is not None:
+            depth_set, depth_source = np.flatnonzero(np.isin(resid, np.asarray(list(depth_residues), dtype=int))), "residue list"
+        elif reference is not None and reference.get("ca_resid") is not None:
+            if list(resid) == list(reference["ca_resid"]) and reference.get("depth_set") is not None:
+                depth_set, depth_source = np.asarray(reference["depth_set"], dtype=int), reference.get("depth_source", "")
+        elif helices:
+            depth_set, depth_source = np.unique(np.concatenate([np.arange(a, b) for a, b in helices])), "transmembrane helices"
+        elif helices is not None:
+            inside = np.flatnonzero(np.abs(cz) <= TM_HALF_NM)
+            if len(inside) >= MIN_TM_RESIDUES and float(cz[inside].max() - cz[inside].min()) >= TM_MIN_SPAN_NM:
+                depth_set, depth_source = inside, "residues inside the membrane"
+        if depth_set is not None and len(depth_set):
+            depth = float(cz[depth_set].mean())
+        else:
+            depth_set = None
+    slab_depth = float(slab[:, 2].mean() - midplane_nm) if len(slab) >= 3 else float("nan")
+    polarity = 0
+    if len(slab) and np.isfinite(com_z) and np.isfinite(slab_depth) and abs(com_z - slab_depth) > 1e-6:
+        polarity = int(np.sign(com_z - slab_depth))
+    signed_axis = None if axis is None else (np.asarray(axis) * (polarity if polarity else 1)).tolist()
     inverted = None
     if reference is not None and polarity and reference.get("polarity"):
         inverted = bool(polarity != reference["polarity"])
@@ -151,27 +306,40 @@ def protein_orientation(protein_heavy_nm, midplane_nm: float, ca_mask=None, slab
     if headgroup_planes_nm is not None and len(xyz):
         lo, hi = sorted(float(p) for p in headgroup_planes_nm)
         embedded = float(np.mean((xyz[:, 2] >= lo) & (xyz[:, 2] <= hi)))
-    return {"tilt_deg": tilt, "axis": None if axis is None else axis.tolist(), "signed_axis": signed_axis, "polarity": polarity,
+    return {"helix_tilt_deg": tilt, "axis": axis, "signed_axis": signed_axis, "polarity": polarity, "n_helices": result["n_helices"],
+            "helix_tilts_deg": result["helix_tilts_deg"], "helix_note": note, "helices": [list(h) for h in helices] if helices else [],
+            "ca_resid": None if ca is None else [int(r) for r in np.asarray(ca["resid"], dtype=int)],
             "depth_nm": depth, "depth_A": depth * NM_TO_A, "com_z_nm": com_z, "com_z_A": com_z * NM_TO_A,
-            "n_slab": int(len(slab)), "n_sites": int(len(sites)), "slab_half_nm": slab_half_nm, "inverted": inverted,
+            "n_slab": int(len(slab)), "n_depth_residues": 0 if depth_set is None else int(len(depth_set)),
+            "depth_set": None if depth_set is None else [int(i) for i in depth_set], "depth_source": depth_source,
+            "slab_half_nm": slab_half_nm, "inverted": inverted,
             "hydrophobic_mismatch_fraction": mismatch, "embedded_fraction": embedded}
 
 
 def orientation_change(reference: dict, sample: dict, tilt_pass_deg: float, tilt_warning_deg: float, depth_pass_A: float,
                        depth_warning_A: float, stage: str = "sample") -> dict:
-    """Tilt change (deg) and depth change (A) of a protein_orientation() result against its reference, graded."""
-    d_tilt = sample["tilt_deg"] - reference["tilt_deg"]
+    """Helix-tilt change (deg) and depth change (A) of a protein_orientation() result against its reference, graded."""
+    d_tilt = sample["helix_tilt_deg"] - reference["helix_tilt_deg"]
     d_depth = (sample["depth_nm"] - reference["depth_nm"]) * NM_TO_A
+    depth_measurable = bool(np.isfinite(d_depth))
     d_com = (sample["com_z_nm"] - reference["com_z_nm"]) * NM_TO_A
     inverted = sample.get("inverted")
     if inverted is None and sample.get("polarity") and reference.get("polarity"):
         inverted = bool(sample["polarity"] != reference["polarity"])
-    records = [metric("protein tilt", stage, sample["tilt_deg"], "deg", reference=reference["tilt_deg"], deviation=d_tilt, n=sample["n_slab"],
-                      status=classify(d_tilt, tilt_pass_deg, tilt_warning_deg),
-                      reason=f"{d_tilt:+.2f} deg vs reference (PASS <= {tilt_pass_deg}, WARNING <= {tilt_warning_deg})"),
-               metric("protein insertion depth", stage, sample["depth_A"], "A", reference=reference["depth_A"], deviation=d_depth, n=sample["n_slab"],
-                      status=classify(d_depth, depth_pass_A, depth_warning_A),
-                      reason=f"{d_depth:+.2f} A vs reference (PASS <= {depth_pass_A}, WARNING <= {depth_warning_A})"),
+    measurable = bool(np.isfinite(d_tilt))
+    why = sample.get("helix_note") or reference.get("helix_note") or "no transmembrane helix measured"
+    records = [metric("TM helix tilt", stage, sample["helix_tilt_deg"] if np.isfinite(sample["helix_tilt_deg"]) else None, "deg",
+                      reference=reference["helix_tilt_deg"] if np.isfinite(reference["helix_tilt_deg"]) else None,
+                      deviation=d_tilt if measurable else None, n=sample.get("n_helices"),
+                      status=classify(d_tilt, tilt_pass_deg, tilt_warning_deg) if measurable else "INSUFFICIENT SAMPLING",
+                      reason=(f"{d_tilt:+.2f} deg vs reference, mean axis of {sample['n_helices']} transmembrane helices "
+                              f"(PASS <= {tilt_pass_deg}, WARNING <= {tilt_warning_deg})") if measurable else why),
+               metric("protein insertion depth", stage, sample["depth_A"] if np.isfinite(sample["depth_A"]) else None, "A",
+                      reference=reference["depth_A"] if np.isfinite(reference["depth_A"]) else None, deviation=d_depth if depth_measurable else None,
+                      n=sample["n_depth_residues"],
+                      status=classify(d_depth, depth_pass_A, depth_warning_A) if depth_measurable else "INSUFFICIENT SAMPLING",
+                      reason=(f"{d_depth:+.2f} A vs reference, mean C-alpha z of the {sample['n_depth_residues']} residues of the transmembrane "
+                              f"helices (PASS <= {depth_pass_A}, WARNING <= {depth_warning_A})") if depth_measurable else why),
                metric("protein centre of mass z", stage, sample["com_z_A"], "A", reference=reference["com_z_A"], deviation=d_com,
                       status="NOT RUN", reason="whole-protein centre relative to the midplane; reported, not graded"),
                metric("protein inversion", stage, bool(inverted) if inverted is not None else None, "flag",

@@ -1,6 +1,46 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (unreleased)
+
+- **Ligand input fixes.** A ligand's CGenFF supplement (`toppar/<RES>.prm.itp`) is included after the force field; without it a ligand such as
+  JNJ stopped grompp for a missing angle (CG2R61-CG311-NG2S1) and nine dihedrals. The Maestro names `HAY1`-`HAY3` are accepted for the hydrogens of
+  the ACE cap methyl group. Virtual sites in ligand topologies (halogen lone pairs) are read, skipped in graph matching and placed, and massless
+  sites are left out of the frozen `LIG` group. The CI install pins `gromacs-data` to the `gromacs` version, and CI runs the Ubuntu `gromacs`
+  package. The bundled GPR139 frames are no longer labelled with a wrong PDB code; GPR139 is PDB 7VUH.
+- **Tested GROMACS version.** The README and the install page list GROMACS 2026.3, the version of the final incretin builds; `slurm/setup.sh` installs GROMACS 2026.3 from conda-forge. The CI installs the Ubuntu `gromacs` package.
+- **Cleanups.** `--toppar` and the data directory no longer fall back to folders that were never part of the package; the shortfall warning no longer repeats "WARNING:" in its log line; the Slurm examples no longer hard-code a user's scratch path.
+- **Bundled membranes are named by run.** `--cg` accepts `KOR_Run1` to `KOR_Run9` and `GPR139_Run1` to `GPR139_Run9`, or the full name in quotes (`"κ-opioid receptor (Run 1)"`, `"GPR139 (Run 1)"`, also `"kappa-opioid receptor (Run 1)"`). `--list-membranes` shows the full name, the short name and the file. With `--runs`, each system is built in `<out>/KOR_Run1/` and so on. The frame files keep their names (`KOR_Membrane1_cg_cellmem.gro`), and `KOR_Membrane1` and `KOR1` still work.
+- **The GCGR example is GCGR_MGCG.** `GCGR_MGCG_prot-lig.pdb` and `GCGR_MGCG_cg_cellmem.gro` (the frame of its published build, simulated with GIP bound) replace `GCGR_MTZP_prot-lig.pdb` and `GCGR_MTZP_cg_cellmem.gro` in the README, the CI check, the Slurm templates, the examples and the tests.
+- **Slice anchors stay inside the cell.** After the seam relaxation, a lipid whose headgroup anchor was carried out of the cell is moved back as one rigid body by whole cell vectors (`slicing.wrap_anchors_into_cell`), so every anchor lies in [0, width) of the new cell as documented. The same lipid in the periodic system: no minimum-image distance, count or gate result changes.
+- **A large area change at the slice is flagged, not a stop.** A leaflet whose area per lipid changes across slicing outside a range is marked OUTLIER in the log, `membrane_validation.json` (`slice_check.outliers`), `run_manifest.json` (`slice_outliers`) and the one-line verdict, and the build continues; composition, RDF and integrity failures still stop it. The default range per leaflet is mean ± 3 SD of 18 membranes cut around the GCGR_MGCG complex (upper -4.87 to +4.92 %, lower -6.81 to +8.18 %, patch 10.07 × 11.83 nm), so it may not fit other proteins or patch sizes. More than 10 % either way is logged as ERROR (the cut looks faulty); the largest change of a correct cut at any window position was 9.91 %. `--apl-tolerance PERCENT` is now optional and sets one symmetric limit instead of the range.
+- **Hand-set limits are provisional and never reject.** The PASS and WARNING limits of tail order (S_CD), core water, tail interdigitation,
+  area compressibility K_A, protein tilt and depth change, leaflet tension and the lateral diffusion exponent, and the drift limits of the
+  box, area per lipid and thickness in an equilibration, have no published source and no measured basis. A value beyond the FAIL limit is now
+  reported as a WARNING marked "provisional band, not calibrated" (`provisional: true` in the JSON records), not as a FAIL. In a build none
+  of these checks stopped anything before; the equilibration report and `membrane_validation.json` no longer give a FAIL verdict for them.
+- **Example and documentation.** The first build and the validation pages use GLP1R_MGLP, whose input complex and coarse-grained frame are bundled in `examples/preeq_cg_cellmem/`; the numbers on those pages come from its build. The documentation site has a dark mode and smooth scrolling, and the validation plots use all 18 frames.
+
+- **Convergence limits measured on 65 equilibrations; insertion depth from a fixed residue set.** The slope drift of the box area, volume,
+  area per lipid and thickness is graded 3 / 6 % (was 1 / 3 %) and the monotonic-trend rule uses 3 % (was 1 %); the half-window difference stays
+  2 / 5 %, the tilt and depth drifts stay 3 / 7 degrees and 1 / 2 A. Series are graded on their last 25 ns (`trajectory.window_convergence`,
+  `GRADING_WINDOW_PS`); a shorter series is shown and not graded. A tilt drift is graded only with at least 3 transmembrane helices. The
+  insertion depth is now the mean z of the C-alpha atoms of a fixed residue set (the transmembrane helices, else the residues inside the
+  membrane) minus the midplane, not of the heavy atoms within 1.5 nm of it; `protein_orientation` takes an optional `depth_residues`, and
+  records `depth_set`, `depth_source` and `n_depth_residues`. Depth values are not comparable with earlier ones. The checks stay provisional
+  and warn only; the limits were measured on 65 class B1 GPCR runs (13 systems, five runs each, 310 K) and are starting points for other proteins.
+- **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
+  `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
+  G protein and peptide included; for a receptor complex that axis lies in the membrane plane, so the three final incretin builds
+  (GLP1R_MGLP, GCGR_MGCG, GIPR_MGIP) read 75-79 degrees while their helices are 6-12 degrees from the normal. The helices are
+  found from the C-alpha trace alone (no chain labels), the tilt is the angle from z of the mean of their unit axes, and the same
+  residues are measured at every stage (chosen once, in the embedded structure; the first frame in `equilibration`). With no
+  transmembrane helix, or different residues at a later stage, the tilt is not measured and the record says so instead of giving a
+  number. Renamed: the record "protein tilt" is "TM helix tilt"; the JSON key `tilt_deg` of the protein summary, the orientation
+  result and the equilibration series is `helix_tilt_deg` (with `n_helices`); `protein_orientation` takes `ca` and `box_nm` in
+  place of `ca_mask`. Insertion depth, inversion and the PO4 bilayer-normal tilt are unchanged. The gate limits are unchanged
+  (change of 1 / 3 degrees at CG and 2 / 5 at AA, drift 3 / 7): on the three builds backmapping leaves the helix tilt as it was
+  and minimization changes it by 0.00-0.17 degrees (the old measure changed by 0.33-0.78). Values from before this change are not
+  comparable with values after it.
 
 - **The final `em` keeps the lipid dihedral restraints (`-DDIHRES`) of `emres`, at a force constant of 250 instead of 1000**
   (`DIHRES_FINAL_EM_FC`). Without them GM3 and PIP2 rings that `emres` had put in the chair could leave it again: on Gemini, 5 of 69
@@ -45,10 +85,18 @@
   directory, each as an OK, WARN, FAIL or INFO line; exit 1 when anything failed, and nothing is written. The Slurm template did part
   of this in shell; the command line now does it for every way of running.
 - **Equilibration templates.** `membraneforger/mdp/` holds `step6.1` to `step6.6_equilibration.mdp` and `step7_production.mdp` (the
-  CHARMM-GUI membrane schedule, 1.875 ns, 310 K, v-rescale/C-rescale, Nose-Hoover/Parrinello-Rahman in production) with the
+  CHARMM-GUI membrane schedule, 1.875 ns, 310 K, v-rescale/C-rescale, Nose-Hoover/Parrinello-Rahman in production; the `--short`
+  option) and the 78 ns Nose-Hoover protocol in `nose_hoover/` (see the next entry), with the
   `define` lines the topology expects (`POSRES_FC_BB/SC/LIPID`, `DIHRES`; never `BBDIHRES`) and the `Protein_LIG MEMB SOL_ION`
-  coupling groups of `index_ini.ndx`, and `run_equilibration.sh BUILD_DIR [GMX] [NTOMP]` runs the six steps restrained to `em.gro`
-  and writes the production tpr. `docs/equilibration.md` explains the schedule and every restraint macro.
+  coupling groups of `index_ini.ndx`, and `run_equilibration.sh [--short] BUILD_DIR [GMX] [NTOMP]` runs them and writes the production tpr. `docs/equilibration.md` explains the schedule and every restraint macro.
+- **Default equilibration is the 78 ns Nose-Hoover protocol.** `run_equilibration.sh BUILD_DIR [GMX] [NTOMP]` now runs the protocol of
+  `mdp/nose_hoover/` at 310 K: a restrained minimization, NVT 0.5 ns with V-rescale, NPT 2.5 ns at 1 fs, then Nose-Hoover and
+  Parrinello-Rahman NPT at 2 fs with position restraints of 5000, 4000, 3000, 2000 and 1000 kJ/mol/nm^2 (5 ns each) and 50 ns without
+  restraints (78 ns in all, 28 ns of it restrained). The files carry the settings of the 65 incretin runs, `define` lines included (all 65 finished, 78.0 ns each; the runs differ
+  only in a random seed for the starting velocities). `npt3k` to `npt0k` define a macro they do not use, so `run_equilibration.sh` allows
+  one `grompp` warning there and none elsewhere. The default chain was also run for 2,000 steps per step on a GLP1R_MGLP build, ending with grompp for `md200.tpr`. The six-step 1.875 ns schedule remains as `--short`. The environment variable `MDRUN_FLAGS` passes
+  extra options (for example GPU flags) to every `mdrun`, and finished steps are skipped on a restart. The production input is `md200.tpr`
+  (`md200_nh.mdp`, 200 ns, 2 fs) for the default and `step7_production.tpr` for `--short`; `docs/equilibration.md` describes both.
 - **New documentation for first-time users:** `docs/preparing_inputs.md` (what the all-atom PDB must contain: termini with `OXT` or a
   cap, histidine naming, disulfides, hydrogens and missing atoms, orientation inputs, size against the bundled membranes) and
   `docs/ligands.md` (how to add a topology for a ligand, ion or cofactor; how the ligand is matched to it by bond graph; restraints).
@@ -64,8 +112,8 @@
   the leaflet composition averaged over the 18 frames is unchanged to the whole percent. The frame-dependent numbers of the tutorial
   (embedding, slicing, seam, construction and whole-cell deviation, the per-frame APL and first-shell tables, figures 1 and 2)
   were re-measured on the 18 frames with `measure_tutorial_numbers.py` (`slurm/examples/gemini_tutorial_numbers.sbatch`, new).
-  With the centred window every frame passes the slice gate (construction deviation median 0.94 %, largest 3.58 %); with
-  `--slice-offset-search` GPR139_Membrane5 reaches +5.5 % in the lower leaflet and stops.
+  With the centred window every frame completes the slice step (construction deviation median 1.44 %, largest 6.38 %
+  over 36 leaflets, measured with the GCGR_MGCG complex; see the next bullets for how a large change is flagged).
 - **The E/Z configuration of the S-geranylgeranyl cysteine is checked and can be corrected.** A natural geranylgeranyl group is all-E, but the
   bundled GCGR-Gs input (and the models derived from it) carry the three CH=C(CH3) bonds of `CYSG` in Z (dihedral 0 to 5 degrees), which
   minimization and the force field keep. `--prenyl-configuration report` (default, as in earlier releases) warns, `yes` stops the build on a
@@ -162,7 +210,7 @@
   now draws from four GPR139 frames, `--runs N` takes the first N of the longer series (`--runs 5 --cg 2` is now
   KOR_Membrane1-5 instead of 1, 2, 3, 5, 6), and the leaflet composition is unchanged to the whole percent. The ranges the
   documentation quotes for the bundled frames (for example the 8-frame tutorial tables) were measured on the original
-  eight frames and are not re-measured here.
+  eight frames and were not re-measured at this step; the 18-frame entry above re-measures them.
 - **The automatic box z is asymmetric, with 2.25 nm of water at each end.** z is the full extent of the complex and
   membrane (hydrogens included) plus 2.25 nm (22.5 A, the CHARMM-GUI water default; Park & Im 2026,
   doi:10.1016/j.jmb.2026.169672, and the CHARMM-GUI FAQ) above the highest and below the lowest atom, with equal

@@ -38,7 +38,7 @@ class PreflightOnTheBundledExample(unittest.TestCase):
         self.assertEqual(found["coarse-grained frame"], preflight.OK)
         self.assertEqual(found["backmapping data"], preflight.OK)
         self.assertEqual(found["output directory"], preflight.OK)
-        self.assertEqual(found["histidines"], preflight.WARN)              # GCGR has HIS residues that become HSD
+        self.assertNotIn("histidines", found)                              # the example names its histidines HSD/HSE/HSP: nothing to warn about
         self.assertEqual(found["chain R termini"], preflight.INFO)
         self.assertIn("ACE", next(c.text for c in checks if c.item == "chain R termini"))
         self.assertIn("R:43-67", next(c.text for c in checks if c.item == "disulfides"))
@@ -165,6 +165,64 @@ class EquilibrationTemplates(unittest.TestCase):
         self.assertEqual(self.read(self.STEPS[0])["gen-vel"], "yes")
         self.assertEqual(self.read(self.STEPS[0])["pcoupl"], "no")
         self.assertEqual(self.read(self.STEPS[2])["pcoupl"], "C-rescale")
+
+
+class NoseHooverProtocol(unittest.TestCase):
+    """The default 78 ns protocol (mdp/nose_hoover/), the one the incretin production runs used."""
+    NH = MDP_DIR / "nose_hoover"
+    NPT = ["npt", "npt5k", "npt4k", "npt3k", "npt2k", "npt1k", "npt0k"]
+
+    def read(self, name):
+        text = (self.NH / f"{name}.mdp").read_text()
+        return {k.strip().replace("-", "_"): v.split(";")[0].strip() for k, v in
+                (line.split("=", 1) for line in text.splitlines() if "=" in line and not line.lstrip().startswith(";"))}
+
+    def length_ns(self, name):
+        values = self.read(name)
+        return float(values["dt"]) * int(values["nsteps"]) / 1000.0
+
+    def test_the_files_are_all_there(self):
+        self.assertEqual(sorted(p.stem for p in self.NH.glob("*.mdp")),
+                         sorted(["minim_2", "nvt", "npt", "npt5k", "npt4k", "npt3k", "npt2k", "npt1k", "npt0k", "md200_nh"]))
+
+    def test_the_protocol_is_78_ns_at_310_k_and_the_last_50_ns_are_unrestrained(self):
+        self.assertAlmostEqual(self.length_ns("nvt") + sum(self.length_ns(n) for n in self.NPT), 78.0)
+        self.assertAlmostEqual(self.length_ns("npt0k"), 50.0)
+        self.assertAlmostEqual(self.length_ns("md200_nh"), 200.0)
+        for name in ["nvt"] + self.NPT + ["md200_nh"]:
+            self.assertEqual(self.read(name)["ref_t"].split(), ["310"] * 3, name)
+            self.assertEqual(self.read(name)["tc_grps"].split(), list(mf.INDEX_GROUPS[1:]), name)
+        self.assertEqual(self.read("nvt")["tcoupl"], "V-rescale")
+        for name in self.NPT + ["md200_nh"]:
+            self.assertEqual((self.read(name)["tcoupl"], self.read(name)["pcoupl"]), ("Nose-Hoover", "Parrinello-Rahman"), name)
+
+    def test_the_restraints_step_down_and_the_macros_are_the_ones_the_topology_reads(self):
+        forces = []
+        for name in ["minim_2", "nvt"] + self.NPT[:-1]:
+            define = self.read(name)["define"]
+            self.assertNotIn("BBDIHRES", define, name)
+            found = {m: float(re.search(rf"-D{m}=([\d.]+)", define).group(1)) for m in ("POSRES_FC_BB", "POSRES_FC_SC", "POSRES_FC_LIPID")}
+            self.assertEqual(len(set(found.values())), 1, name)   # backbone, side chains and lipids share one constant
+            self.assertIn("-DPOSRES ", define + " ", name)
+            forces.append(found["POSRES_FC_BB"])
+        self.assertEqual(forces, [10000.0] * 3 + [5000.0, 4000.0, 3000.0, 2000.0, 1000.0])
+        self.assertEqual(self.read("md200_nh")["define"], "")
+        self.assertEqual(self.read("npt0k")["define"], "-DLIG_CONSTRAINTS -DFORCE=100.0")   # as in the 65 runs; no restraint macro
+        self.assertIn("-DPOSRES_FC_LIG=10000.0", self.read("minim_2")["define"])   # as in the 65 runs; no topology reads it
+        for name in ("minim_2", "nvt", "npt", "npt5k", "npt4k"):   # the lipid dihedral restraints are on up to npt4k
+            self.assertIn("-DDIHRES -DDIHRES_FC=4.0", self.read(name)["define"], name)
+        for name in ("npt3k", "npt2k", "npt1k"):
+            self.assertNotIn("-DDIHRES ", self.read(name)["define"] + " ", name)   # DIHRES_FC without DIHRES: unused macro
+
+    def test_the_script_runs_the_steps_in_order_and_has_no_hidden_warnings(self):
+        script = (MDP_DIR / "run_equilibration.sh").read_text()
+        self.assertNotIn("-maxwarn 3", script)
+        self.assertIn("npt3k|npt2k|npt1k|npt0k) maxwarn=1", script)   # the unused macros of the 65 runs, one warning each
+        self.assertEqual(script.count("-maxwarn 0\n"), 2)   # step7_production and md200 take none
+        order = [script.index(f"run_step {n} ") for n in ("emr", "nvt", "npt", "npt0k")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("for step in npt5k npt4k npt3k npt2k npt1k", script)
+        self.assertIn("--short", script)
 
 
 if __name__ == "__main__":

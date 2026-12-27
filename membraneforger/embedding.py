@@ -36,7 +36,7 @@ BELT_NM = 3.0  # hydrophobic thickness of the bilayer: the window that locates t
 # or the Galpha N-terminus, and left an empty column of about 4 nm^3 in the inner leaflet. Removing lipids whose
 # headgroup anchor the complex occupies was also tried and rejected: next to a thin lipid anchor it still deletes
 # lipids whose volume nothing replaces (3 nm^3 pocket on GPR139_Membrane5). Over the 18 bundled frames this embedding removes
-# 24-41 lipids instead of 88-110. RELAX_STEPS: the largest pocket stops shrinking after about 1200 steps on GPR139_Membrane5
+# 19-40 lipids instead of 88-110. RELAX_STEPS: the largest pocket stops shrinking after about 1200 steps on GPR139_Membrane5
 # (600 steps: 1.5 nm^3, 1200: 0.44, 4000: 0.44); one embedding takes about a minute.
 OVERLAP_NM = 0.40
 PUSH_MARGIN_NM = 0.05
@@ -47,7 +47,7 @@ SEAM_CONTACT_NM = 0.30
 # solute atom, on a VOID_GRID_NM grid between VOID_MARGIN_NM off the midplane and VOID_MARGIN_NM inside the PO4 plane.
 # The embedding stops when a pocket exceeds MAX_VOID_NM3, less than the volume of one phospholipid. With the GCGR
 # complex in the 18 bundled frames: the uncut frames' largest pocket is 0.00-0.20 nm^3, this embedding leaves
-# 0.02-0.76 nm^3, and the earlier remove-on-contact rule left 1.2-6.8 nm^3 in the inner leaflet.
+# 0.04-0.52 nm^3, and the earlier remove-on-contact rule left 1.2-6.8 nm^3 in the inner leaflet.
 # Where the complex goes in the frame (embed_complex site): "hole", where the frame's own protein was, or "free", the
 # point farthest from that protein, searched on a FREE_SITE_GRID_NM grid.
 EMBED_SITES = ("hole", "free")

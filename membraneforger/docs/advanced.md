@@ -13,9 +13,11 @@ A build runs nine steps. Four of them are checks (gold) that stop the build with
 | Check | What it grades | Report |
 |---|---|---|
 | Frame check (gate 0) | the coarse-grained membrane on its own: periodicity, area per lipid, composition, thickness, packing | `membrane_validation.md` |
-| Embedding | that the protein's pocket in the membrane is empty after lipids are pushed aside | `membranebuilder.log` |
-| Slice check (gate 1) | the cut membrane against the uncut one: area per lipid, composition, lateral RDF, thickness, protein tilt | `membrane_validation.md` |
-| All-atom check (gate 2) | the backmapped membrane and then the minimized system: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log`, `audit.json` |
+| Slice check (gate 1) | the cut membrane against the uncut one: composition, lateral RDF, integrity; area per lipid is graded too, but a change outside its range is flagged and does not stop the build; thickness; TM helix tilt is reported but not graded here, because slicing does not move the complex | `membrane_validation.md` |
+| Atom check (gate 2) | the backmapped membrane: contacts, ring threading, bond crossings, lipid stereochemistry | `membranebuilder.log` |
+| Minimize and final audit | the minimized system, against the same contact, ring and stereochemistry criteria and the protein backbone | `membranebuilder.log`, `audit.json` |
+
+Embedding also refuses a pocket that is not empty after lipids are pushed aside (`membranebuilder.log`).
 
 `em.gro` is written only when every check passes. After equilibration, `python -m membraneforger.equilibration` grades
 the trajectory (gates 3 and 4, see [Equilibration](equilibration.md#checking-the-result)). The
@@ -49,7 +51,7 @@ orientation the membrane normal is +z, the bilayer midplane is at z = 0 and the 
 
 - **`--orientation none`.** The input is used as given and must already have its membrane normal along z (as from
   OPM or CHARMM-GUI). The bilayer centre is found by a hydrophobic-belt search over the whole protein, which a domain
-  with a hydrophobic surface can pull off the helix; `--bilayer-z` sets it explicitly. `--orient-residues` then names
+  with a hydrophobic surface can pull off the helix; `--bilayer-z-nm` sets it explicitly. `--orient-residues` then names
   the embedded segment instead (no PPM, no `--nterm-side`): the bilayer centre is the midpoint of that segment's CA z
   range, and protein CA outside it within 15 Å of that centre are listed (`WARN`). `--nterm-side`, when given, is
   checked on the anchor chain's own N terminus relative to that centre; the wrong side stops the build.
@@ -72,8 +74,8 @@ PPM 3.0 is not bundled. Compile its Fortran source (distributed by the OPM team,
 | A protein much smaller than a GPCR (one transmembrane helix) | add `--embed-site free` and a larger `--xy-buffer`, e.g. 3 |
 | A Martini 3 frame of your own complex | `--cg FILE`: the all-atom structure is fitted onto the frame's coarse-grained protein and no lipid is removed |
 | A Martini 3 membrane you want to use with a different protein | `--cg FILE --embed` |
-| A specific bundled frame, for a repeatable build | `--cg GPR139_Membrane5` (or `KOR_Membrane1`, …; `--list-membranes` lists the names that exist) |
-| The same complex in five distinct membranes | `--runs 5` with `--cg 2` (or `--cg 1`): one build per frame, KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, KOR_Membrane4, KOR_Membrane5 (GPR139: GPR139_Membrane1 to GPR139_Membrane5), see [several membranes for one complex](#several-membranes-for-one-complex) |
+| A specific bundled frame, for a repeatable build | `--cg GPR139_Run5` (or `KOR_Run1`, …; `--list-membranes` lists the names that exist) |
+| The same complex in five distinct membranes | `--runs 5` with `--cg 2` (or `--cg 1`): one build per frame, κ-opioid receptor (Runs 1-5) (GPR139: GPR139 (Run 1) to GPR139 (Run 5)), see [several membranes for one complex](#several-membranes-for-one-complex) |
 
 A bundled membrane is a patch equilibrated around a GPCR. Orientation makes the all-atom side general, but a membrane
 frame of your own complex is a patch around that protein and fits only that protein.
@@ -93,7 +95,7 @@ how `--embed-site free` chooses its spot.
 ### Bundled membranes
 
 Eighteen frames (50 µs, Martini 3) of a GPCR in an asymmetric ten-species cell-membrane model, in
-`membraneforger/examples/preeq_cg_cellmem/`: `KOR_Membrane1` to `KOR_Membrane9` (kappa opioid receptor, nine frames) and `GPR139_Membrane1` to `GPR139_Membrane9`
+`membraneforger/examples/preeq_cg_cellmem/`: `KOR_Run1` to `KOR_Run9` (kappa opioid receptor, nine frames) and `GPR139_Run1` to `GPR139_Run9`
 (GPR139, nine frames), about 18.3 × 18.3 × 19.2 nm each (the number is the simulation run the frame comes from). Leaflet
 composition in mole percent, averaged over the 18 frames
 (`membraneforger/examples/leaflet_composition.py`):
@@ -107,21 +109,21 @@ Martini and CHARMM36 names differ for two species. GM3 is `DPG3` in the coarse-g
 ANE5A merged into one molecule) and PIP2 is `SAP6` there and `SAPI25` in the all-atom files.
 [membraneforger/examples/preeq_cg_cellmem/README.md](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/README.md) lists the frames in detail.
 
-Lipid contacts around the receptor over the 50 µs of the simulations behind `KOR_Membrane5` and `GPR139_Membrane5` (lipids within 5 and
-5-10 Å of the receptor, per leaflet): [KOR_Membrane5](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/KOR_Membrane5_lipid_contacts_0-50us.svg),
-[GPR139_Membrane5](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/GPR139_Membrane5_lipid_contacts_0-50us.svg).
+Lipid contacts around the receptor over the 50 µs of the simulations behind `KOR_Run5` and `GPR139_Run5` (lipids within 5 and
+5-10 Å of the receptor, per leaflet): [κ-opioid receptor (Run 5)](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/KOR_Membrane5_lipid_contacts_0-50us.svg),
+[GPR139 (Run 5)](https://github.com/rolanddelmundo/MembraneForger/blob/main/membraneforger/examples/preeq_cg_cellmem/figures/GPR139_Membrane5_lipid_contacts_0-50us.svg).
 
 ### Several membranes for one complex
 
 The bundled frames are independent 50 µs replicates of one cell-membrane model, so building the same complex in
 several of them gives replicate systems that differ in their lipid arrangement, not in composition (each frame is
 within 1–2 mole percent of the averages above). `--runs N` does that in one command: the complex is built N times,
-each time in the next frame of the chosen series (`--cg 2`: KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, …; `--cg 1`: GPR139_Membrane1, GPR139_Membrane2, …; at most nine), one
+each time in the next frame of the chosen series (`--cg 2`: κ-opioid receptor (Runs 1-3), …; `--cg 1`: GPR139 (Run 1), GPR139 (Run 2), …; at most nine), one
 complete, validated system per run in `<out>/<frame>/`, and the command's last line counts the runs that passed.
 
 ```bash
 python -m membraneforger --aa complex.pdb --orient-chain R --nterm-side out --cg 2 --runs 5 --out complex_runs
-# complex_runs/KOR_Membrane1/em.gro ... complex_runs/KOR_Membrane5/em.gro (KOR_Membrane1, KOR_Membrane2, KOR_Membrane3, KOR_Membrane4, KOR_Membrane5)
+# complex_runs/KOR_Run1/em.gro ... complex_runs/KOR_Run5/em.gro (KOR_Run1, KOR_Run2, KOR_Run3, KOR_Run4, KOR_Run5)
 ```
 
 The runs are sequential, so five runs take about five times as long as one (`RUNS=5` in
@@ -150,7 +152,7 @@ periodic image of its anchor falls in the window. The window may shift by up to 
 preserves the source's lipid density and composition when `--slice-offset-search` is given (the default window is centred on the complex), and the new periodic seam
 is relaxed in place at the coarse-grained level instead of deleting lipids.
 
-`--box-nm X Y Z` (nm) sets the box instead. x and y may only be smaller than the membrane patch; z must leave the default
+`--box-nm X Y Z` (nm) sets the box instead. x and y may be at most the membrane patch (an axis as wide as the patch is kept whole); z must be at least the automatic height, that is leave the default
 water padding (2.25 nm above the highest and below the lowest atom). A z too short for the complex is refused before backmapping.
 
 The automatic z is the full extent of the complex and membrane plus the padding at both ends, so a receptor that reaches
@@ -173,7 +175,7 @@ with a larger `--xy-buffer` (1.0 and 1.6 stay available; 1.6 is two 0.8 nm lipid
 
 ### Choosing `--z-pad-nm`
 
-Measured on the bundled KOR_Membrane5 frame with GIPR_MGIP (xy buffer 1.2, EM only; every pad passed the gates, with 0 contacts and 0 bond crossings after EM):
+Measured on the bundled κ-opioid receptor (Run 5) frame with GIPR_MGIP (xy buffer 1.2, EM only; every pad passed the gates, with 0 contacts and 0 bond crossings after EM):
 
 | `--z-pad-nm` | 1.5 | 1.75 | 2.0 | 2.25 |
 |---|---|---|---|---|
@@ -181,7 +183,7 @@ Measured on the bundled KOR_Membrane5 frame with GIPR_MGIP (xy buffer 1.2, EM on
 | atoms | 266,567 | 273,023 | 281,020 | 286,711 |
 | water gap across z at EM (nm) | 2.94 | 3.39 | 3.81 | 4.45 |
 
-The box z is not constant afterwards. In the CHARMM-GUI NPT sequence (steps 6.0 to 6.6, 1.875 ns) it fell by 1.4 to 1.6 nm (2.25 nm pad: 21.28 to 19.71 nm; the earlier symmetric 1.5 nm box: 21.25 to 19.88 nm), so the padding that matters is what is left after equilibration. With the 2.25 nm pad the water gap across the boundary ended near 2.7 nm, above the 2.4 nm (two cutoffs) floor. If the same shrinkage applies to smaller pads (a projection; NPT was not run on them), 2.0 nm ends near 2.2 to 2.4 nm, borderline, and 1.5 or 1.75 nm end below the floor. Keep the 2.25 nm default; use 2.0 nm at the smallest, and check the box z and image distance after equilibration if you go lower.
+The box z is not constant afterwards. In the six short CHARMM-GUI-style steps (6.1 to 6.6, 1.875 ns; not measured for the 78 ns default protocol) it fell by 1.4 to 1.6 nm (2.25 nm pad: 21.28 to 19.71 nm; the earlier symmetric 1.5 nm box: 21.25 to 19.88 nm), so the padding that matters is what is left after equilibration. With the 2.25 nm pad the water gap across the boundary ended near 2.7 nm, above the 2.4 nm (two cutoffs) floor. If the same shrinkage applies to smaller pads (a projection; NPT was not run on them), 2.0 nm ends near 2.2 to 2.4 nm, borderline, and 1.5 or 1.75 nm end below the floor. Keep the 2.25 nm default; use 2.0 nm at the smallest, and check the box z and image distance after equilibration if you go lower.
 
 ## Outputs in detail
 
@@ -198,6 +200,10 @@ The top level of the output directory holds the final system and the reports:
 | `membrane_validation_lipids.tsv` | one row per lipid with its Voronoi area |
 | `membrane_validation_*.png` | validation figures (needs matplotlib) |
 | `orientation_report.json` | orientation source, transform and checks |
+| `aa_cg_mapping.tsv` | per residue, where the all-atom chains were fitted onto the coarse-grained frame (when a frame carries the complex) |
+| `contacts.json` | the contact and bond-crossing gates, by stage |
+| `ring_piercing.json` | the ring-threading check before minimization |
+| `backbone_check.json` | the backbone check after minimization; `backbone_restraints.tsv` lists the phi/psi windows when `--backbone-restraints` is on |
 | `run_manifest.json` | inputs, settings, software versions, checksums, stage times, disulfides |
 
 Nothing the build makes on the way is deleted. At the end of every run, passed or failed, the intermediates
@@ -209,10 +215,11 @@ backmapping attempts) and the audit's scratch runs (`int/audit`).
 ### Restarting after backmapping
 
 Backmapping dominates the run time. To redo the steps after it (topology, water, ions, minimization, audit), start
-from the kept membrane:
+from the kept membrane. The command reuses `<out>`, which holds the earlier build, so it needs `--overwrite` (add
+`--overwrite-restart` if checkpoints or trajectories are there too); with a new `--out` it does not:
 
 ```bash
-python -m membraneforger solvate --membrane <out>/int/membrane.pdb --out <out>
+python -m membraneforger solvate --membrane <out>/int/membrane.pdb --out <out> --overwrite
 ```
 
 (`solvate` names the entry; the same line without the command word and with `--membrane` is the older spelling and still works.)
@@ -247,7 +254,7 @@ contact. The exclusions appear in the build log and in `run_manifest.json` (`exc
 ## Using MembraneForger from Python
 
 `membraneforger/examples/build_from_python.py` shows how to call the build from Python, and
-[modules.md](modules.md) maps each module to its role.
+[modules.md](modules.md) maps each module to its role. A `Session` built in Python orients nothing by default (its `orientation` is `OrientationRequest(mode="none")`: the input must already have its membrane normal along z); pass `orientation=` to orient as the command line does.
 
 ## Ligands during minimization
 
@@ -279,7 +286,7 @@ ligand packages in `forcefield/toppar/` and the input must carry all their hydro
 
 The geranylgeranyl group of `CYSG` and `CYSM` must be all-E: at C2=C3, C7=C8 and C12=C13 the chain carbons on the two sides lie trans
 (dihedral near 180 degrees). The force field keeps a double bond planar but cannot turn Z into E, so a Z group in the input
-stays Z through minimization and every later simulation. The bundled GCGR-Gs input has all three bonds in Z (dihedral 0 to 5
+stays Z through minimization and every later simulation. The bundled GCGR_MGCG input has all three bonds in E (dihedrals -179.2, -178.7 and 179.6
 degrees). `--prenyl-configuration report` (the default) warns, `yes` stops the build on a Z bond and fails the audit if one
 remains after EM, and `fix` turns each Z bond into E by rotating everything beyond it 180 degrees about the bond axis as a rigid
 body, which keeps every bond length, bond angle and the planarity at the double bond and moves the hydrogens with their carbon.

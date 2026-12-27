@@ -10,7 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import CG_GRO, MAPPING, REPO, mf
+from membraneforger.pipeline import log_slice_gate, slice_outlier_suffix
+
+from .common import AA_PDB, CG_GRO, MAPPING, REPO, mf
 
 CELL = [8.0, 8.0, 12.0]
 MIDPLANE = 6.0
@@ -337,8 +339,61 @@ class ShellStratifiedNull(unittest.TestCase):
 class RealFrameGate(unittest.TestCase):
     """The real GCGR frame: embedded membrane -> slice -> gate, with the report written to a temporary directory."""
 
+    def test_an_area_change_beyond_the_limit_is_flagged_and_does_not_stop_the_build(self):
+        aa, _ = mf.read_all_atom(AA_PDB, REPO / "membraneforger" / "forcefield")
+        raw, box = mf.read_cg(CG_GRO)
+        cg = mf.classify_cg(raw, MAPPING)
+        slab = mf.make_membrane_whole(cg["membrane"], box)
+        midplane = mf.bilayer_midplane(cg["membrane"], slab)[0]
+        settings = mf.Settings(apl_slice_warning_percent=0.001, apl_slice_tolerance_percent=0.002,
+                               apl_outlier_severe_percent=0.001)  # every real change is an outlier
+        fit = mf.map_all_atom_to_cg(aa, cg["protein"], box, slab, settings)
+        placed = mf.apply_transform(aa, fit["R"], fit["t"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / mf.LOG_NAME).write_text("")
+            analysis = mf.MembraneValidation(out, settings)
+            analysis.add_cg("cg_frame", cg["membrane"], [], box, midplane, mf.protein_of_cg_frame(cg["protein"]))
+            analysis.add_cg("embed", cg["membrane"], placed, box, midplane)
+            cut = mf.slice_membrane_cg(cg["membrane"], placed, box, midplane, settings, None, analysis.slice_reference())
+            analysis.add_cg("slice", cut["membrane"], cut["placed"], cut["box"], midplane)
+            check = analysis.validate_slice(cut, cg["membrane"], placed, box)             # no SystemExit
+            self.assertEqual(check["status"], "PASS WITH WARNINGS")
+            self.assertTrue(check["pass"])                                                   # no check that stops the build failed
+            self.assertEqual({o["leaflet"] for o in check["outliers"]}, {"upper", "lower"})
+            for o in check["outliers"]:
+                self.assertEqual(o["range_percent"], [-0.002, 0.002])
+                self.assertIn("another membrane", o["advice"])
+            for leaflet in ("upper", "lower"):
+                v = check["leaflets"][leaflet]
+                self.assertTrue(v["construction_outlier"])
+                self.assertEqual(v["construction_status"], "WARNING")
+            log_text = (out / mf.LOG_NAME).read_text()
+            severe = [line for line in log_text.splitlines() if line.startswith("ERROR: OUTLIER")]   # far beyond the limit: ERROR level
+            self.assertEqual(len(severe), 2)
+            self.assertIn("the cut looks faulty", severe[0])
+            self.assertTrue(all(o["severe"] for o in check["outliers"]))
+            self.assertIn("OUTLIER: slice upper leaflet APL differs by", log_text)
+            self.assertIn("the build continues", log_text)
+            gate_out = out / "gate"
+            gate_out.mkdir()
+            (gate_out / mf.LOG_NAME).write_text("")
+            analysis.cut = cut
+            analysis.write(cut)               # the report writer reads the flags
+            record = analysis.record(cut)
+            self.assertEqual(len(record["slice_check"]["outliers"]), 2)
+            self.assertIn("OUTLIER", (out / "membrane_validation.md").read_text())
+            log_slice_gate(gate_out, check)                                                  # no KeyError: the build goes on
+            gate_line = (gate_out / mf.LOG_NAME).read_text()
+            self.assertIn("slice gate: PASS", gate_line)
+            self.assertIn("OUTLIER: upper leaflet APL", gate_line)
+            self.assertIn(" [slice outlier: ", slice_outlier_suffix(check["outliers"]))
+            self.assertIn(", severe]", slice_outlier_suffix(check["outliers"]))
+            records = [r for r in check["records"] if r["metric"] == "leaflet APL, same lipids uncut"]
+            self.assertTrue(all(r["status"] == "WARNING" and r["reason"].startswith("OUTLIER") for r in records))
+
     def test_the_6whc_slice_passes_the_gate_and_writes_the_report(self):
-        aa, _ = mf.read_all_atom(REPO / "membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb", REPO / "membraneforger" / "forcefield")
+        aa, _ = mf.read_all_atom(AA_PDB, REPO / "membraneforger" / "forcefield")
         raw, box = mf.read_cg(CG_GRO)
         cg = mf.classify_cg(raw, MAPPING)
         slab = mf.make_membrane_whole(cg["membrane"], box)
@@ -371,10 +426,10 @@ class RealFrameGate(unittest.TestCase):
             thickness = slice_records["bilayer thickness"]                                        # graded: the lipid set changes
             self.assertIn(thickness["status"], ("PASS", "WARNING", "FAIL"))
             self.assertIn("PASS <= 3.0 %, WARNING <= 5.0 %", thickness["reason"])
-            for name in ("protein tilt", "protein insertion depth", "protein inversion"):       # cannot fail by construction: diagnostics
+            for name in ("TM helix tilt", "protein insertion depth", "protein inversion"):       # cannot fail by construction: diagnostics
                 self.assertEqual(slice_records[name]["status"], "NOT RUN")
                 self.assertIn("unchanged by construction", slice_records[name]["reason"])
-            self.assertAlmostEqual(slice_records["protein tilt"]["deviation"], 0.0, places=6)
+            self.assertAlmostEqual(slice_records["TM helix tilt"]["deviation"], 0.0, places=6)
             self.assertAlmostEqual(slice_records["protein insertion depth"]["deviation"], 0.0, places=6)
             self.assertEqual(slice_records["protein inversion"]["value"], 0.0)
             files = analysis.write(cut)

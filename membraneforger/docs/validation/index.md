@@ -15,24 +15,26 @@ writes next to `em.gro`. New to MembraneForger? Start with [Your first build](..
 
 ## At a glance: one validated build
 
-GPR139 with dynorphin A (1&ndash;8) and its Gq protein (GC8N), built in the bundled frame `GPR139_Membrane1` on 16
-threads. Every number below is read from that build's `run_manifest.json`, `audit.json`, `membrane_validation.json` and
-log.
+GLP-1R with GLP-1(7&ndash;36) and its Gs protein, built from the coarse-grained frame `GLP1R_MGLP_cg_cellmem.gro` (an
+11.1 nm cell) on 16 threads. Every number below is read from that build's `run_manifest.json`, `audit.json`,
+`membrane_validation.json` and log. The receptor and G protein come from the 7FIM template (a tirzepatide-bound GLP-1R&ndash;Gs complex, RCSB 7FIM), whose own peptide is tirzepatide; the peptide in this build is the 30-residue GLP-1(7&ndash;36) sequence HAEGTFTSDVSSYLEGQAAKEFIAWLVKGR, with a C-terminal amide.
 
 <div class="mf-stats" markdown>
-<div><b>391</b><span>lipids kept, 203 upper / 188 lower</span></div>
+<div><b>370</b><span>lipids kept, 190 upper / 180 lower</span></div>
 <div><b>20 / 20</b><span>audit checks passed</span></div>
 <div><b>0 of 679</b><span>lipid rings pierced</span></div>
-<div><b>442</b><span>largest force after minimization, kJ mol<sup>-1</sup> nm<sup>-1</sup> (target 500)</span></div>
+<div><b>241</b><span>largest force after minimization, kJ mol<sup>-1</sup> nm<sup>-1</sup> (target 500)</span></div>
 <div><b>0</b><span>water molecules in the bilayer core</span></div>
-<div><b>10 min</b><span>wall time, backmapping 4.7 min</span></div>
+<div><b>9 min</b><span>wall time, backmapping 4.4 min</span></div>
 </div>
 
-The final system has 197,829 atoms: 44,798 waters, 271 Na<sup>+</sup> and 122 Cl<sup>-</sup>, net charge 0. Leaflet
-areas per lipid stay within 0.2 &Aring;<sup>2</sup> from the slice to the minimized system (45.4 / 41.0 &Aring;<sup>2</sup>
-after slicing, 45.3 / 40.8 &Aring;<sup>2</sup> after minimization), and the receptor tilt moves from 65.29&deg; to 64.80&deg;.
-The audit reports three warnings worth reading: a few sugar and inositol ring chairs outside their restraints (GM3 4 of
-45, PIP2 1 of 24) and three backbone residues that moved more than 60&deg; (no backbone restraints were used).
+The final system has 252,405 atoms: 62,641 waters, 298 Na<sup>+</sup> and 170 Cl<sup>-</sup>, net charge 0. Leaflet
+areas per lipid stay within 0.4 &Aring;<sup>2</sup> from the slice to the minimized system (53.3 / 46.7 &Aring;<sup>2</sup>
+after slicing, 53.0 / 46.3 &Aring;<sup>2</sup> after minimization).
+The report carries warnings worth reading: the 11.1 nm source membrane is smaller than the recommended two lipid shells
+between the transmembrane region and its image on every side (an estimated 1.7), the coarse-grained frame's bilayer normal
+is tilted 6&deg; from z (warning above 5&deg;), and five peptide bonds moved below 150&deg; from trans during
+minimization (backbone restraints were on). No sugar or inositol ring left its chair (GM3 0 of 60, PIP2 0 of 17). The transmembrane helices of the receptor are 9&deg; from the membrane normal.
 
 ## The stages and their checks
 

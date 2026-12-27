@@ -55,6 +55,7 @@ membraneforger = [
     "examples/preeq_cg_cellmem/*.pdb",
     "examples/preeq_cg_cellmem/README.md",
     "mdp/*",
+    "mdp/nose_hoover/*",
     "tests/data/*",
     "ruff.toml",
 ]

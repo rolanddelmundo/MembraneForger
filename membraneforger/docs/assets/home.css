@@ -1,4 +1,4 @@
-/* Landing page (overrides/home.html) and the colours every page shares. Light mode only.
+/* Landing page (overrides/home.html) and the colours every page shares. Light and dark (Material's default and slate schemes).
    The landing page spans the whole window: text sits in a centred column (.mf-wrap), and every render breaks out to the
    full width (.mf-bleed), so the membrane systems are shown as large as the screen allows. */
 
@@ -45,8 +45,10 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-home .md-button--primary { background: var(--mf-accent); border-color: var(--mf-accent); color: var(--mf-on-accent); }
 .mf-home .md-button:not(.md-button--primary) { color: var(--mf-accent); border-color: var(--mf-accent); }
 .md-typeset .mf-hero-cmd { margin: 1.4rem 0 0; }
-.md-typeset .mf-hero-cmd code { font-size: .66rem; white-space: pre-wrap; word-break: break-word; }
+.md-typeset .mf-hero-cmd code { font-size: .66rem; white-space: pre-wrap; word-break: normal; overflow-wrap: normal; }
+.mf-nb { white-space: nowrap; }  /* the command wraps between options, never inside one */
 
+.md-typeset .mf-hero-cue { display: inline-block; margin-top: 1.1rem; font-weight: 600; font-size: .85rem; }
 .mf-intro h2 { margin-top: 2.4rem; }
 
 /* The four stages side by side across the whole window. Each picture's share of the width follows its aspect ratio
@@ -77,9 +79,17 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-cards a { font-weight: 600; font-size: .8rem; }
 .mf-cards a::after { content: " →"; }
 
-/* Lipids: twenty pictures at one common scale, bottom-aligned, so relative sizes are real. Each picture's width is its
-   pixel width (--w) times --k, chosen so that five pairs fill a row of the window. */
-.mf-lipids { --k: .0228vw; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2.4rem 2.2vw; margin: 1rem 0 0; }
+/* Colour-scheme swap: each render is two <img> elements, .mf-light and .mf-dark (overrides/home.html). Material sets
+   data-md-color-scheme on the body, from the palette toggle or the system setting, so the rules follow it. The hidden image
+   is lazy-loaded and display: none never intersects the viewport, so it is not fetched. */
+.mf-home img.mf-dark { display: none; }
+[data-md-color-scheme="slate"] .mf-home img.mf-light { display: none; }
+[data-md-color-scheme="slate"] .mf-home img.mf-dark { display: block; }
+
+/* Lipids: twenty pictures at one common scale, bottom-aligned, so relative sizes are real. All panels were rendered with
+   the same 38 A field width in the same pixel size, so each picture's width is its pixel width (--w, 1020) times --k,
+   chosen so that five pairs fill a row of the window. */
+.mf-lipids { --k: .0081vw; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2.4rem 2.2vw; margin: 1rem 0 0; }
 .mf-lipids figure { display: flex; flex-direction: column; align-items: center; }
 .mf-pair { display: flex; align-items: flex-end; gap: .5vw; }
 .mf-pair img { width: calc(var(--w) * var(--k)); cursor: zoom-in; }
@@ -111,14 +121,16 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-movie { margin: 3rem 0 0; position: relative; }
 .mf-movie-pin { position: relative; }
 .mf-movie-frame { display: flex; justify-content: center; }
-.mf-home .mf-movie-frame img { width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 5rem); }
+.mf-home .mf-movie-frame img { --mh: calc(100vh - 5rem); width: min(100%, calc(var(--mh) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; max-height: var(--mh); }
+/* The size follows the window, not the file: the 1920 and 960 px sets and the not yet loaded picture all occupy the same box. */
 .mf-movie-text { position: absolute; left: max(var(--mf-gutter), calc((100vw - var(--mf-col)) / 2 + 1.2rem)); top: 50%; transform: translateY(-50%); width: min(18vw, 20rem); }
 .mf-movie h2 { margin-top: 0 !important; }
 .mf-movie-hint { color: var(--mf-muted); display: none; }
 .mf-movie-bar { display: none; }
 .mf-motion .mf-movie { height: 240vh; }
 .mf-motion .mf-movie-pin { position: sticky; top: 2.8rem; height: calc(100vh - 3.4rem); display: flex; flex-direction: column; justify-content: center; }
-.mf-motion .mf-movie-hint { display: inline; }
+.mf-motion .mf-movie-hint, .mf-movie-hint.is-shown { display: inline; }
+.mf-movie-slider { display: block; width: min(30rem, 60vw); margin: .6rem auto 0; accent-color: var(--mf-accent); cursor: pointer; }
 .mf-motion .mf-movie-bar { display: block; height: 3px; border-radius: 2px; background: var(--mf-rule); margin: .6rem auto 0; width: min(30rem, 60vw); overflow: hidden; }
 .mf-movie-bar span { display: block; height: 100%; background: var(--mf-accent); transform-origin: 0 50%; transform: scaleX(var(--mf-mp, 0)); }
 
@@ -127,7 +139,7 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-lightbox::backdrop { background: rgba(255,255,255,.9); }
 .mf-lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .mf-lightbox img { max-width: 96vw; max-height: 88vh; object-fit: contain; cursor: zoom-out; }
-.mf-lightbox-cap { font-size: .8rem; color: var(--mf-text2); margin: .6rem 1rem 0; text-align: center; max-width: 60rem; }
+.mf-home .mf-lightbox-cap { font-size: .8rem; color: var(--mf-text2); margin: .6rem 1rem 0; text-align: center; max-width: 60rem; }
 .mf-lightbox-close { position: absolute; top: .6rem; right: 1rem; font-size: 2rem; line-height: 1; background: none; border: 0; color: var(--mf-ink); cursor: pointer; }
 
 /* Reading progress and fade-up reveals (assets/home.js adds .mf-motion only when motion is allowed). */
@@ -146,7 +158,7 @@ body:has(.mf-home) { overflow-x: clip; }
   .mf-hero-media img { max-height: 80vh; }
   .mf-strip { flex-wrap: wrap; row-gap: 1.6rem; }
   .mf-strip figure { flex: 1 1 calc(50% - 1.4vw); }
-  .mf-lipids { --k: .05vw; }
+  .mf-lipids { --k: .018vw; }
   .mf-cards { grid-template-columns: 1fr; }
   .mf-home .mf-stats { grid-template-columns: repeat(3, 1fr); }
   .mf-reqs { grid-template-columns: 1fr 1fr; }
@@ -155,12 +167,12 @@ body:has(.mf-home) { overflow-x: clip; }
   .md-typeset .mf-pipe li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -1.25rem; transform: translateX(-50%); }
   .mf-movie-text { position: static; transform: none; width: auto; padding: 0 1.2rem; }
   .mf-motion .mf-movie-pin { flex-direction: column-reverse; }
-  .mf-home .mf-movie-frame img { max-height: 62vh; }
+  .mf-home .mf-movie-frame img { --mh: 62vh; }
 }
 /* Phones: one stage per row at the full width. */
 @media screen and (max-width: 30em) {
   .mf-strip figure { flex-basis: 100%; }
-  .mf-lipids { --k: .085vw; gap: 2rem 4vw; }
+  .mf-lipids { --k: .031vw; gap: 2rem 4vw; }
   .mf-home .mf-stats { grid-template-columns: 1fr 1fr; }
   .mf-reqs, .mf-next { grid-template-columns: 1fr; }
 }
@@ -170,7 +182,7 @@ body:has(.mf-home) { overflow-x: clip; }
 .md-footer { border-top: 1px solid var(--mf-rule); }
 .md-footer__link, .md-footer-meta__inner, .md-copyright, .md-copyright__highlight { color: var(--mf-muted); }
 .md-footer__title, .md-footer__direction { color: var(--mf-ink); }
-.md-copyright a, .md-footer-meta a { color: var(--mf-accent); }
+html .md-footer-meta.md-typeset a, html .md-footer-meta.md-typeset a:is(:hover, :focus) { color: var(--mf-accent); }
 
 /* 16:9 set (home.html `wide`): every render spans the full window, one per row. */
 .mf-hero-wide { padding: 2.4rem 0 0; }
@@ -182,6 +194,40 @@ body:has(.mf-home) { overflow-x: clip; }
 .mf-stack figcaption b { display: inline !important; margin-right: .4rem; }
 .mf-movie--wide .mf-movie-text { position: static; transform: none; width: auto; max-width: var(--mf-col); margin: 0 auto .8rem; padding: 0 1.2rem; }
 .mf-motion .mf-movie--wide .mf-movie-pin { flex-direction: column-reverse; }
-.mf-home .mf-movie--wide .mf-movie-frame img { max-height: calc(100vh - 11rem); }
+.mf-home .mf-movie--wide .mf-movie-frame img { --mh: calc(100vh - 11rem); }
 .md-typeset .mf-stack figcaption { max-width: var(--mf-col); margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .md-typeset .mf-movie figure { width: 100%; max-width: none; }
+
+/* Dark mode (Material "slate"). Colour tokens are redefined. The renders have dark (transparent or outlined) versions and sit
+   straight on the page; only a picture that is still an opaque white-background image (class mf-opaque: the wide JPEG set,
+   the JPEG movie frames) keeps a white panel. */
+[data-md-color-scheme="slate"] {
+  --md-hue: 210;
+  --md-primary-fg-color: #16191c; --md-primary-bg-color: #e6e9ec; --md-primary-bg-color--light: #aab1b8;
+  --md-default-bg-color: #16191c; --md-default-fg-color: #e6e9ec; --md-default-fg-color--light: #aab1b8;
+  --md-typeset-color: #d4d9de; --md-typeset-a-color: #6cc3dc;
+  --mf-accent: #5bbcd6; --mf-accent-2: #4ab0c8; --mf-band: #20252a; --mf-rule: #343b42; --mf-muted: #9aa4ad;
+  --mf-ink: #f1f3f5; --mf-text2: #d0d6db; --mf-tint: #1d2a30; --mf-surface: #1b1f23; --mf-on-accent: #0c1215;
+  color-scheme: dark;
+}
+[data-md-color-scheme="slate"] .md-header, [data-md-color-scheme="slate"] .md-tabs { background-color: var(--md-default-bg-color); }
+[data-md-color-scheme="slate"] .md-typeset .mf-pipe li a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-flow-step:hover { background: #24363d; }
+[data-md-color-scheme="slate"] .md-typeset .mf-reqs a:hover, [data-md-color-scheme="slate"] .md-typeset .mf-next a:hover { box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+[data-md-color-scheme="slate"] .mf-home img.mf-opaque, [data-md-color-scheme="slate"] .md-typeset p > img:only-child { background: #fff; border-radius: .4rem; }
+/* Figures on inner pages switch to their dark versions, which have no background. */
+[data-md-color-scheme="slate"] .md-typeset p > img[src$="/workflow.png"] { content: url("workflow_dark.png"); background: none; }
+[data-md-color-scheme="slate"] .md-typeset p > img[src$="/protein_density_by_frame.png"] { content: url("../figures/protein_density_by_frame_dark.png"); background: none; }
+[data-md-color-scheme="slate"] .md-typeset p > img[src$="/KOR_Membrane1_before_after.png"] { content: url("../figures/KOR_Membrane1_before_after_dark.png"); background: none; }
+[data-md-color-scheme="slate"] .mf-home .mf-movie--opaque .mf-movie-frame img { background: #fff; border-radius: .4rem; padding: .4rem; box-sizing: border-box; }
+[data-md-color-scheme="slate"] .md-typeset pre > code { background: #1d2227; }
+[data-md-color-scheme="slate"] .md-typeset :not(pre) > code { background: #262c32; }
+[data-md-color-scheme="slate"] .md-typeset .mf-chips span { border-color: #2f4750; }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th { background: var(--mf-band); }
+[data-md-color-scheme="slate"] .mf-lightbox { background: rgba(14,17,20,.97); }
+[data-md-color-scheme="slate"] .mf-lightbox::backdrop { background: rgba(14,17,20,.9); }
+[data-md-color-scheme="slate"] .mf-lightbox img.mf-opaque { background: #fff; border-radius: .4rem; }
+[data-md-color-scheme="slate"] .mf-home .md-button--primary { color: var(--mf-on-accent); }
+/* While the movie shows the opaque JPEG frames, its text sits on the white frame beside the system and keeps dark ink. */
+@media screen and (min-width: 60.01em) {
+  [data-md-color-scheme="slate"] .mf-movie--opaque:not(.mf-movie--wide) .mf-movie-text { --mf-ink: #1a1a1a; --mf-text2: #333; --mf-muted: #5c6670; color: #333; }
+}

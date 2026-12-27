@@ -15,8 +15,8 @@
 #SBATCH --output=%x_%A_%a.log         # one log per task, written in the folder you submit from
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8             # cores for backmapping (OpenMM) and GROMACS; about 15-30 min per build on 8
-#SBATCH --mem=16G                     # peak RSS of a 270k-atom GPCR build is about 1.5 GB (was 70G); 16G leaves room for larger systems
+#SBATCH --cpus-per-task=8             # cores for backmapping (OpenMM) and GROMACS; about 10-12 min per build on 8 (257,000 to 259,000 atoms)
+#SBATCH --mem=16G                     # peak RSS of a 270k-atom GPCR build is about 1.5 GB; 16G leaves room for larger systems
 #SBATCH --time=06:00:00               # per task; add about 30 minutes per extra run when RUNS > 1 (block 3)
 #SBATCH --array=0-0                   # 0-(number of NAMES - 1): one task per entry of NAMES in block 3
 #SBATCH --mail-type=NONE
@@ -53,7 +53,7 @@ MEMBRANE=1                                     # 1 = a random bundled GPR139 fra
                                                # one frame by name for every model (python -m membraneforger --list-membranes)
 RUNS=1                                         # > 1 with MEMBRANE=1 or 2 (nine frames each): build each model many times, once
                                                # in each of the first RUNS frames ($WORK/<name>/<frame>/em.gro);
-                                               # the runs are sequential, about 15 to 30 minutes each: raise --time
+                                               # the runs are sequential, about 10 to 12 minutes each for a system of that size: raise --time
 EXTRA=""                                       # other options, e.g. "--xy-buffer 2.0" for production systems
 # ==============================================================================================================
 
@@ -89,7 +89,7 @@ fi
 name="${NAMES[$task]%.pdb}"
 pdb="$WORK/$name.pdb"
 if [ ! -f "$pdb" ] && [ "$name" = GCGR ]; then
-    cp "$REPO/membraneforger/examples/preeq_cg_cellmem/GCGR_MTZP_prot-lig.pdb" "$pdb" && echo "copied the bundled example to $pdb"
+    cp "$REPO/membraneforger/examples/preeq_cg_cellmem/GCGR_MGCG_prot-lig.pdb" "$pdb" && echo "copied the bundled example to $pdb"
 fi
 [ -f "$pdb" ] || die "input $pdb not found (NAMES, block 3)"
 version=$($GMX --version 2>/dev/null | grep "GROMACS version") || die "GROMACS command '$GMX' does not run (block 2)"
