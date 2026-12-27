@@ -169,8 +169,10 @@ class Orientation(unittest.TestCase):
         # above: the depth is that of the slab atoms, the centre-of-mass z is dragged up by the blob, polarity up.
         blob = np.random.default_rng(2).normal(scale=0.3, size=(400, 3)) + np.array([4.0, 4.0, MIDPLANE + 6.0])
         pts = np.vstack([rod(0.0, length=2.0, centre_z=MIDPLANE + 0.3), blob])
-        out = mf.protein_orientation(pts, MIDPLANE)
-        self.assertAlmostEqual(out["depth_nm"], 0.3, delta=0.1)
+        out = mf.protein_orientation(pts, MIDPLANE, ca=bundle((0.0,) * 7))
+        self.assertAlmostEqual(out["depth_nm"], 0.0, delta=0.05)     # the C-alpha atoms of the 7 helices are centred on the midplane
+        self.assertEqual(out["depth_source"], "transmembrane helices")
+        self.assertGreaterEqual(out["n_depth_residues"], 150)                       # the helical residues of the 7 helices (the ends are not helical)
         self.assertGreater(out["com_z_nm"], 3.0)
         self.assertEqual(out["polarity"], 1)
 
@@ -198,12 +200,41 @@ class Orientation(unittest.TestCase):
         self.assertAlmostEqual(change["tilt_change_deg"], 4.0, delta=1.0)
         self.assertEqual(by_name["TM helix tilt"]["n"], 7)
         short = mf.protein_orientation(rod(0.0, length=2.0), MIDPLANE, ca=bundle((10.0,) * 7))
-        shifted = mf.protein_orientation(rod(0.0, length=2.0, centre_z=MIDPLANE + 0.1), MIDPLANE, ca=bundle((10.0,) * 7), reference=short)
-        change = mf.orientation_change(short, shifted, 1.0, 3.0, 0.5, 1.5)
+        shifted = mf.protein_orientation(rod(0.0, length=2.0, centre_z=MIDPLANE + 0.1), MIDPLANE + 0.1, ca=bundle((10.0,) * 7), reference=short)
+        change = mf.orientation_change(short, shifted, 1.0, 3.0, 0.5, 1.5)    # the midplane moved up 0.1 nm: the protein sits 1 A deeper below it
         by_name = {r["metric"]: r for r in change["records"]}
-        self.assertAlmostEqual(change["depth_change_A"], 1.0, delta=1.0)
+        self.assertAlmostEqual(change["depth_change_A"], -1.0, delta=0.1)
         self.assertEqual(by_name["protein insertion depth"]["status"], "WARNING")
         self.assertEqual(by_name["TM helix tilt"]["status"], "PASS")
+
+    def test_depth_uses_the_residues_chosen_in_the_reference_and_keeps_them(self):
+        ref = mf.protein_orientation(rod(0.0), MIDPLANE, ca=bundle((10.0,) * 7))
+        later = bundle((10.0,) * 7)
+        later["xyz_nm"] = later["xyz_nm"] + np.array([0.0, 0.0, 0.05])                       # every residue 0.5 A up
+        out = mf.protein_orientation(rod(0.0), MIDPLANE, ca=later, reference=ref)
+        self.assertEqual(out["depth_set"], ref["depth_set"])
+        self.assertAlmostEqual(out["depth_nm"] - ref["depth_nm"], 0.05, places=6)
+
+    def test_depth_without_helices_uses_the_residues_inside_the_membrane_of_the_reference(self):
+        strand = np.stack([np.full(60, 4.0), np.full(60, 4.0) + 0.0 * np.arange(60), MIDPLANE - 3.0 + 0.1 * np.arange(60)], axis=1)
+        ca = {"xyz_nm": strand, "resid": np.arange(1, 61)}                                   # one extended chain through the bilayer
+        ref = mf.protein_orientation(rod(0.0), MIDPLANE, ca=ca)
+        self.assertEqual(ref["depth_source"], "residues inside the membrane")
+        inside = np.abs(strand[:, 2] - MIDPLANE) <= 2.0
+        self.assertEqual(ref["n_depth_residues"], int(inside.sum()))
+        self.assertAlmostEqual(ref["depth_nm"], float((strand[inside, 2] - MIDPLANE).mean()), places=6)
+        self.assertTrue(np.isnan(ref["helix_tilt_deg"]))                                       # tilt needs helices; depth does not
+
+    def test_a_surface_protein_has_no_depth(self):
+        surface = np.stack([np.full(40, 4.0), 4.0 + 0.1 * np.arange(40), np.full(40, MIDPLANE + 3.0)], axis=1)
+        out = mf.protein_orientation(surface, MIDPLANE, ca={"xyz_nm": surface, "resid": np.arange(1, 41)})
+        self.assertTrue(np.isnan(out["depth_nm"]))
+        self.assertIsNone(out["depth_set"])
+
+    def test_a_residue_list_replaces_the_default_depth_set(self):
+        out = mf.protein_orientation(rod(0.0), MIDPLANE, ca=bundle((10.0,) * 7), depth_residues=range(1, 29))
+        self.assertEqual(out["depth_source"], "residue list")
+        self.assertEqual(out["n_depth_residues"], 28)
 
     def test_a_protein_without_transmembrane_helices_is_not_graded_for_tilt(self):
         ref = mf.protein_orientation(rod(0.0), MIDPLANE)

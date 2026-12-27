@@ -166,8 +166,7 @@ Per-lipid areas are written to `membrane_validation_lipids.tsv`.
 ## 5.6 Bilayer thickness and protein orientation
 
 Thickness is the distance between the median anchor z of the two leaflets (non-sterol lipids), plus a 1 nm local
-map whose spread is reported. Protein orientation is the TM helix tilt, the insertion depth (mean z of the heavy atoms
-within 1.5 nm of the midplane, relative to the midplane) and an inversion flag. The TM helix tilt is the angle from z of the
+map whose spread is reported. Protein orientation is the TM helix tilt, the insertion depth (mean z of the C-alpha atoms of a fixed residue set, relative to the midplane; the set is defined below) and an inversion flag. The TM helix tilt is the angle from z of the
 mean axis of the transmembrane helices. Helices are found from the C-alpha trace alone (no chain labels, no database): a
 run of regular helical residues (C-alpha i to i+3 within 0.45-0.55 nm and i to i+4 within 0.54-0.66 nm; runs up to 8 residues
 apart that point within 37 degrees of each other are joined, so a proline-kinked helix stays one helix), cut to the part within
@@ -178,11 +177,19 @@ helices therefore add up instead of cancelling). The helices are chosen once, in
 residues are measured at every later stage, so a change between stages is movement of the protein and never a different
 selection; if a later stage has different residues the tilt is not measured (INSUFFICIENT SAMPLING, with the reason). A
 protein without a helix of that kind (a beta barrel, a surface protein) has no tilt and says so; a single-pass protein
-has the tilt of its one helix, with N = 1 helix in the record. The coarse-grained frame has no all-atom C-alpha trace, so
+has the tilt of its one helix, with N = 1 helix in the record (a tilt drift in an equilibration is graded only with at least 3 helices). The coarse-grained frame has no all-atom C-alpha trace, so
 its protein tilt is not measured. The three incretin builds of 26 December 2026 read 9 / 6 / 7 degrees at the embedded stage (GLP1R_MGLP,
 GCGR_MGCG, GIPR_MGIP; seven helices each, one structure each); a fit over the GPCRdb helix boundaries instead gives
 12 / 8 / 11, because a kinked, outward-swung TM6 contributes only its intracellular half to the first. Treat the
 absolute value as good to a few degrees; stage-to-stage changes cancel most of that, since the same residues are used.
+The insertion depth is d = (1 / N) sum_i (z_i - z_mid) over the C-alpha atoms i of a residue set chosen once, in the embedded structure, and then
+kept (z_mid is the midplane of the same frame; positive towards +z, wrapped by whole box heights). The set is the residues of the
+transmembrane helices found above; a fold without such helices (a beta barrel) uses its C-alpha atoms within 2.0 nm of the midplane, if there are
+at least 10 spanning at least 1.2 nm along z; a protein with neither (a surface protein) has no depth and is not graded. A different residue
+set can be passed as `depth_residues` (residue numbers) to `protein_orientation`, for example the TM1-TM7 residues of a class B1 receptor from a
+Wootten numbering table. Because the set is fixed, d changes only when the protein moves relative to the membrane; it no longer
+changes when residues enter or leave a slab. Values are not comparable with the earlier slab depth (the heavy atoms within 1.5 nm of the midplane),
+and the three incretin builds read different numbers.
 Across slicing (gate 1) thickness is graded: it may change by 3 / 5 % (PASS / WARNING) against the embedded membrane.
 Slicing only removes and shifts lipids and never moves the complex, so its tilt, insertion depth and side of the membrane are the embedded values to
 rounding; they are reported at the slice stage as diagnostics (NOT RUN, deviation 0.0) and graded where they can change,

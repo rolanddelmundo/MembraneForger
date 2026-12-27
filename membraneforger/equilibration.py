@@ -35,7 +35,6 @@ from .trajectory import (
     CHARMM36_CHAINS,
     area_compressibility,
     box_series_from_xvg,
-    convergence,
     convergence_record,
     diffusion_fit,
     diffusion_vs_reference,
@@ -46,6 +45,7 @@ from .trajectory import (
     scd_profile_from_residues,
     scd_profile_rmse,
     unwrap_xy,
+    window_convergence,
 )
 
 __all__ = ['frame_series', 'convergence_gate', 'equilibrium_gate', 'write_equilibration_report', 'main']
@@ -78,7 +78,7 @@ def profile_change(first: dict, last: dict, midplane_first: float, midplane_last
 def frame_series(paths: list[Path], settings: Settings, topology: Path | None = None) -> dict:
     """Per-frame APL, thickness, core hydration and protein orientation from .gro frames, plus anchor and box series."""
     series = {"frame": [], "apl_upper_A2": [], "apl_lower_A2": [], "thickness_A": [], "core_water_percent": [], "core_water_free": [],
-              "helix_tilt_deg": [], "depth_A": [], "area_nm2": [], "water_path": [], "interdigitation": [],
+              "helix_tilt_deg": [], "n_helices": [], "depth_A": [], "area_nm2": [], "water_path": [], "interdigitation": [],
               "image_clearance_nm": [], "tmd_image_gap_nm": []}
     anchors, boxes = [], []
     first_orientation = None
@@ -100,6 +100,7 @@ def frame_series(paths: list[Path], settings: Settings, topology: Path | None = 
         series["core_water_percent"].append(hydration["ratio_percent"] if hydration else np.nan)
         series["core_water_free"].append(hydration["n_core_free"] if hydration else np.nan)
         series["helix_tilt_deg"].append(orientation["helix_tilt_deg"] if orientation else np.nan)
+        series["n_helices"].append(orientation["n_helices"] if orientation else 0)
         series["depth_A"].append(orientation["depth_A"] if orientation else np.nan)
         series["area_nm2"].append(stage["box_nm"][0] * stage["box_nm"][1])
         series["image_clearance_nm"].append(image_gap(stage["protein_nm"], stage["box_nm"], None, settings))
@@ -125,6 +126,8 @@ SERIES_NAMES = {"apl_upper_A2": "APL", "apl_lower_A2": "APL", "thickness_A": "bi
                 "helix_tilt_deg": "TM helix tilt", "depth_A": "protein insertion depth"}
 # Protein orientation drifts are judged in their own units, not in percent of a mean angle: (PASS, WARNING) ceilings.
 ORIENTATION_DRIFT = {"helix_tilt_deg": (3.0, 7.0), "depth_A": (1.0, 2.0)}
+# The tilt of one helix, or of two, is not the tilt of a bundle: with fewer than this many transmembrane helices it is shown, not graded.
+MIN_TILT_HELICES = 3
 
 
 def absolute_drift_record(name: str, stage: str, result: dict, units: str, ceilings: tuple) -> dict:
@@ -134,7 +137,8 @@ def absolute_drift_record(name: str, stage: str, result: dict, units: str, ceili
     if status != "INSUFFICIENT SAMPLING" and result.get("monotonic") and drift is not None and abs(drift) > ceilings[0]:
         status = "FAIL"
     reason = (f"drift {drift:+.2f} {units} over the final window (PASS <= {ceilings[0]}, WARNING <= {ceilings[1]})"
-              + ("; monotonic trend" if result.get("monotonic") else "")) if drift is not None else result["reason"]
+              + ("; monotonic trend" if result.get("monotonic") else "")) if drift is not None and status != "INSUFFICIENT SAMPLING" \
+        else result["reason"]
     return metric(name, stage, result["mean"], units, uncertainty=result["sem"], n=result["n"], deviation=drift, status=status, reason=reason)
 
 
@@ -196,7 +200,7 @@ def convergence_gate(energy: dict | None, frames: dict | None, frame_time_ps: np
     records = []
     if energy is not None:
         for key, units in (("area_nm2", "nm^2"), ("volume_nm3", "nm^3")):
-            records.append(convergence_record(f"box {key.split('_')[0]}", "equilibrated", convergence(energy["time_ps"], energy[key]), units))
+            records.append(convergence_record(f"box {key.split('_')[0]}", "equilibrated", window_convergence(energy["time_ps"], energy[key]), units))
     else:
         records.append(metric("box area", "equilibrated", None, "nm^2", status="NOT RUN", reason="no --energy xvg given"))
     if frames is not None and frame_time_ps is not None and len(frame_time_ps) == len(frames["frame"]):
@@ -209,7 +213,11 @@ def convergence_gate(energy: dict | None, frames: dict | None, frame_time_ps: np
             if not np.isfinite(values).all():
                 records.append(metric(key, "equilibrated", None, units, leaflet, status="NOT RUN", reason="not measurable in these frames"))
                 continue
-            result = convergence(frame_time_ps, values)
+            result = window_convergence(frame_time_ps, values)
+            counts = frames.get("n_helices")
+            if key == "helix_tilt_deg" and counts is not None and len(counts) and min(counts) < MIN_TILT_HELICES:
+                result = dict(result, status="INSUFFICIENT SAMPLING",
+                              reason=f"{int(min(counts))} transmembrane helices, fewer than {MIN_TILT_HELICES}: the tilt is shown, not graded")
             if key in ORIENTATION_DRIFT:
                 records.append(absolute_drift_record(SERIES_NAMES[key], "equilibrated", result, units, ORIENTATION_DRIFT[key]))
             else:

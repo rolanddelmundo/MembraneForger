@@ -22,7 +22,7 @@ class EquilibrationFromFiles(unittest.TestCase):
         self.out = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.out, True)
         rng = np.random.default_rng(0)
-        self.time = np.arange(0, 20000.0, 10.0)                                   # 20 ns, 10 ps frames
+        self.time = np.arange(0, 30000.0, 10.0)                                   # 30 ns, 10 ps frames (the limits are for the last 25 ns)
         n = len(self.time)
         self.flat = 10.0 + 0.02 * rng.normal(size=n)                                # a converged box edge (nm)
         self.ramp = np.linspace(10.0, 9.0, n) + 0.01 * rng.normal(size=n)          # a shrinking box edge
@@ -86,6 +86,52 @@ class OrientationDriftAndWaterPath(unittest.TestCase):
                                                        equilibration.ORIENTATION_DRIFT["helix_tilt_deg"])
         self.assertEqual(drifting["status"], "WARNING")                                          # 10 degrees over the final window, monotonic
         self.assertGreater(abs(drifting["deviation"]), 7.0)
+
+    def test_a_series_shorter_than_the_grading_window_is_shown_and_not_graded(self):
+        from membraneforger import equilibration
+        time = np.arange(0, 10000.0, 10.0)                                                       # 10 ns: shorter than the 25 ns window
+        record = equilibration.absolute_drift_record("TM helix tilt", "equilibrated", mf.window_convergence(time, 70.0 + 0.002 * time), "deg",
+                                                     equilibration.ORIENTATION_DRIFT["helix_tilt_deg"])
+        self.assertEqual(record["status"], "INSUFFICIENT SAMPLING")
+        self.assertIn("value shown, not graded", record["reason"])
+        self.assertIsNotNone(record["value"])
+
+    def test_a_long_series_is_graded_on_its_last_25_ns(self):
+        time = np.arange(0, 50000.0, 10.0)
+        settled = np.where(time < 20000.0, 100.0 - 0.0005 * (20000.0 - time), 100.0)         # compaction in the first 20 ns, then flat
+        whole = mf.convergence(time, settled)
+        last = mf.window_convergence(time, settled)
+        self.assertEqual(last["status"], "PASS")
+        self.assertNotEqual(whole["status"], "PASS")
+        self.assertGreaterEqual(last["window_start_ps"], 24990.0)
+
+    def test_the_drift_limits_are_3_and_6_percent_and_the_half_difference_2_and_5(self):
+        time = np.arange(0, 25000.0, 10.0)
+        def with_drift(percent):   # a linear ramp whose final-half drift is `percent` of the window mean
+            return 100.0 * (1.0 + percent / 100.0 * (time - time.mean()) / (0.5 * (time[-1] - time[0])) / 1.0)
+        self.assertEqual(mf.window_convergence(time, 100.0 + 0.0 * time)["status"], "PASS")
+        self.assertEqual(mf.DRIFT_LIMITS, (3.0, 6.0))
+        self.assertEqual(mf.HALF_DIFFERENCE_LIMITS, (2.0, 5.0))
+        self.assertEqual(mf.GRADING_WINDOW_PS, 25000.0)
+        noisy = 100.0 + 0.4 * np.sin(time / 50.0)
+        self.assertEqual(mf.window_convergence(time, noisy)["status"], "PASS")
+        ramp = 100.0 + 10.0 * (time / time[-1])                                                   # about 5 % over the final half, monotonic
+        self.assertEqual(mf.window_convergence(time, ramp)["status"], "FAIL")
+
+    def test_the_tilt_of_fewer_than_three_helices_is_shown_and_not_graded(self):
+        from membraneforger import equilibration
+        time = np.arange(0, 30000.0, 100.0)
+        n = len(time)
+        values = np.full(n, 20.0)
+        frames = {"frame": list(range(n)), "helix_tilt_deg": values, "depth_A": np.full(n, 1.0), "n_helices": [1] * n,
+                  "apl_upper_A2": np.full(n, np.nan), "apl_lower_A2": np.full(n, np.nan), "thickness_A": np.full(n, np.nan),
+                  "core_water_percent": np.full(n, np.nan), "core_water_free": np.full(n, np.nan),
+                  "water_path": [None] * n, "image_clearance_nm": [], "anchors": [], "interdigitation": []}
+        records = equilibration.convergence_gate(None, frames, time, mf.Settings())
+        by = {r["metric"]: r for r in records}
+        self.assertEqual(by["TM helix tilt"]["status"], "INSUFFICIENT SAMPLING")
+        self.assertIn("fewer than 3", by["TM helix tilt"]["reason"])
+        self.assertEqual(by["protein insertion depth"]["status"], "PASS")
 
     def test_water_path_persistence(self):
         from membraneforger import equilibration

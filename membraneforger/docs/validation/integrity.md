@@ -103,10 +103,15 @@ python -m membraneforger.equilibration --out BUILD_DIR --energy ener.xvg --frame
 ```
 
 Convergence (gate 3): box area and volume come from the energy file; APL per leaflet, thickness, core hydration,
-TM helix tilt and depth from the frames. A series passes when its drift over the final window (the last half of the run)
-is below 1 % of the window mean and the first-half / second-half means of the whole series differ by less than 2 % of
-its mean (definitions in 5.13); WARNING to 3 / 5 %; FAIL beyond or when the block means are monotonic with more than 1 % drift; block standard
-errors are reported. Core hydration is the exception: its counts are too small for a drift fit, so it is graded by occupancy (the mean
+TM helix tilt and depth from the frames. Every series is graded on its last 25 ns (a longer series is cut to its last 25 ns; the
+window does not depend on `--production-fraction`, which sets only the gate 4 window). A series shorter than 25 ns is shown, with its mean
+and drift, and not graded (INSUFFICIENT SAMPLING). In that window a series passes when its drift over its final half (the last 12.5 ns)
+is below 3 % of the window mean and the first-half / second-half means differ by less than 2 % of
+its mean (definitions in 5.13); WARNING to 6 / 5 %; FAIL beyond or when the block means are monotonic with more than 3 % drift (reported as a WARNING,
+see thresholds.md); block standard
+errors are reported. Tilt and depth are graded by their absolute drift over that window (3 / 7 degrees, 1 / 2 A); the tilt only with at least
+3 transmembrane helices, below that it is shown and not graded, and a protein with no membrane-spanning part has neither. These limits come
+from 65 all-atom equilibrations (see thresholds.md) and are starting points for other proteins. Core hydration is the exception: its counts are too small for a drift fit, so it is graded by occupancy (the mean
 percent of bulk water with the single-frame limits, 1 / 5 %) and a trend is tested only with at least 20 frames and at least 10 free waters
 per frame; with less, a passing level is INSUFFICIENT SAMPLING. S_CD profiles per species and chain are computed from the last frame and reported as
 REFERENCE NEEDED unless a matched profile is supplied (then RMSE 0.03 / 0.05).
@@ -202,7 +207,7 @@ tail interdigitation       Omega = sum_z min(rho_u, rho_l) / sum_z 1/2 (rho_u + 
                            profiles). Not the local overlap integral of 4 rho_u rho_l / (rho_u + rho_l)^2 used elsewhere
 ion count [solvation]      N = round half up (c * 0.6022 nm^-3 per M * V_aq),  V_aq = N_water / 33.46 nm^-3;
                            ionic strength I = 1/2 sum_i c_i z_i^2
-drift [trajectory]         delta_drift = 100 * slope * L_w / <s>_w  (linear fit over the final window of length L_w)
+drift [trajectory]         delta_drift = 100 * slope * L_w / <s>_w  (linear fit over the final half, of length L_w, of the last 25 ns)
 half difference            100 * (<s>_second half - <s>_first half) / <s>_whole series
 block SEM                  std(block means, ddof = 1) / sqrt(B), B = 5 blocks
 S_CD                       S_CD = < (3 cos^2 theta - 1) / 2 >, theta = angle of the C-H vector to z; negative for ordered

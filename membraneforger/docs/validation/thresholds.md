@@ -4,8 +4,7 @@ Every validation test in one table, with the stage it is best read at and its PA
 
 
 **Provisional limits.** The PASS and WARNING limits of tail order (S_CD), core water, tail interdigitation, area compressibility K_A,
-protein tilt and depth change, leaflet tension and the lateral diffusion exponent, and the drift limits of the box, area per lipid and
-thickness in an equilibration, are hand-set values. No published source and no measured distribution stands behind them (the equilibrium tests
+protein tilt and depth change, leaflet tension and the lateral diffusion exponent, are hand-set values. No published source and no measured distribution stands behind them (the equilibrium tests
 have only been run on synthetic data and files), so they are provisional and not calibrated. A value beyond the FAIL limit is reported
 as a WARNING, marked "provisional band, not calibrated" in the report, and never gives a FAIL verdict or stops a build. The comparison of thickness with a matched
 reference keeps its limits; the diffusion record holds the exponent and the factor against a reference
@@ -27,8 +26,8 @@ turns every one into a PASS / WARNING / FAIL / INSUFFICIENT SAMPLING / REFERENCE
 | 8 | Area compressibility K_A | final equilibrated AA | elasticity | K_A from equilibrium area fluctuations, block-bootstrap uncertainty | <= 20 % from a matched reference, uncertainty <= 20 % | 20-40 % | > 40 %; uncertainty > 40 % = INSUFFICIENT SAMPLING |
 | 9 | Hydrophobic-core water | minimized -> equilibrated | pores, cavities, packing defects | core water / bulk water (protein-associated water excluded), spanning-column test, persistence over frames | < 1 %; no column in any frame | 1-5 %; a column in fewer than half the frames (transient) | > 5 %; a column in half the frames or more (persistent) |
 | 10 | Tail interdigitation | backmap -> minimized -> equilibrated | overlap of the opposing leaflets | overlap integral of the two tail-density profiles | <= 10 % from the reference (backmapped stage, then a matched reference) | 10-20 % | > 20 % |
-| 11 | Protein insertion and orientation | embed -> slice -> backmap -> equilibration | placement and hydrophobic matching | TM helix tilt, insertion depth, inversion, embedded fraction | slicing: not graded (the complex does not move; reported as a diagnostic); AA stages 2 deg / 1 A; equilibrium drift < 3 deg and < 1 A | 2-5 deg / 1-2.5 A (AA); 3-7 deg / 1-2 A drift | beyond, inversion, or a monotonic drift |
-| 12 | Box-area / volume convergence | AA equilibration | stationarity of NPT equilibration | L_x L_y, V, APL and thickness vs time, block SEM | final-window drift < 1 % and half-window means within 2 % | 1-3 % or 2-5 % | > 3 %, > 5 %, or a persistent monotonic trend |
+| 11 | Protein insertion and orientation | embed -> slice -> backmap -> equilibration | placement and hydrophobic matching | TM helix tilt, insertion depth, inversion, embedded fraction | slicing: not graded (the complex does not move; reported as a diagnostic); AA stages 2 deg / 1 A; equilibrium drift (last 25 ns) < 3 deg and < 1 A; tilt graded with at least 3 helices | 2-5 deg / 1-2.5 A (AA); 3-7 deg / 1-2 A drift | beyond, inversion, or a monotonic drift |
+| 12 | Box-area / volume convergence | AA equilibration | stationarity of NPT equilibration | L_x L_y, V, APL and thickness vs time, block SEM | last 25 ns: final-half drift < 3 % and half-window means within 2 % | 3-6 % or 2-5 % | > 6 %, > 5 %, or a monotonic trend with drift > 3 % (a WARNING while the limits are provisional) |
 
 The coarse-grained frame the build starts from is graded on its own before anything is embedded (gate 0,
 `MembraneValidation.validate_cg_frame`; there is no reference yet, so the limits are absolute and sit in
@@ -37,6 +36,16 @@ WARNING / FAIL: both leaflets populated (empty = FAIL); leaflet APL 42-60 A^2 (W
 thickness 38-47 A (WARNING 28-56); PO4-normal tilt from z <= 5 deg (WARNING <= 10); non-sterol lipids whose headgroup and
 beads lie on opposite sides of the midplane <= 0.5 %; the largest nearest-bead gap inside a lipid (minimum spanning tree of its beads, not a bond length) <= 0.8 nm (WARNING <= 1.0); lipid-protein bead pairs closer than 0.30 nm at most max(5, floor(beads/2000)) (WARNING up to ten
 times that). The limits are calibration on the bundled frames, not literature values. `--cg-validate no` reports a FAIL without stopping the build. A membrane model unlike the bundled ones may sit outside the PASS windows; that is a WARNING, not a defect.
+
+**Where the convergence limits come from.** The drift limits of the box area and volume, area per lipid and thickness (3 / 6 %), the half-window
+differences (2 / 5 %) and the tilt and depth drift (3 / 7 degrees, 1 / 2 A) were checked on 65 all-atom equilibrations: 13 class B1 GPCR-peptide
+systems (GLP1R, GCGR, GIPR), five runs each, 310 K, 50 ns unrestrained NPT with Nose-Hoover and Parrinello-Rahman coupling, limits read on the last 25 ns.
+A PASS limit is the upper 95 % bound of the 90th percentile of the runs (a bootstrap over systems, then runs), so a PASS means "typical of
+these 65 runs", not "equilibrated"; the WARNING limits are judgements, not coverage values. They are tested only on this class of system,
+temperature and protocol. Treat them as starting points for another protein or protocol, and check that independent runs agree with each other
+rather than relying on one run passing. The limits belong to the 25 ns window: on the whole 50 ns the early area compaction makes the same
+runs fail. A series shorter than 25 ns is shown and not graded. The limits are constants (`trajectory.DRIFT_LIMITS`, `HALF_DIFFERENCE_LIMITS`,
+`GRADING_WINDOW_PS`, `equilibration.ORIENTATION_DRIFT`, `MIN_TILT_HELICES`) and are not command-line options.
 
 Plus the hard construction checks that are PASS or FAIL only: complete residues, no duplicate lipid, every anchor
 inside the cell, no hard-core seam overlap, no new protein-lipid clash (gate 1); ring threading, the CHARMM-GUI

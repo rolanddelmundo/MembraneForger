@@ -20,6 +20,14 @@
   of these checks stopped anything before; the equilibration report and `membrane_validation.json` no longer give a FAIL verdict for them.
 - **Example and documentation.** The first build and the validation pages use GLP1R_MGLP, whose input complex and coarse-grained frame are bundled in `examples/preeq_cg_cellmem/`; the numbers on those pages come from its build. The documentation site has a dark mode and smooth scrolling, and the validation plots use all 18 frames.
 
+- **Convergence limits measured on 65 equilibrations; insertion depth from a fixed residue set.** The slope drift of the box area, volume,
+  area per lipid and thickness is graded 3 / 6 % (was 1 / 3 %) and the monotonic-trend rule uses 3 % (was 1 %); the half-window difference stays
+  2 / 5 %, the tilt and depth drifts stay 3 / 7 degrees and 1 / 2 A. Series are graded on their last 25 ns (`trajectory.window_convergence`,
+  `GRADING_WINDOW_PS`); a shorter series is shown and not graded. A tilt drift is graded only with at least 3 transmembrane helices. The
+  insertion depth is now the mean z of the C-alpha atoms of a fixed residue set (the transmembrane helices, else the residues inside the
+  membrane) minus the midplane, not of the heavy atoms within 1.5 nm of it; `protein_orientation` takes an optional `depth_residues`, and
+  records `depth_set`, `depth_source` and `n_depth_residues`. Depth values are not comparable with earlier ones. The checks stay provisional
+  and warn only; the limits were measured on 65 class B1 GPCR runs (13 systems, five runs each, 310 K) and are starting points for other proteins.
 - **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
   `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
   G protein and peptide included; for a receptor complex that axis lies in the membrane plane, so the three final incretin builds
