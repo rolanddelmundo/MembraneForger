@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-27)
 
 - **Ligand input fixes.** A ligand's CGenFF supplement (`toppar/<RES>.prm.itp`) is included after the force field; without it a ligand such as
   JNJ stopped grompp for a missing angle (CG2R61-CG311-NG2S1) and nine dihedrals. The Maestro names `HAY1`-`HAY3` are accepted for the hydrogens of
@@ -26,7 +26,7 @@
   `GRADING_WINDOW_PS`); a shorter series is shown and not graded. A tilt drift is graded only with at least 3 transmembrane helices. The
   insertion depth is now the mean z of the C-alpha atoms of a fixed residue set (the transmembrane helices, else the residues inside the
   membrane) minus the midplane, not of the heavy atoms within 1.5 nm of it; `protein_orientation` takes an optional `depth_residues`, and
-  records `depth_set`, `depth_source` and `n_depth_residues`. Depth values are not comparable with earlier ones. The checks stay provisional
+  records `depth_set`, `depth_source` and `n_depth_residues`. Depth values are not comparable with earlier ones, and a coarse-grained frame, which has no C-alpha atoms, has no depth (it had a slab value before). The checks stay provisional
   and warn only; the limits were measured on 65 class B1 GPCR runs (13 systems, five runs each, 310 K) and are starting points for other proteins.
 - **The protein tilt is measured from the transmembrane helix axes** (`structure_metrics.transmembrane_helices`,
   `helix_axis_tilt`). It was the leading eigenvector of the covariance of all protein heavy atoms within 1.5 nm of the midplane,
